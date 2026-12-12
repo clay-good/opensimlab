@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "moduleId": "surgery-trauma",
-  "recordCount": 10,
+  "recordCount": 16,
   "records": [
     {
       "recordId": "scenario:negative-scan-a-scan-that-cannot-say-no@0.1.0",
@@ -111,6 +111,66 @@
       "evidence": [
         "/catalog/surgery-trauma-completion-audit.json#unspoken-doubt-an-interval-nobody-else-can-see@0.1.0",
         "/catalog/surgery-trauma-quality-audit.json#unspoken-doubt-an-interval-nobody-else-can-see@0.1.0"
+      ]
+    },
+    {
+      "recordId": "explanation:a-negative-scan-is-not-a-no@0.1.0",
+      "subjectKind": "explanation",
+      "subjectId": "a-negative-scan-is-not-a-no",
+      "contentVersion": "0.1.0",
+      "status": "preview",
+      "evidence": [
+        "src/modules/surgery-trauma/content/explainers.ts#a-negative-scan-is-not-a-no"
+      ]
+    },
+    {
+      "recordId": "explanation:a-finding-that-is-more-use-absent@0.1.0",
+      "subjectKind": "explanation",
+      "subjectId": "a-finding-that-is-more-use-absent",
+      "contentVersion": "0.1.0",
+      "status": "preview",
+      "evidence": [
+        "src/modules/surgery-trauma/content/explainers.ts#a-finding-that-is-more-use-absent"
+      ]
+    },
+    {
+      "recordId": "explanation:comfortable-at-rest-measures-rest@0.1.0",
+      "subjectKind": "explanation",
+      "subjectId": "comfortable-at-rest-measures-rest",
+      "contentVersion": "0.1.0",
+      "status": "preview",
+      "evidence": [
+        "src/modules/surgery-trauma/content/explainers.ts#comfortable-at-rest-measures-rest"
+      ]
+    },
+    {
+      "recordId": "explanation:a-response-that-does-not-last@0.1.0",
+      "subjectKind": "explanation",
+      "subjectId": "a-response-that-does-not-last",
+      "contentVersion": "0.1.0",
+      "status": "preview",
+      "evidence": [
+        "src/modules/surgery-trauma/content/explainers.ts#a-response-that-does-not-last"
+      ]
+    },
+    {
+      "recordId": "explanation:a-survey-is-unfinished-until-the-patient-can-answer@0.1.0",
+      "subjectKind": "explanation",
+      "subjectId": "a-survey-is-unfinished-until-the-patient-can-answer",
+      "contentVersion": "0.1.0",
+      "status": "preview",
+      "evidence": [
+        "src/modules/surgery-trauma/content/explainers.ts#a-survey-is-unfinished-until-the-patient-can-answer"
+      ]
+    },
+    {
+      "recordId": "explanation:a-label-explains-without-excluding@0.1.0",
+      "subjectKind": "explanation",
+      "subjectId": "a-label-explains-without-excluding",
+      "contentVersion": "0.1.0",
+      "status": "preview",
+      "evidence": [
+        "src/modules/surgery-trauma/content/explainers.ts#a-label-explains-without-excluding"
       ]
     }
   ]

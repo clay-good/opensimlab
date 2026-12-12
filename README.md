@@ -107,10 +107,9 @@ module's own concept explainers — each under 250 words, with a figure caption,
 publication it reflects, a statement of where it simplifies, and the lesson that demonstrates it.
 Anesthesia has ten; emergency medicine, critical care, cardiology, respiratory medicine,
 pediatrics, neurology, toxicology, obstetrics, neonatology, endocrine/metabolic,
-renal/electrolyte, infectious disease, medical-surgical nursing and oncology six each. The one
-remaining module has authored none yet and
-show the shared physiology set until they do, which is a gap rather than a claim: `npm run gate`
-reports every module below the six-explainer floor by name, and the
+renal/electrolyte, infectious disease, medical-surgical nursing, oncology, and surgery and trauma
+six each, so every module is at the six-explainer floor. `npm run gate` still reports any module
+that falls below it by name, and the
 [review-status page](https://opensimlab.com/review-status) counts explainers and intervention
 cards per module, zeros included.
 

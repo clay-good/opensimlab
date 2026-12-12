@@ -30,6 +30,7 @@ import { RENAL_ELECTROLYTE_EXPLAINERS } from '../../modules/renal-electrolyte/co
 import { INFECTIOUS_DISEASE_EXPLAINERS } from '../../modules/infectious-disease/content/explainers';
 import { MEDICAL_SURGICAL_NURSING_EXPLAINERS } from '../../modules/medical-surgical-nursing/content/explainers';
 import { ONCOLOGY_EXPLAINERS } from '../../modules/oncology/content/explainers';
+import { SURGERY_TRAUMA_EXPLAINERS } from '../../modules/surgery-trauma/content/explainers';
 
 export interface ModuleExplainers {
   readonly moduleId: string;
@@ -147,6 +148,13 @@ export const MODULE_EXPLAINERS: readonly ModuleExplainers[] = [
     reviewDomain: 'oncology',
     sourcePath: 'src/modules/oncology/content/explainers.ts',
     explainers: ONCOLOGY_EXPLAINERS,
+  },
+  {
+    moduleId: 'surgery-trauma',
+    route: 'surgery-trauma',
+    reviewDomain: 'surgery-trauma',
+    sourcePath: 'src/modules/surgery-trauma/content/explainers.ts',
+    explainers: SURGERY_TRAUMA_EXPLAINERS,
   },
 ];
 
