@@ -249,6 +249,18 @@ export interface ScenarioRapidCycle {
    */
   readonly alsoRequires?: readonly ScenarioRapidCycleStep[];
   /**
+   * Anchor the decision point to the learner's own run rather than the timeline.
+   *
+   * Some crises begin when the learner's actions make them begin: malignant
+   * hyperthermia's rigidity starts whenever the volatile reaches the patient. A
+   * fixed tick would restore the wrong moment for most learners. With `when` set
+   * (a one-comparison state predicate, as a timeline event or pause point uses),
+   * the decision point is `atTick` ticks after the first recorded sample of the
+   * learner's run that satisfies it, and a run in which it never held is not
+   * offered the cycle at all.
+   */
+  readonly when?: string;
+  /**
    * Numeric payload fields whose total, over every matching action inside the
    * window, must meet or exceed the minimum.
    *

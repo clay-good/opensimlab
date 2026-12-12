@@ -244,16 +244,20 @@ its own, none changes the engine, and none produces a score.
   may declare `actionAtMost` for the top of a range and `alsoRequires` for further actions that
   must each land in the same window, so the high-spinal circulation measure, a 250–500 mL bolus
   and a listed IV ephedrine bolus within 60 seconds, is rehearsed and neither half alone closes
-  it. Three measures remain, each named with its reason, and none is a matcher gap: coagulation
-  reassessment runs from the learner's own plasma, and malignant hyperthermia's two run from a
-  moment the learner sets. All three need an event-relative decision point.
+  it. The event-relative point followed: a point may declare `when`, a state predicate, and
+  opens `atTick` after the first sample of the learner's own run that satisfies it, so malignant
+  hyperthermia's dantrolene step is rehearsed from that learner's own first modeled rigidity. A
+  run that never reached the state is not offered the cycle, and neither is one whose bounded
+  history has dropped the onset. Two measures remain, each named with its reason: MH's trigger
+  step requires minute ventilation at twice baseline, a product of two settings no matcher
+  compares, and coagulation reassessment measures a lab result rather than an action.
 - [x] Build test: every timed-protocol objective has at least one rapid-cycle decision point.
   Built, with its exceptions named rather than waived. `tests/unit/rapid-cycle-coverage.test.ts`
   requires every lesson that measures a window to declare a point unless it is in
-  `NOT_SCHEDULABLE` (malignant hyperthermia, with its reason held true by the test), and every
-  timed objective to be rehearsed unless it is in `NOT_REHEARSABLE`, which lists the three that a
+  `NOT_SCHEDULABLE` (now empty: an unscheduled crisis anchors its point with `when`), and every
+  timed objective to be rehearsed unless it is in `NOT_REHEARSABLE`, which lists the two that a
   fixed-tick, single-action point cannot serve and why. A new timed objective with no point fails
-  the build until it is rehearsed or named. 37 of 40 timed objectives are rehearsed. The same file holds every point
+  the build until it is rehearsed or named. 38 of 40 timed objectives are rehearsed. The same file holds every point
   that is authored against its own lesson: the declared action has to land inside the declared
   window on that lesson's expert reference path, the locator has to carry a year one of the
   lesson's own sources carries, the directive may not read as a verdict on the learner, and the

@@ -279,7 +279,8 @@ export const SCENARIO_SCHEMA: SchemaNode = {
         properties: {
           id: { type: 'string', description: 'Stable identifier.', pattern: '^[a-z0-9-]+$' },
           objectiveId: { type: 'string', description: 'The timed protocol objective it serves.', pattern: '^[a-z0-9-]+$' },
-          atTick: { type: 'integer', description: 'The decision point the rehearsal restores: a tick the timeline schedules, or 1 for an event at tick 0.', minimum: 1 },
+          atTick: { type: 'integer', description: 'The decision point the rehearsal restores: a tick the timeline schedules, or 1 for an event at tick 0. With `when`, the offset after the first sample that satisfies it.', minimum: 1 },
+          when: STRING_FIELD('A one-comparison state predicate anchoring the decision point to the learner\'s own run, for example "muscleRigidityFraction > 0.01".', 3),
           windowTicks: { type: 'integer', description: 'The window for the expected action.', minimum: 1 },
           actionType: { type: 'string', description: 'The learner action type that lands the step.', pattern: '^[a-z0-9-]+$' },
           actionPayload: { type: 'object', additionalProperties: true,
@@ -670,7 +671,13 @@ export function validateScenarioSemantics(scenario: unknown): ValidationError[] 
     // A cycle restores one fixed tick, so it only fits a lesson whose crisis is scheduled.
     // An event at tick 0 is not restorable — the engine has to step once before the state
     // exists — so a point for it opens at tick 1, and that is the one offset allowed.
-    if (!scheduledTicks.has(Number(point.atTick))
+    if (point.when !== undefined) {
+      // Anchored to the learner's run: the predicate has to parse, and no timeline tick applies.
+      try { parsePredicate(String(point.when)); } catch (error) {
+        errors.push({ pointer: `${pointer}/when`, rule: 'predicate',
+          message: `Rapid-cycle point "${String(point.id)}": ${error instanceof InvalidPredicate ? error.message : String(error)}` });
+      }
+    } else if (!scheduledTicks.has(Number(point.atTick))
       && !(Number(point.atTick) === 1 && scheduledTicks.has(0))) {
       errors.push({ pointer: `${pointer}/atTick`, rule: 'scheduled',
         message: `Rapid-cycle point "${String(point.id)}" opens at tick ${String(point.atTick)}, which is no `

@@ -113,8 +113,11 @@ analysis forbids.
 A cycle restores one fixed tick, so `atTick` must be a tick the timeline schedules. The
 validator refuses any other, with the scheduled ticks listed: a crisis the learner's own
 actions time — latent malignant hyperthermia, where rigidity begins whenever the volatile
-reaches the patient — would restore the wrong moment for most learners, and needs an
-event-relative decision point the format does not yet have. An event at tick 0 is the one
+reaches the patient — would restore the wrong moment for most learners. For that, anchor the
+point with `when`, a one-comparison state predicate (`muscleRigidityFraction > 0.01`). Its
+`atTick` then counts from the first sample of the learner's own run that satisfies it, and a run
+in which it never held is not offered the cycle. If the session's bounded history no longer holds
+the onset, the cycle is not offered either, rather than restoring the wrong moment. An event at tick 0 is the one
 exception: the engine has to step once before that state exists, so its point opens at tick 1.
 
 Where one action type serves more than one step — a pleural lesson that assesses and

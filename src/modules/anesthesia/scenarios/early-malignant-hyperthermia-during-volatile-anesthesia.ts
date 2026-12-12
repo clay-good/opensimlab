@@ -112,6 +112,21 @@ export const EARLY_MALIGNANT_HYPERTHERMIA_DURING_VOLATILE_ANESTHESIA: Scenario =
       message: 'Reassess end-tidal carbon dioxide, heart rate, observable rigidity, temperature, trigger delivery, ventilation, fresh-gas flow, and accepted dantrolene. Temperature is a late sign.',
     },
   ],
+  // The crisis is latent, so the decision point is anchored to this learner's own first
+  // modeled rigidity rather than to a tick: it opens one tick after the first sample with
+  // rigidity, and its window closes 90 seconds after that sample, as the objective measures.
+  // The trigger-and-hyperventilate objective is not rehearsed: its measure includes minute
+  // ventilation at twice baseline, a product of two settings no matcher expresses.
+  rapidCycle: [
+    {
+      id: 'dantrolene-within-ninety-seconds', objectiveId: 'give-initial-dantrolene',
+      when: 'muscleRigidityFraction > 0.01', atTick: 1, windowTicks: 899, actionType: 'dantrolene',
+      actionPayload: { route: 'iv', doseMgPerKg: 2.5 },
+      directive: 'Rigidity with rising carbon dioxide under a volatile: start the listed IV dantrolene action now. This lesson looks for it within 90 seconds.',
+      sourceLocator: 'Glahn et al., European Malignant Hyperthermia Group 2024 guideline: dantrolene as the specific treatment',
+      cycleCap: 4,
+    },
+  ],
   debrief: { rubric: [
     {
       id: 'pattern-before-temperature', objectiveId: 'recognize-mh-hypermetabolism',

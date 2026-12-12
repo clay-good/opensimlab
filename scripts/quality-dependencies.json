@@ -28,7 +28,7 @@
       },
       {
         "path": "src/modules/anesthesia/ui/Debrief.tsx",
-        "sha256": "3f03e5cc21ab4b62c1e4fc65209eaf75c6b1924de014ffd4ebc2301efa1291f6"
+        "sha256": "62ef07c0084c4e8007b395938962c7f73a6b06e0aafee0cd68b300064865cd93"
       },
       {
         "path": "src/modules/endocrine-metabolic/HypocalcemiaTray.tsx",
@@ -253,7 +253,7 @@
       },
       {
         "path": "src/modules/anesthesia/ui/Debrief.tsx",
-        "sha256": "3f03e5cc21ab4b62c1e4fc65209eaf75c6b1924de014ffd4ebc2301efa1291f6"
+        "sha256": "62ef07c0084c4e8007b395938962c7f73a6b06e0aafee0cd68b300064865cd93"
       },
       {
         "path": "src/modules/anesthesia/ui/Prebrief.tsx",
@@ -518,7 +518,7 @@
       },
       {
         "path": "src/modules/anesthesia/ui/Debrief.tsx",
-        "sha256": "3f03e5cc21ab4b62c1e4fc65209eaf75c6b1924de014ffd4ebc2301efa1291f6"
+        "sha256": "62ef07c0084c4e8007b395938962c7f73a6b06e0aafee0cd68b300064865cd93"
       },
       {
         "path": "src/modules/anesthesia/ui/DemonstrationBar.tsx",

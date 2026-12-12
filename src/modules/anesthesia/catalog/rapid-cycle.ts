@@ -10,6 +10,8 @@
  */
 import type { Scenario, ScenarioRapidCycle, ScenarioRapidCycleStep } from '../scenarios/types';
 import type { MaturitySubjectInput } from '@platform/catalog/maturity';
+import { evaluatePredicate, parsePredicate } from '../scenarios/predicate';
+import { TICKS_PER_SECOND } from '@platform/clock/simulation-clock';
 import { SESSION_MESSAGES } from '@platform/i18n/messages-session';
 
 /** The one sentence of evidence the rehearsal carries, and no more than the review claims. */
@@ -73,14 +75,43 @@ export function rapidCycleStatus(
   return outcome(steps.length > 0 && totalled);
 }
 
+/**
+ * A point at the tick it opens in this run.
+ *
+ * A timeline-anchored point is returned as it is. A `when` point opens `atTick`
+ * ticks after the first sample that satisfies its predicate, and resolves to
+ * nothing in a run where the predicate never held: there is no moment to restore.
+ */
+export function resolveRapidCycle(
+  point: ScenarioRapidCycle,
+  history: readonly { readonly tick: number; readonly state: Readonly<Record<string, number | undefined>> }[],
+): ScenarioRapidCycle | undefined {
+  if (point.when === undefined) return point;
+  const predicate = parsePredicate(point.when);
+  const onset = history.find((sample) => evaluatePredicate(predicate, sample.state as Record<string, number>));
+  if (!onset) return undefined;
+  // The session keeps a bounded history. If the earliest sample it still holds already
+  // satisfies the predicate and is not the start of the run, the real onset was trimmed
+  // away, and restoring this sample would rehearse the wrong moment. Offer nothing.
+  if (onset === history[0] && onset.tick > TICKS_PER_SECOND) return undefined;
+  const { when: _anchor, ...fixed } = point;
+  return { ...fixed, atTick: onset.tick + point.atTick };
+}
+
 /** Rapid cycle is never offered without guidance, and only for an objective not yet met. */
 export function offeredRapidCycle(
   points: readonly ScenarioRapidCycle[] | undefined,
   unmetObjectives: ReadonlySet<string>,
   guidance: 'guided' | 'coached' | 'unassisted',
+  history: Parameters<typeof resolveRapidCycle>[1] = [],
 ): ScenarioRapidCycle | undefined {
   if (guidance === 'unassisted') return undefined;
-  return points?.find((point) => unmetObjectives.has(point.objectiveId));
+  for (const point of points ?? []) {
+    if (!unmetObjectives.has(point.objectiveId)) continue;
+    const resolved = resolveRapidCycle(point, history);
+    if (resolved) return resolved;
+  }
+  return undefined;
 }
 
 /**

@@ -234,7 +234,7 @@ export function Debrief(props: DebriefProps) {
   const replayPoint = applicableReplayPoint(props.scenario, findings, totalTicks);
   const rapidCycle = offeredRapidCycle(props.scenario.rapidCycle,
     new Set(findings.filter((finding) => finding.outcome !== 'met').map((finding) => finding.objectiveId)),
-    props.guidance ?? 'unassisted');
+    props.guidance ?? 'unassisted', props.history);
 
   useEffect(() => {
     if (phase !== 'summary' || historySaved.current) return;

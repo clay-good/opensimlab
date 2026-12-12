@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isRecognitionObjective, validateScenario } from '@anesthesia/scenarios/schema';
 import { ROUTINE_INDUCTION } from '@anesthesia/scenarios/routine-induction';
 import type { Scenario, ScenarioRapidCycle } from '@anesthesia/scenarios/types';
-import { isTheStep, rapidCycleStatus } from '@anesthesia/catalog/rapid-cycle';
+import { isTheStep, offeredRapidCycle, rapidCycleStatus, resolveRapidCycle } from '@anesthesia/catalog/rapid-cycle';
 
 const objective = ROUTINE_INDUCTION.metadata.objectives.find((entry) => !isRecognitionObjective(entry.id))!;
 const point = (overrides: Partial<ScenarioRapidCycle> = {}): ScenarioRapidCycle => ({
@@ -123,6 +123,28 @@ describe('rapid-cycle decision points', () => {
     expect(rapidCycleStatus(both, [fluid(3010, 200), ephedrine(3100)], closes + 1)).toBe('missed');
     expect(rapidCycleStatus(both, [fluid(3010, 500), ephedrine(3100, 'im')], closes + 1)).toBe('missed');
     expect(rapidCycleStatus(both, [fluid(3010, 500), ephedrine(closes + 1)], closes + 2)).toBe('missed');
+  });
+
+  it('anchors a point to the learner\'s own run, and offers nothing it cannot place', () => {
+    const anchored = point({ when: 'muscleRigidityFraction > 0.01', atTick: 1, windowTicks: 899 });
+    // A timeline tick no longer applies, so this validates though no event is at tick 1.
+    expect(validateScenario(withPoints([anchored]))).toEqual([]);
+    expect(rules(point({ when: 'muscleRigidityFraction >' }))).toContain('predicate');
+    const sample = (tick: number, rigidity: number) => ({ tick, state: { muscleRigidityFraction: rigidity } });
+    const run = [sample(0, 0), sample(2390, 0), sample(2400, 0.02), sample(2410, 0.05)];
+    expect(resolveRapidCycle(anchored, run)).toMatchObject({ atTick: 2401, windowTicks: 899 });
+    expect(resolveRapidCycle(anchored, run)).not.toHaveProperty('when');
+    // Never reached: no moment to restore, so nothing is offered.
+    expect(resolveRapidCycle(anchored, [sample(0, 0), sample(5000, 0)])).toBeUndefined();
+    // The onset was trimmed from a bounded history: refuse rather than restore the wrong moment.
+    expect(resolveRapidCycle(anchored, [sample(9000, 0.4), sample(9010, 0.4)])).toBeUndefined();
+    // A timeline-anchored point passes through as it is.
+    const fixed = point();
+    expect(resolveRapidCycle(fixed, [])).toBe(fixed);
+    // The offer resolves too, and skips a point it cannot place.
+    const unmet = new Set([objective.id]);
+    expect(offeredRapidCycle([anchored], unmet, 'guided', run)).toMatchObject({ atTick: 2401 });
+    expect(offeredRapidCycle([anchored], unmet, 'guided', [])).toBeUndefined();
   });
 
   it('lands a total only when the matching actions inside the window reach it', () => {

@@ -13,7 +13,9 @@ import { describe, expect, it } from 'vitest';
 import type { LearnerAction } from '@platform/kernel/protocol';
 import type { Scenario } from '@anesthesia/scenarios/types';
 import { isRecognitionObjective, validateScenario } from '@anesthesia/scenarios/schema';
-import { isTheStep, rapidCycleMaturitySubjects, rapidCycleStatus } from '@anesthesia/catalog/rapid-cycle';
+import { isTheStep, rapidCycleMaturitySubjects, rapidCycleStatus, resolveRapidCycle } from '@anesthesia/catalog/rapid-cycle';
+import { AnesthesiaEngine } from '@anesthesia/engine';
+import { EARLY_MH_FIXTURES } from '../../src/modules/anesthesia/early-malignant-hyperthermia-fixtures';
 import { SCENARIOS } from '@anesthesia/scenarios';
 import { EMERGENCY_MEDICINE_SCENARIOS } from '../../src/modules/emergency-medicine/scenarios';
 import { CRITICAL_CARE_SCENARIOS } from '../../src/modules/critical-care/scenarios';
@@ -74,6 +76,7 @@ const dispatched = (
 
 /** Each lesson that declares a point, beside the reference path a learner is shown. */
 const EXPERT_PATHS: Readonly<Record<string, readonly TimedAction[]>> = {
+  'early-malignant-hyperthermia-during-volatile-anesthesia': EARLY_MH_FIXTURES.expert,
   'persistent-vf-cardiac-arrest': PERSISTENT_VF_CARDIAC_ARREST_FIXTURES.expert,
   'perioperative-anaphylaxis-after-antibiotic': PERIOPERATIVE_ANAPHYLAXIS_FIXTURES.expert,
   'local-anesthetic-systemic-toxicity': LAST_FIXTURES.expert,
@@ -109,11 +112,8 @@ const timedSteps = (scenario: Scenario) => scenario.metadata.objectives.filter((
  * the reason has to stay true, which the test after the gate checks.
  */
 const NOT_SCHEDULABLE: Readonly<Record<string, string>> = {
-  'early-malignant-hyperthermia-during-volatile-anesthesia':
-    'Its timed objectives measure from the first modeled rigidity, which begins whenever the '
-    + "learner's own volatile reaches the patient. The scheduled tick-2,400 event arms the "
-    + 'trigger rather than producing the rigidity, so a fixed decision tick would restore the '
-    + 'wrong moment for most learners. It needs an event-relative decision point.',
+  // Empty since a point may anchor to the learner's own run with `when`. Malignant
+  // hyperthermia, the lesson this list was made for, now declares one that way.
 };
 
 const DECLARING = ALL_SCENARIOS.filter((scenario) => (scenario.rapidCycle ?? []).length > 0);
@@ -161,10 +161,9 @@ describe('rapid-cycle coverage of timed protocol steps', () => {
    */
   const NOT_REHEARSABLE: Readonly<Record<string, string>> = {
     'early-malignant-hyperthermia-during-volatile-anesthesia:stop-trigger-and-hyperventilate':
-      'Its moment is the first modeled rigidity, which begins whenever the learner\'s own volatile '
-      + 'reaches the patient, so no fixed tick restores it. It needs an event-relative point.',
-    'early-malignant-hyperthermia-during-volatile-anesthesia:give-initial-dantrolene':
-      'Same lesson, same reason: the window runs from a moment the learner\'s own actions set.',
+      'Its moment can be anchored with `when`, but its measure cannot be matched: it requires '
+      + 'actively delivered minute ventilation at twice baseline, which is tidal volume times rate, '
+      + 'and a matcher compares fields one at a time rather than their product.',
     'dilutional-coagulopathy:reassess-coagulation-response':
       'Its window runs from the learner\'s own plasma, so no scheduled tick restores it, and what '
       + 'it measures is the panel\'s result rather than the panel being sent.',
@@ -180,9 +179,28 @@ describe('rapid-cycle coverage of timed protocol steps', () => {
     for (const reason of Object.values(NOT_REHEARSABLE)) {
       expect(reason.length).toBeGreaterThan(80);
     }
-    expect(rehearsed.size).toBe(37);
+    expect(rehearsed.size).toBe(38);
   });
 });
+
+/** The expert run's state samples, once a second, for resolving a `when` anchor. */
+function expertHistory(scenarioId: string, actions: readonly TimedAction[]) {
+  const scenario = ALL_SCENARIOS.find((entry) => entry.metadata.id === scenarioId)!;
+  const seed = scenarioId === EARLY_MH_FIXTURES.scenarioId ? EARLY_MH_FIXTURES.seed : 1;
+  const engine = new AnesthesiaEngine({ scenario, seed, practiceRegion: 'US' });
+  const ordered = [...actions].sort((a, b) => a.tick - b.tick);
+  const last = Math.max(0, ...ordered.map((action) => action.tick)) + 1200;
+  const history: { tick: number; state: Readonly<Record<string, number>> }[] = [];
+  let next = 0;
+  for (let tick = 0; tick <= last; tick += 1) {
+    while (ordered[next]?.tick === tick) {
+      engine.apply({ ...ordered[next]!, payload: ordered[next]!.payload ?? {} } as never); next += 1;
+    }
+    const frame = engine.step();
+    if (frame.tick % 10 === 0) history.push({ tick: frame.tick, state: frame.state as Readonly<Record<string, number>> });
+  }
+  return history;
+}
 
 describe('authored rapid-cycle points', () => {
   it('are declared by the lessons this test covers, and only those', () => {
@@ -192,8 +210,12 @@ describe('authored rapid-cycle points', () => {
 
   it.each(POINTS.map(([scenarioId, point]) => [`${scenarioId}/${point.id}`, scenarioId, point] as const))(
     '%s lands on its lesson\'s expert path inside its own window',
-    (_, scenarioId, point) => {
+    (_, scenarioId, declared) => {
       const expert = EXPERT_PATHS[scenarioId]!;
+      // A point anchored with `when` opens where the expert run itself reaches the state.
+      const point = declared.when === undefined ? declared
+        : resolveRapidCycle(declared, expertHistory(scenarioId, expert))!;
+      expect(point, `${declared.id} never reaches its anchor on the expert path`).toBeDefined();
       const closes = point.atTick + point.windowTicks;
       expect(rapidCycleStatus(point, expert, closes + 1)).toBe('landed');
       // Not merely present somewhere in the run: the window is what it claims, and a
