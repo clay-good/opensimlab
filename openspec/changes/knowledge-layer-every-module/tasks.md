@@ -108,14 +108,18 @@
   `tests/unit/knowledge-sets.test.ts` pins that, so a new agent without a card is seen. Cards for
   the non-drug interventions the design names (fluid bolus, blood component, oxygen by device,
   pacing) wait on those modules declaring them as formulary agents.
-- [ ] Catalog gate: explainer floor, dangling "show me", agent without a card, card text failing
+- [x] Catalog gate: explainer floor, dangling "show me", agent without a card, card text failing
   the safety-scope rule.
-  `npm run gate` now reports the floor and the gaps on every run: modules below the six-explainer
-  floor, formulary agents without a card, and any "show me" outside its own module (today: 0 of
-  16, none, none). It reports rather than blocks, for the same reason the guide gaps do.
-  Dangling "show me" is checked: `tests/unit/explainer-show-me.test.ts` fails when an explainer's
-  lesson does not exist or its sandbox state is one the sandbox would refuse. The other three
-  checks wait on the explainers and cards section 2 authors.
+  `npm run gate` reports all four on every run: modules below the six-explainer floor, formulary
+  agents without a card, any "show me" outside its own module, and any explainer or card whose
+  text instructs a dose (today: 0 of 16, none, none, none). The last uses the same rule the
+  publication gate applies to an explanation's body (`instructsADose` in
+  `src/platform/governance/publication.ts`), but reads every string an item carries, so a dose
+  instruction in a card's `watchFor` or an explainer's `simplifies` is caught too. The gate
+  script reports; `tests/unit/knowledge-sets.test.ts` is what blocks, by requiring every available
+  module to show no gap of any of the four kinds, now that the last module reached the floor.
+  Dangling "show me" is also checked at depth: `tests/unit/explainer-show-me.test.ts` fails when
+  an explainer's lesson does not exist or its sandbox state is one the sandbox would refuse.
 - [x] List knowledge items on the review-status page by module with maturity labels.
   `/review-status` has a table of explainers and intervention cards for every available module,
   with each maturity present and its count, and "None yet" where a module has none. Every module

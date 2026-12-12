@@ -14,6 +14,7 @@ import { DRUG_CARDS } from '@anesthesia/content/drug-cards';
 import { explainersForModule } from './explainer-registry';
 import { FACILITATED_SCENARIOS } from '@platform/facilitation/scenario-catalog';
 import { availableModules } from '@platform/modules/registry';
+import { instructsADose } from '@platform/governance/publication';
 
 export interface KnowledgeSet {
   readonly moduleId: string;
@@ -48,7 +49,19 @@ export interface KnowledgeGap {
   readonly agentsWithoutCard: readonly string[];
   /** Explainers whose "show me" names a lesson outside this module. */
   readonly showMeOutsideModule: readonly string[];
+  /** Explainers and cards, by id, whose text instructs a dose: the safety-scope rule. */
+  readonly outOfScope: readonly string[];
 }
+
+/** Every string an item carries, however deeply nested: what a reader could be shown. */
+function proseOf(item: unknown): string[] {
+  if (typeof item === 'string') return [item];
+  if (Array.isArray(item)) return item.flatMap(proseOf);
+  if (item !== null && typeof item === 'object') return Object.values(item).flatMap(proseOf);
+  return [];
+}
+
+const instructs = (item: unknown) => proseOf(item).some(instructsADose);
 
 export function knowledgeGaps(sets: readonly KnowledgeSet[] = KNOWLEDGE_SETS): readonly KnowledgeGap[] {
   return sets.map((set) => {
@@ -61,6 +74,10 @@ export function knowledgeGaps(sets: readonly KnowledgeSet[] = KNOWLEDGE_SETS): r
       explainersShort: Math.max(EXPLAINER_FLOOR - set.explainers.length, 0),
       agentsWithoutCard: [...agents].filter((agent) => !carded.has(agent)).sort(),
       showMeOutsideModule: set.explainers.filter((explainer) => !ids.has(explainer.showMe.scenarioId)).map((explainer) => explainer.id),
+      outOfScope: [
+        ...set.explainers.filter(instructs).map((explainer) => explainer.id),
+        ...set.cards.filter(instructs).map((card) => card.drugId),
+      ],
     };
   });
 }

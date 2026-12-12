@@ -15,14 +15,26 @@ describe('module knowledge sets', () => {
   it('measures the floor, the uncarded agents and any "show me" that leaves its module', () => {
     const gaps = knowledgeGaps();
     expect(gaps.find((gap) => gap.moduleId === 'anesthesia')).toEqual({
-      moduleId: 'anesthesia', explainersShort: 0, agentsWithoutCard: [], showMeOutsideModule: [] });
-    // Today every formulary agent in the catalogue has a card; this pins it so a new agent without one is seen.
-    expect(gaps.flatMap((gap) => gap.agentsWithoutCard)).toEqual([]);
-    expect(gaps.find((gap) => gap.moduleId === 'emergency-medicine')!.explainersShort).toBe(0);
-    // Every module that has not authored a set yet is the whole floor short, and
-    // the count of those is the gap this change is closing one module at a time.
-    const authored = KNOWLEDGE_SETS.filter((set) => set.explainers.length > 0).length;
-    expect(gaps.filter((gap) => gap.explainersShort === EXPLAINER_FLOOR).length).toBe(gaps.length - authored);
+      moduleId: 'anesthesia', explainersShort: 0, agentsWithoutCard: [], showMeOutsideModule: [], outOfScope: [] });
+    // Every available module has reached the floor, every formulary agent has a
+    // card, every "show me" stays home and no text instructs a dose. The gate
+    // reports these; this is what fails the build if one of them comes back.
+    for (const gap of gaps) {
+      expect(gap, gap.moduleId).toEqual({
+        moduleId: gap.moduleId, explainersShort: 0, agentsWithoutCard: [], showMeOutsideModule: [], outOfScope: [] });
+    }
+  });
+
+  it('finds explainer or card text that instructs a dose, wherever it sits', () => {
+    const explainer = { id: 'instructs', showMe: { scenarioId: 'routine-induction' },
+      simplifies: 'Give 2 mg/kg and wait.' };
+    const card = { drugId: 'propofol', watchFor: ['Blood pressure after giving 150 mg.'] };
+    const [gap] = knowledgeGaps([{ moduleId: 'anesthesia', explainers: [explainer], cards: [card], whyTemplates: [] }]);
+    expect(gap!.outOfScope).toEqual(['instructs', 'propofol']);
+    // Describing a dose is not instructing one.
+    const describes = { ...explainer, simplifies: 'The card lists 2 mg/kg as the teaching range.' };
+    const [clean] = knowledgeGaps([{ moduleId: 'anesthesia', explainers: [describes], cards: [], whyTemplates: [] }]);
+    expect(clean!.outOfScope).toEqual([]);
   });
 
   it('finds a gap when one is introduced', () => {

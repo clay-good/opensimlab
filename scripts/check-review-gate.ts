@@ -390,9 +390,11 @@ const medicalSurgicalNursingQuality = qualityCatalogs.get('medical-surgical-nurs
   const short = gaps.filter((gap) => gap.explainersShort > 0);
   const uncarded = gaps.flatMap((gap) => gap.agentsWithoutCard.map((agent) => `${gap.moduleId}:${agent}`));
   const outside = gaps.flatMap((gap) => gap.showMeOutsideModule.map((id) => `${gap.moduleId}:${id}`));
+  const outOfScope = gaps.flatMap((gap) => gap.outOfScope.map((id) => `${gap.moduleId}:${id}`));
   process.stdout.write(`knowledge: ${short.length} of ${gaps.length} modules below the ${EXPLAINER_FLOOR}-explainer floor; `
     + `formulary agents without a card: ${uncarded.length === 0 ? 'none' : uncarded.join(', ')}; `
-    + `"show me" outside its module: ${outside.length === 0 ? 'none' : outside.join(', ')}\n`);
+    + `"show me" outside its module: ${outside.length === 0 ? 'none' : outside.join(', ')}; `
+    + `text instructing a dose: ${outOfScope.length === 0 ? 'none' : outOfScope.join(', ')}\n`);
 
   if (!release) {
     if (blocking.length > 0) {

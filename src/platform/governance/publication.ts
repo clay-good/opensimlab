@@ -164,6 +164,11 @@ const INSTRUCTS_A_DOSE = new RegExp(
   'i',
 );
 
+/** Whether a text instructs a dose: the safety-scope rule, for any caller that checks prose. */
+export function instructsADose(text: string): boolean {
+  return INSTRUCTS_A_DOSE.test(text);
+}
+
 /**
  * A directive that passes judgement on the learner rather than naming the step.
  *

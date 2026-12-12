@@ -152,7 +152,7 @@
       },
       {
         "path": "src/platform/governance/publication.ts",
-        "sha256": "273548420820206b53ba5618bbbd5dba8191d0c56110aaafd78b56b06f74e8de"
+        "sha256": "443ae0cc339304922639da54bc2b5a6673dc184253d70373e82ba92a7815274c"
       },
       {
         "path": "src/platform/governance/records.ts",
@@ -393,7 +393,7 @@
       },
       {
         "path": "src/platform/governance/publication.ts",
-        "sha256": "273548420820206b53ba5618bbbd5dba8191d0c56110aaafd78b56b06f74e8de"
+        "sha256": "443ae0cc339304922639da54bc2b5a6673dc184253d70373e82ba92a7815274c"
       },
       {
         "path": "src/platform/governance/records.ts",
@@ -670,7 +670,7 @@
       },
       {
         "path": "src/platform/governance/publication.ts",
-        "sha256": "273548420820206b53ba5618bbbd5dba8191d0c56110aaafd78b56b06f74e8de"
+        "sha256": "443ae0cc339304922639da54bc2b5a6673dc184253d70373e82ba92a7815274c"
       },
       {
         "path": "src/platform/governance/records.ts",
