@@ -67,6 +67,17 @@ export const ANAPHYLAXIS: Scenario = {
       message: 'Review the fixed systemic pattern, record safe positioning and emergency help, give the fixed adult first-line IM epinephrine action, add oxygen and crystalloid, then reassess. Diagnosis, injection technique, repeat-dose timing, refractory care, observation, and outcome are outside this vignette.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'emergency-anaphylaxis-pattern-reviewed', to: 'Emergency anaphylaxis pattern reviewed', trigger: 'Accepted step: review systemic pattern.', teachingConvention: true },
+      { eventId: 'emergency-anaphylaxis-positioned', to: 'Emergency anaphylaxis positioned', trigger: 'Accepted step: position and call for help.', teachingConvention: true },
+      { eventId: 'epinephrine-im-emergency', to: 'Epinephrine IM emergency', trigger: 'Accepted step: give IM epinephrine.', teachingConvention: true },
+      { eventId: 'emergency-anaphylaxis-oxygen', to: 'Emergency anaphylaxis oxygen', trigger: 'Accepted step: give high flow oxygen.', teachingConvention: true },
+      { eventId: 'emergency-anaphylaxis-fluid', to: 'Emergency anaphylaxis fluid', trigger: 'Accepted step: begin fixed crystalloid.', teachingConvention: true },
+      { eventId: 'emergency-anaphylaxis-reassessed', to: 'Emergency anaphylaxis reassessed', trigger: 'Accepted step: reassess response.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'ed-anaphylaxis-recognition', objectiveId: 'recognize-ed-anaphylaxis-pattern', question: 'Which airway, breathing, and circulation findings made immediate treatment appropriate despite absent skin findings?' },
     { id: 'ed-anaphylaxis-first-line', objectiveId: 'give-first-line-im-epinephrine', question: 'How did positioning, help, route, and the fixed adult first-line action fit together?' },

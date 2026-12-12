@@ -46,6 +46,16 @@ export const VENTILATOR_DYSSYNCHRONY: Scenario = {
       target: 'ventilator-dyssynchrony-boundary', atTick: 0, severity: 'warning',
       message: 'Review patient effort with pressure, flow, volume, and delivered breaths; review fixed pain, drive, airway, secretion, circuit, auto-PEEP, gas, and circulation drivers; classify the bounded pattern; record analgesia-first plus respiratory-therapy flow and cycling adjustment intent while preserving protective volume and pressure; then review the fixed 10-minute response. Examination, pain or sedation measurement, airway and equipment handling, waveform acquisition, diagnosis, mode or setting selection, drug prescribing or delivery, paralysis, blood sampling, respiratory-therapy skill, procedures, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'dyssynchrony-graphics-reviewed', to: 'Graphics reviewed', objectiveId: 'review-dyssynchrony-patient-and-graphics', teachingConvention: true },
+      { eventId: 'dyssynchrony-drivers-reviewed', to: 'Drivers reviewed', objectiveId: 'review-dyssynchrony-drivers', teachingConvention: true },
+      { eventId: 'dyssynchrony-pattern-classified', to: 'Pattern classified', objectiveId: 'classify-dyssynchrony-pattern', teachingConvention: true },
+      { eventId: 'dyssynchrony-correction-recorded', to: 'Correction recorded', objectiveId: 'record-dyssynchrony-correction-intent', teachingConvention: true },
+      { eventId: 'dyssynchrony-response-reassessed', to: 'Response reassessed', objectiveId: 'reassess-dyssynchrony-response', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'dyssynchrony-graphics', objectiveId: 'review-dyssynchrony-patient-and-graphics', question: 'Which patient, pressure, flow, volume, and delivered-breath observations established a real interaction problem?' },
     { id: 'dyssynchrony-drivers', objectiveId: 'review-dyssynchrony-drivers', question: 'Which reversible drivers were reviewed before changing support, and why?' },

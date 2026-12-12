@@ -46,6 +46,16 @@ export const AUTO_PEEP: Scenario = {
     { id: 'auto-peep-boundary', type: 'narrative', target: 'auto-peep-boundary', atTick: 0,
       severity: 'warning', message: 'Review the patient with expiratory flow, timing, delivered volume, pressures, gas exchange, and circulation; review the valid passive expiratory-hold panel; classify the bounded dynamic-hyperinflation pattern; record senior and respiratory-therapy intent to treat obstruction and preserve more time for exhalation while retaining protective volume and pressure guardrails; then review the fixed 10-minute response. Examination, waveform or mechanics acquisition, airway or equipment handling, diagnosis, ventilator mode or setting selection, external-PEEP titration, drug prescribing or delivery, sedation or paralysis, blood sampling, procedures, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'auto-peep-flow-reviewed', to: 'Flow reviewed', objectiveId: 'review-auto-peep-patient-and-flow', teachingConvention: true },
+      { eventId: 'auto-peep-measured', to: 'Auto PEEP measured', objectiveId: 'measure-auto-peep', teachingConvention: true },
+      { eventId: 'auto-peep-pattern-classified', to: 'Pattern classified', objectiveId: 'classify-auto-peep-pattern', teachingConvention: true },
+      { eventId: 'auto-peep-correction-recorded', to: 'Correction recorded', objectiveId: 'record-auto-peep-correction-intent', teachingConvention: true },
+      { eventId: 'auto-peep-response-reassessed', to: 'Response reassessed', objectiveId: 'reassess-auto-peep-response', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'auto-peep-flow', objectiveId: 'review-auto-peep-patient-and-flow', question: 'Which patient, flow-time, timing, pressure, gas, and circulation observations raised concern for incomplete exhalation?' },
     { id: 'auto-peep-measurement', objectiveId: 'measure-auto-peep', question: 'How were set, total, and intrinsic PEEP separated, and when is the hold measurement valid?' },

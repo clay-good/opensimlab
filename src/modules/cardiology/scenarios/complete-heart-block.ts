@@ -50,6 +50,16 @@ export const COMPLETE_HEART_BLOCK: Scenario = {
       target: 'complete-heart-block-boundary', atTick: 0, severity: 'advisory',
       message: 'The fixed initial record reports no AV-nodal-blocking medication, drug toxicity, hypothermia, electrolyte or thyroid explanation, or acute STEMI pattern. Ischemic, infectious including epidemiology-dependent Lyme, inflammatory, toxic, structural, and post-procedural contributors remain review items; the panel does not prove absence. Cause review and prompt cardiology/electrophysiology pacing-capable escalation proceed in parallel. After both lanes and elapsed reassessment of persistent complete block, record permanent-pacing evaluation and shared-decision handoff. The controls do not examine; acquire or interpret ECG, monitoring, laboratory, or imaging data; diagnose cause; deliver oxygen, atropine, medication, infusion, or pacing; select rate, current, energy, sedation, temporary or permanent device; assess capture; implant or program; determine disposition or prognosis; or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'complete-heart-block-stability-reconciled', to: 'Stability reconciled', objectiveId: 'reconcile-complete-heart-block-stability', teachingConvention: true },
+      { eventId: 'complete-heart-block-context-reviewed', to: 'Context reviewed', objectiveId: 'review-complete-heart-block-context', teachingConvention: true },
+      { eventId: 'complete-heart-block-pathway-activated', to: 'Pathway activated', objectiveId: 'activate-complete-heart-block-pathway', teachingConvention: true },
+      { eventId: 'complete-heart-block-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-complete-heart-block-trajectory', teachingConvention: true },
+      { eventId: 'complete-heart-block-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-complete-heart-block-pacing-plan', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'complete-heart-block-stability', objectiveId: 'reconcile-complete-heart-block-stability', question: 'Which fixed findings established complete AV block with a pulse, and which findings described current stability?' },
     { id: 'complete-heart-block-context', objectiveId: 'review-complete-heart-block-context', question: 'Which reversible and structural causes remained open after the fixed initial panel?' },

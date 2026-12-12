@@ -49,6 +49,16 @@ export const STEMI_RECOGNITION_AND_FIRST_ACTIONS: Scenario = {
       target: 'stemi-recognition-and-first-actions-boundary', atTick: 0,
       severity: 'warning', message: 'Reconcile the ongoing symptom and fixed diagnostic ECG trajectory. Then activate EMS and the regional STEMI system immediately while screening stability, complications, and dangerous alternatives in parallel. Do not use private transport or delay for a completed checklist, biomarkers, or paperwork. Transmit the fixed ECG and pre-alert the receiving team selected by that system. Record protocol-bounded aspirin, monitoring, defibrillation-readiness, access, and transport intent; oxygen is not routine at the authored SpO₂. After the next engine tick, reassess and hand off exact onset, ECG, physiology, allergy, medication, and change data. The controls do not examine, acquire or interpret an ECG or test, diagnose a real patient, prescribe or deliver aspirin or another drug, select P2Y12 inhibition, anticoagulation, fibrinolysis, PCI, nitrate, or opioid therapy, perform a procedure, determine disposition, or predict complications or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'clinic-stemi-pattern-reconciled', to: 'Pattern reconciled', objectiveId: 'reconcile-clinic-stemi-pattern', teachingConvention: true },
+      { eventId: 'clinic-stemi-transfer-activated', to: 'Transfer activated', objectiveId: 'activate-clinic-stemi-transfer', teachingConvention: true },
+      { eventId: 'clinic-stemi-danger-screened', to: 'Danger screened', objectiveId: 'screen-clinic-stemi-danger', teachingConvention: true },
+      { eventId: 'clinic-stemi-bridge-recorded', to: 'Bridge recorded', objectiveId: 'record-clinic-stemi-bridge', teachingConvention: true },
+      { eventId: 'clinic-stemi-handoff-recorded', to: 'Handoff recorded', objectiveId: 'reassess-clinic-stemi-handoff', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'clinic-stemi-pattern', objectiveId: 'reconcile-clinic-stemi-pattern', question: 'Which symptom, timing, fixed ECG, and physiology facts establish the authored time-sensitive pattern?' },
     { id: 'clinic-stemi-danger', objectiveId: 'screen-clinic-stemi-danger', question: 'Which instability, complication, alternative, bleeding, allergy, and oxygenation findings matter during escalation?' },

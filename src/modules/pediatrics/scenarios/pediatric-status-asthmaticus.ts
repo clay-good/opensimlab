@@ -102,6 +102,17 @@ export const PEDIATRIC_STATUS_ASTHMATICUS: Scenario = {
       message: 'Reconcile the verified first-hour care and whole-child trajectory, recognize severe nonresponse, activate pediatric critical-care and airway-capable ownership, and record experienced-team ownership and monitoring for the supplied second-line plan before a strictly later reassessment and handoff. The controls do not examine, diagnose, score, measure PEF or spirometry, acquire or interpret a gas, laboratory test, or image, choose or deliver oxygen, an inhaler, spacer, nebulizer, drug, dose, concentration, route, interval, intravenous access, fluid, infusion, device, setting, ventilation, airway maneuver, intubation, sedation, paralysis, procedure, or treatment, determine disposition or prognosis, or predict outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-status-asthmaticus-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pediatric-status-asthmaticus-treatment-and-trajectory', teachingConvention: true },
+      { eventId: 'pediatric-status-asthmaticus-severe-nonresponse-recognized', to: 'Severe nonresponse recognized', objectiveId: 'recognize-pediatric-status-asthmaticus-severe-nonresponse', teachingConvention: true },
+      { eventId: 'pediatric-status-asthmaticus-critical-care-escalation-activated', to: 'Critical care escalation activated', objectiveId: 'activate-pediatric-status-asthmaticus-critical-care-escalation', teachingConvention: true },
+      { eventId: 'pediatric-status-asthmaticus-qualified-second-line-intent-recorded', to: 'Qualified second line intent recorded', objectiveId: 'record-pediatric-status-asthmaticus-qualified-second-line-care-intent', teachingConvention: true },
+      { eventId: 'pediatric-status-asthmaticus-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-pediatric-status-asthmaticus-later-response', teachingConvention: true },
+      { eventId: 'pediatric-status-asthmaticus-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-pediatric-status-asthmaticus-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-status-asthmaticus-trajectory', objectiveId: 'reconcile-pediatric-status-asthmaticus-treatment-and-trajectory', question: 'Which asthma-risk, arrival, verified-care, and minute-60 findings established the trajectory?' },
     { id: 'pediatric-status-asthmaticus-nonresponse', objectiveId: 'recognize-pediatric-status-asthmaticus-severe-nonresponse', question: 'Why did persistent speech, work, air-entry, oxygenation, and trajectory findings establish severe nonresponse without one universal threshold?' },

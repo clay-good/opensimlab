@@ -46,6 +46,17 @@ export const ACUTE_AORTIC_SYNDROME: Scenario = {
     { id: 'acute-aortic-syndrome-boundary', type: 'narrative', target: 'acute-aortic-syndrome-boundary', atTick: 0,
       severity: 'warning', message: 'Review the incomplete presentation without premature closure; repeat bilateral arm pressures, pulses, limb perfusion, and neurologic findings when the pain migrates; integrate any new discordance; activate local multidisciplinary aortic response; record monitored analgesia and anti-impulse intent with rate control before additional pressure reduction and adequate end-organ perfusion preserved; prioritize urgent definitive aortic imaging; then repeat and hand off the evolution. Examination, risk scoring, diagnosis, arterial-line placement, drug or dose selection and delivery, imaging acquisition or interpretation, surgery, transfer, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'aortic-initial-reviewed', to: 'Initial reviewed', trigger: 'Accepted step: review aortic initial pattern.', teachingConvention: true },
+      { eventId: 'aortic-evolution-reviewed', to: 'Evolution reviewed', trigger: 'Accepted step: repeat aortic asymmetry exam.', teachingConvention: true },
+      { eventId: 'aortic-pathway-activated', to: 'Pathway activated', trigger: 'Accepted step: activate aortic pathway.', teachingConvention: true },
+      { eventId: 'aortic-anti-impulse', to: 'Anti impulse', objectiveId: 'record-aortic-anti-impulse-intent', teachingConvention: true },
+      { eventId: 'aortic-imaging-prioritized', to: 'Imaging prioritized', trigger: 'Accepted step: prioritize aortic imaging.', teachingConvention: true },
+      { eventId: 'aortic-evolution-handed-off', to: 'Evolution handed off', trigger: 'Accepted step: repeat and handoff aortic evolution.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'aortic-initial', objectiveId: 'assess-aortic-presentation-without-closure', question: 'Which initial features raised concern, and why did the plausible coronary alternative remain open?' },
     { id: 'aortic-evolution', objectiveId: 'detect-evolving-aortic-asymmetry', question: 'Which serial pulse, pressure, perfusion, and neurologic changes transformed the risk pattern?' },

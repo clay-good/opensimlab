@@ -96,6 +96,17 @@ export const BRONCHIOLITIS: Scenario = {
       message: 'Reconcile the supplied whole-infant severity pattern, prioritize experienced supportive-care and hydration ownership, and review strictly elapsed whole-infant reports. The controls do not examine; make or confirm a diagnosis; identify a virus; acquire or interpret radiography, blood, urine, or viral tests; choose or deliver oxygen, suction, feeding, a fluid route or volume, a bronchodilator, steroid, antibiotic, nebulized therapy, ventilation, an airway maneuver, procedure, or treatment; determine admission or discharge; or predict recovery or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'bronchiolitis-risk-trajectory-reconciled', to: 'Risk trajectory reconciled', objectiveId: 'reconcile-bronchiolitis-risk-and-trajectory', teachingConvention: true },
+      { eventId: 'bronchiolitis-supportive-pattern-recognized', to: 'Supportive pattern recognized', objectiveId: 'recognize-bronchiolitis-supportive-care-pattern', teachingConvention: true },
+      { eventId: 'bronchiolitis-oxygenation-monitoring-activated', to: 'Oxygenation monitoring activated', objectiveId: 'activate-bronchiolitis-oxygenation-and-monitoring', teachingConvention: true },
+      { eventId: 'bronchiolitis-feeding-hydration-reviewed', to: 'Feeding hydration reviewed', objectiveId: 'review-bronchiolitis-feeding-and-hydration', teachingConvention: true },
+      { eventId: 'bronchiolitis-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-bronchiolitis-later-response', teachingConvention: true },
+      { eventId: 'bronchiolitis-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-bronchiolitis-active-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'bronchiolitis-whole-infant', objectiveId: 'reconcile-bronchiolitis-risk-and-trajectory', question: 'Which supplied age, illness-day, breathing, feeding, hydration, circulation, and monitor findings established the whole-infant severity trajectory?' },
     { id: 'bronchiolitis-pattern', objectiveId: 'recognize-bronchiolitis-supportive-care-pattern', question: 'Why was this treated as a supplied clinical bronchiolitis pattern without routine tests or etiologic certainty?' },

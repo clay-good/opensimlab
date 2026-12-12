@@ -102,6 +102,13 @@ export const OBSTRUCTIVE_SHOCK_TENSION_PNEUMOTHORAX: Scenario = {
       sourceLocator: 'European Resuscitation Council Guidelines 2025, special circumstances: tension pneumothorax',
       cycleCap: 4 },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pneumothorax-assessed', to: 'Pneumothorax assessed', trigger: 'The learner checked ventilation on both sides of the chest.', teachingConvention: true },
+      { eventId: 'pneumothorax-decompressed', to: 'Pneumothorax decompressed', trigger: 'The learner recorded immediate decompression of the left chest.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'obstructive-pleural-assessment', objectiveId: 'assess-obstructive-pleural-shock', question: 'Which trauma, breathing, oxygenation, and circulation findings formed the dangerous pattern?' },
     { id: 'obstructive-pleural-escalation', objectiveId: 'escalate-obstructive-pleural-shock', question: 'How did escalation proceed alongside treatment of the reversible threat?' },

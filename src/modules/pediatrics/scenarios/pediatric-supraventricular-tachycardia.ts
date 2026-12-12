@@ -105,6 +105,17 @@ export const PEDIATRIC_SUPRAVENTRICULAR_TACHYCARDIA: Scenario = {
       message: 'Reconcile the abrupt clock, fixed rhythm, circulation, breathing, and whole-child state; recognize probable pediatric SVT with perfusion compromise despite a measurable blood pressure; activate qualified rhythm-care and resuscitation ownership without delay; then review support, open causes, heart-failure risk, and deterioration. After a strict elapsed gate, a fixed qualified minute-12 report after unspecified acute rhythm care supplies sinus rhythm 118/min, a visible P wave before each QRS, QRS 70 ms, BP 102/66 mmHg (MAP 78), RR 22/min, room-air SpO₂ 99%, temperature 37.0°C, alert conversation, easing dizziness, warm extremities, refill 2 seconds, and stronger peripheral pulses, with no recurrent tachycardia observed in this short window. Compare that response before another elapsed recurrence, cardiology, cause, caregiver, and risk handoff. The controls do not examine or palpate the child; acquire or interpret monitoring or an ECG; establish a rhythm mechanism or cause; perform a vagal maneuver; choose or deliver access, oxygen, a drug, concentration, dose, route, flush, sedation, pad, synchronization, energy, cardioversion, procedure, refractory therapy, or other treatment; acquire or interpret laboratory testing, imaging, or echocardiography; choose observation or disposition; predict recurrence or prognosis; or report an outcome. The later report does not identify a treatment modality or prove treatment effect, durable rhythm control, complete recovery, mechanism, cause, recurrence exclusion, disposition, or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-svt-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pediatric-svt-clock-rhythm-and-whole-child', teachingConvention: true },
+      { eventId: 'pediatric-svt-perfusion-compromise-recognized', to: 'Perfusion compromise recognized', objectiveId: 'recognize-pediatric-svt-with-perfusion-compromise', teachingConvention: true },
+      { eventId: 'pediatric-svt-qualified-care-activated', to: 'Qualified care activated', objectiveId: 'activate-pediatric-svt-qualified-rhythm-care-and-resuscitation-ownership', teachingConvention: true },
+      { eventId: 'pediatric-svt-safety-reviewed', to: 'Safety reviewed', objectiveId: 'review-pediatric-svt-support-causes-heart-failure-and-deterioration-boundary', teachingConvention: true },
+      { eventId: 'pediatric-svt-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-pediatric-svt-later-response', teachingConvention: true },
+      { eventId: 'pediatric-svt-active-risk-handoff-recorded', to: 'Active risk handoff recorded', objectiveId: 'handoff-pediatric-svt-recurrence-cardiology-and-caregiver-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-svt-trajectory', objectiveId: 'reconcile-pediatric-svt-clock-rhythm-and-whole-child', question: 'Which clock, rhythm, breathing, circulation, and whole-child facts established the trajectory?' },
     { id: 'pediatric-svt-recognition', objectiveId: 'recognize-pediatric-svt-with-perfusion-compromise', question: 'Why did the fixed rhythm and perfusion findings require escalation despite a measurable blood pressure?' },

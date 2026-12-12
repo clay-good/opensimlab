@@ -310,8 +310,13 @@ export interface ScenarioTransition extends ScenarioStateAuthority {
   readonly eventId: string;
   /** The state entered, at most 80 characters, in observed terms only. */
   readonly to: string;
-  /** The observation or accepted action that caused it, at most 160 characters. */
-  readonly trigger: string;
+  /**
+   * What caused it: written out, at most 160 characters, or named as the lesson objective whose
+   * accepted step caused it, in which case the panel shows that objective's statement. One or the
+   * other.
+   */
+  readonly trigger?: string;
+  readonly objectiveId?: string;
 }
 
 /** A state-transition lesson's states: where it opens, and every authored change after that. */

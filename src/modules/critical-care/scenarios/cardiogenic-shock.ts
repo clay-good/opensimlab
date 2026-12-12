@@ -49,6 +49,16 @@ export const CARDIOGENIC_SHOCK: Scenario = {
       atTick: 0, severity: 'warning',
       message: 'A fixed ECG reports persistent anterior ST elevation. Fixed focused echocardiography reports severe left-ventricular systolic dysfunction with anterior and apical akinesis, preserved right-ventricular size, no pericardial effusion, and no reported acute severe mitral regurgitation or ventricular-septal defect; bilateral B-lines support congestion. Validate the perfusion trajectory and activate the multidisciplinary shock and catheterization teams. Record norepinephrine bridge intent linked to perfusion without primary fluid loading, then prioritize prompt culprit-vessel revascularization. Inotrope, invasive-hemodynamic, transfer, and temporary-support choices remain expert, phenotype, trajectory, risk, and resource dependent; no device is routine. Examination, monitoring or test acquisition, diagnosis, oxygen or drug delivery, access, dosing, imaging, catheterization, revascularization, mechanical support, transfer, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'cardiogenic-shock-trajectory-recognized', to: 'Trajectory recognized', objectiveId: 'recognize-cardiogenic-shock-trajectory', teachingConvention: true },
+      { eventId: 'cardiogenic-shock-phenotype-reviewed', to: 'Phenotype reviewed', objectiveId: 'review-cardiogenic-shock-cause-and-phenotype', teachingConvention: true },
+      { eventId: 'cardiogenic-shock-bridge-recorded', to: 'Bridge recorded', objectiveId: 'record-cardiogenic-shock-bridge', teachingConvention: true },
+      { eventId: 'cardiogenic-shock-cause-control-escalated', to: 'Cause control escalated', objectiveId: 'escalate-cardiogenic-shock-cause-control', teachingConvention: true },
+      { eventId: 'cardiogenic-shock-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-cardiogenic-shock-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'cardiogenic-shock-recognition', objectiveId: 'recognize-cardiogenic-shock-trajectory', question: 'Which serial perfusion findings established shock and triggered multidisciplinary help?' },
     { id: 'cardiogenic-shock-phenotype', objectiveId: 'review-cardiogenic-shock-cause-and-phenotype', question: 'What supported a left-sided congested acute-MI phenotype, and which dangerous alternatives remained open?' },

@@ -54,6 +54,17 @@ export const HYPERKALEMIC_CONDUCTION_DISTURBANCE: Scenario = {
       target: 'hyperkalemic-conduction-disturbance-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile the serial potassium, conduction, pulse, perfusion, and reported-care record. Review why post-calcium conduction improvement does not remove potassium, then review shifting-treatment glucose, potassium, hypoglycemia, and rebound surveillance. Review kidney, medication, illness, removal, and owner context while deferring permanent-device conclusions during correction of a potentially reversible disturbance. After real elapsed time, a fixed later panel reports potassium 5.8 mmol/L, glucose 92 mg/dL, sinus rhythm 62/min, QRS 98 ms, and preserved perfusion. Improvement does not prove sole causation, durable resolution, or outcome. Examination; specimen, ECG, monitoring, or imaging acquisition or interpretation; diagnosis; calcium, insulin, glucose, beta-agonist, binder, dialysis, medication, or rescue delivery; dose or target selection; live kinetics; pacing eligibility, device choice, implantation, programming, or capture; disposition, prognosis, recurrence, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'hyperkalemic-conduction-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-hyperkalemic-conduction-trajectory', teachingConvention: true },
+      { eventId: 'hyperkalemic-conduction-calcium-response-reviewed', to: 'Calcium response reviewed', objectiveId: 'review-hyperkalemic-conduction-calcium-response', teachingConvention: true },
+      { eventId: 'hyperkalemic-conduction-shift-surveillance-reviewed', to: 'Shift surveillance reviewed', objectiveId: 'review-hyperkalemic-conduction-shift-surveillance', teachingConvention: true },
+      { eventId: 'hyperkalemic-conduction-removal-device-reviewed', to: 'Removal device reviewed', objectiveId: 'review-hyperkalemic-conduction-removal-and-device-restraint', teachingConvention: true },
+      { eventId: 'hyperkalemic-conduction-later-panel-reviewed', to: 'Later panel reviewed', objectiveId: 'review-hyperkalemic-conduction-later-panel', teachingConvention: true },
+      { eventId: 'hyperkalemic-conduction-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-hyperkalemic-conduction-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'hyperkalemic-conduction-trajectory', objectiveId: 'reconcile-hyperkalemic-conduction-trajectory', question: 'How did the pretreatment and current potassium, conduction, pulse, perfusion, and reported-care facts fit together?' },
     { id: 'hyperkalemic-conduction-calcium', objectiveId: 'review-hyperkalemic-conduction-calcium-response', question: 'What changed after reported calcium, and why did that not establish potassium removal or resolution?' },

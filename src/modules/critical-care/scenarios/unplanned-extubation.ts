@@ -48,6 +48,16 @@ export const UNPLANNED_EXTUBATION: Scenario = {
       target: 'unplanned-extubation-boundary', atTick: 0, severity: 'warning',
       message: 'Announce the event, support oxygenation, and call respiratory-therapy, senior ICU, and airway help. Assess patency, work, oxygenation, ventilation, mental status, secretions, and circulation before deciding whether the patient tolerates extubation. This fixed panel shows failure requiring prompt experienced-team reintubation intent; noninvasive support must not delay a failing airway. Then review reported placement evidence and the fixed response before handing off a securement, sedation, mobility, staffing, and communication review. Examination, monitoring acquisition, oxygen delivery, mask ventilation, drugs, airway equipment, intubation, imaging, diagnosis, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'unplanned-extubation-support-recorded', to: 'Support recorded', objectiveId: 'support-unplanned-extubation-and-call-help', teachingConvention: true },
+      { eventId: 'unplanned-extubation-tolerance-assessed', to: 'Tolerance assessed', objectiveId: 'assess-unplanned-extubation-tolerance', teachingConvention: true },
+      { eventId: 'unplanned-extubation-failure-classified', to: 'Failure classified', objectiveId: 'classify-unplanned-extubation-failure', teachingConvention: true },
+      { eventId: 'unplanned-extubation-airway-plan-recorded', to: 'Airway plan recorded', objectiveId: 'record-unplanned-extubation-airway-plan', teachingConvention: true },
+      { eventId: 'unplanned-extubation-response-reassessed', to: 'Response reassessed', objectiveId: 'reassess-unplanned-extubation-response', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'unplanned-extubation-support', objectiveId: 'support-unplanned-extubation-and-call-help', question: 'How were oxygenation and experienced help mobilized immediately?' },
     { id: 'unplanned-extubation-assessment', objectiveId: 'assess-unplanned-extubation-tolerance', question: 'Which whole-patient findings distinguished tolerance from failure?' },

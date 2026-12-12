@@ -44,6 +44,16 @@ export const MUCUS_PLUGGING: Scenario = {
     { id: 'mucus-plugging-boundary', type: 'narrative', target: 'mucus-plugging-boundary', atTick: 0,
       severity: 'warning', message: 'Support oxygenation and call experienced help; integrate breath sounds, visible secretion, flow graphic, pressures, tube, circuit, gas exchange, and circulation; record preoxygenated as-needed suction intent without routine saline; review the fixed post-suction response; then escalate persistent focal abnormality for imaging and experienced airway evaluation while keeping tube migration, pneumothorax, atelectasis, consolidation, blood, foreign body, and equipment problems open. Routine bronchoscopy is not the default. Examination, equipment checks, waveform or mechanics acquisition, suction technique, secretion removal, imaging, bronchoscopy, diagnosis, ventilator programming, drug delivery, procedures, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'mucus-support-recorded', to: 'Support recorded', objectiveId: 'support-mucus-plugging-and-call-help', teachingConvention: true },
+      { eventId: 'mucus-indicators-reviewed', to: 'Indicators reviewed', objectiveId: 'review-mucus-plugging-indicators', teachingConvention: true },
+      { eventId: 'mucus-suction-recorded', to: 'Suction recorded', objectiveId: 'record-indicated-airway-suction-intent', teachingConvention: true },
+      { eventId: 'mucus-response-reassessed', to: 'Response reassessed', objectiveId: 'reassess-mucus-plugging-response', teachingConvention: true },
+      { eventId: 'mucus-escalation-recorded', to: 'Escalation recorded', objectiveId: 'escalate-persistent-mucus-plugging', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'mucus-support', objectiveId: 'support-mucus-plugging-and-call-help', question: 'How were oxygenation and help supported while the airway-resistance pattern was assessed?' },
     { id: 'mucus-indicators', objectiveId: 'review-mucus-plugging-indicators', question: 'Which combined indicators supported as-needed airway clearance, and which alternatives remained?' },

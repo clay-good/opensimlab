@@ -96,6 +96,17 @@ export const PEDIATRIC_FEBRILE_SEIZURE: Scenario = {
       message: 'Reconcile the supplied event, current recovery, fever, breathing, circulation, and whole-child state; recognize a febrile-seizure pattern with simple features to date while dangerous causes remain open; then keep qualified care active in parallel with infection, recurrence, complex-feature, alternative-cause, caregiver-safety, and escalation review before a strictly later report and handoff. Antipyretics may be considered by qualified teams for distress, but they do not prevent febrile seizures; routine prophylactic antiseizure medicine is not modeled. The controls do not examine, measure temperature, time a seizure, acquire or interpret glucose, urine, blood, culture, lumbar-puncture, EEG, ECG, or imaging findings, diagnose the seizure or fever source, choose or deliver an antipyretic, antimicrobial, antiseizure or rescue medicine, fluid, oxygen, dose, concentration, route, access, device, airway maneuver, procedure, or treatment, assess communication performance, determine disposition or prognosis, or predict CNS-infection exclusion, recurrence, epilepsy, durable recovery, illness resolution, or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-febrile-seizure-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pediatric-febrile-seizure-event-recovery-and-fever', teachingConvention: true },
+      { eventId: 'pediatric-febrile-seizure-pattern-recognized', to: 'Pattern recognized', objectiveId: 'recognize-pediatric-febrile-seizure-pattern-and-danger-boundary', teachingConvention: true },
+      { eventId: 'pediatric-febrile-seizure-qualified-care-activated', to: 'Qualified care activated', objectiveId: 'activate-pediatric-febrile-seizure-qualified-care-ownership', teachingConvention: true },
+      { eventId: 'pediatric-febrile-seizure-safety-reviewed', to: 'Safety reviewed', objectiveId: 'review-pediatric-febrile-seizure-infection-recurrence-and-alternatives', teachingConvention: true },
+      { eventId: 'pediatric-febrile-seizure-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-pediatric-febrile-seizure-later-response', teachingConvention: true },
+      { eventId: 'pediatric-febrile-seizure-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-pediatric-febrile-seizure-active-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-febrile-seizure-trajectory', objectiveId: 'reconcile-pediatric-febrile-seizure-event-recovery-and-fever', question: 'Which supplied event, recovery, fever, breathing, circulation, and whole-child facts established the trajectory?' },
     { id: 'pediatric-febrile-seizure-recognition', objectiveId: 'recognize-pediatric-febrile-seizure-pattern-and-danger-boundary', question: 'Which features fit a febrile-seizure pattern to date, and why was neither a confirmed simple seizure nor benign illness established?' },

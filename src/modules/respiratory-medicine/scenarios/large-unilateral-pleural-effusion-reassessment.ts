@@ -57,6 +57,17 @@ export const LARGE_UNILATERAL_PLEURAL_EFFUSION_REASSESSMENT: Scenario = {
       target: 'large-unilateral-pleural-effusion-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile breathing, perfusion, examination claims, and imaging; record qualified pleural-team, image-guided diagnostic and slow symptom-relief aspiration intent with symptom-led stop triggers and no target volume; after elapsed time review the authored checkpoint; review the fixed paired-fluid classification and open causes; coordinate pending-result and definitive-evaluation ownership; then complete a strictly later handoff. The controls do not examine; acquire or interpret monitoring, radiograph, CT, ultrasound, laboratory, cytology, microbiology, or pleural-fluid data; calculate criteria; diagnose; select a site, needle, catheter, drain, bottle, suction, clamp, volume, rate, oxygen device, drug, dose, biopsy, bronchoscopy, indwelling catheter, pleurodesis, thoracoscopy, surgery, systemic therapy, or treatment; aspirate or perform a procedure; determine disposition or prognosis; or predict recurrence, durable benefit, or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'large-pleural-effusion-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-large-unilateral-pleural-effusion-trajectory', teachingConvention: true },
+      { eventId: 'large-pleural-effusion-intent-recorded', to: 'Intent recorded', objectiveId: 'record-large-unilateral-pleural-effusion-pleural-team-and-drainage-intent', teachingConvention: true },
+      { eventId: 'large-pleural-effusion-drainage-response-reviewed', to: 'Drainage response reviewed', objectiveId: 'review-large-unilateral-pleural-effusion-drainage-response', teachingConvention: true },
+      { eventId: 'large-pleural-effusion-fluid-reviewed', to: 'Fluid reviewed', objectiveId: 'review-large-unilateral-pleural-effusion-fluid-pattern-and-causes', teachingConvention: true },
+      { eventId: 'large-pleural-effusion-evaluation-coordinated', to: 'Evaluation coordinated', objectiveId: 'coordinate-large-unilateral-pleural-effusion-definitive-evaluation', teachingConvention: true },
+      { eventId: 'large-pleural-effusion-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-large-unilateral-pleural-effusion-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'large-effusion-trajectory', objectiveId: 'reconcile-large-unilateral-pleural-effusion-trajectory', question: 'Which symptom, breathing, perfusion, unilateral, and imaging facts established the pattern and urgency?' },
     { id: 'large-effusion-intent', objectiveId: 'record-large-unilateral-pleural-effusion-pleural-team-and-drainage-intent', question: 'How did the plan preserve image guidance, slow symptom-limited drainage, diagnostic sampling, and experienced ownership without teaching a procedure?' },

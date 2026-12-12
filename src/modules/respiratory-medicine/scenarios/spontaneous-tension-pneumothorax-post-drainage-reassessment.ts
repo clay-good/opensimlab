@@ -54,6 +54,16 @@ export const SPONTANEOUS_TENSION_PNEUMOTHORAX_POST_DRAINAGE_REASSESSMENT: Scenar
       target: 'spontaneous-tension-pneumothorax-post-drainage-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile the spontaneous tension event, experienced-team emergency drainage, and current trajectory; review current safety and fixed drainage response; review the authored drain system, persistent-air-leak questions, complications, and deterioration triggers; review secondary causes, recurrence-prevention priorities, patient preferences, and pleural and thoracic ownership; then complete a strictly later handoff. The controls do not examine; acquire or interpret monitoring, imaging, ultrasound, pleural-pressure, or laboratory data; diagnose a real patient; inspect, manipulate, unkink, reconnect, clamp, flush, apply suction to, remove, replace, or insert a drain; select a device, size, site, technique, oxygen target, drug, dose, aspiration, pleurodesis, thoracoscopy, surgery, or treatment; perform decompression or another procedure; determine disposition, prognosis, recurrence, repair, resolution, or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'post-tension-pneumothorax-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-spontaneous-tension-pneumothorax-trajectory-and-prior-care', teachingConvention: true },
+      { eventId: 'post-tension-pneumothorax-drainage-response-reviewed', to: 'Drainage response reviewed', objectiveId: 'review-spontaneous-tension-pneumothorax-drainage-response', teachingConvention: true },
+      { eventId: 'post-tension-pneumothorax-system-reviewed', to: 'System reviewed', objectiveId: 'review-spontaneous-tension-pneumothorax-drain-system-and-complications', teachingConvention: true },
+      { eventId: 'post-tension-pneumothorax-etiology-reviewed', to: 'Etiology reviewed', objectiveId: 'review-spontaneous-tension-pneumothorax-etiology-recurrence-and-definitive-planning', teachingConvention: true },
+      { eventId: 'post-tension-pneumothorax-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-spontaneous-tension-pneumothorax-post-drainage-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'post-tension-course', objectiveId: 'reconcile-spontaneous-tension-pneumothorax-trajectory-and-prior-care', question: 'Which presentation, prior-care, and current facts established the trajectory?' },
     { id: 'post-tension-response', objectiveId: 'review-spontaneous-tension-pneumothorax-drainage-response', question: 'Which current patient and fixed drainage findings support improvement without proving resolution?' },

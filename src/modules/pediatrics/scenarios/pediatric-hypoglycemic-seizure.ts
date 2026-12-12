@@ -97,6 +97,17 @@ export const PEDIATRIC_HYPOGLYCEMIC_SEIZURE: Scenario = {
       message: 'Reconcile the supplied convulsion, whole-child state, airway safety, circulation, and glucose; recognize authored severe hypoglycemia; and activate qualified rescue ownership in parallel with cause and recurrence-risk review before a strictly later report and handoff. The controls do not examine, palpate, acquire or interpret glucose or another test, diagnose the seizure or cause, choose or deliver oral, intravenous, or intraosseous glucose, dextrose, glucagon, carbohydrate, fluid, anticonvulsant, other drug, concentration, route, dose, rate, access, infusion, feeding plan, oxygen, device, airway maneuver, procedure, or treatment, determine disposition or prognosis, or predict durable euglycemia, neurological recovery, recurrence, or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-hypoglycemic-seizure-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pediatric-hypoglycemic-seizure-whole-child-and-glucose', teachingConvention: true },
+      { eventId: 'pediatric-hypoglycemic-seizure-recognized', to: 'Pediatric hypoglycemic seizure recognized', objectiveId: 'recognize-pediatric-hypoglycemic-seizure', teachingConvention: true },
+      { eventId: 'pediatric-hypoglycemic-seizure-qualified-rescue-activated', to: 'Qualified rescue activated', objectiveId: 'activate-pediatric-hypoglycemic-seizure-qualified-rescue-ownership', teachingConvention: true },
+      { eventId: 'pediatric-hypoglycemic-seizure-safety-reviewed', to: 'Safety reviewed', objectiveId: 'review-pediatric-hypoglycemic-seizure-causes-and-recurrence-risk', teachingConvention: true },
+      { eventId: 'pediatric-hypoglycemic-seizure-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-pediatric-hypoglycemic-seizure-later-response', teachingConvention: true },
+      { eventId: 'pediatric-hypoglycemic-seizure-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-pediatric-hypoglycemic-seizure-active-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-hypoglycemic-seizure-trajectory', objectiveId: 'reconcile-pediatric-hypoglycemic-seizure-whole-child-and-glucose', question: 'Which supplied convulsion, mentation, airway-safety, circulation, and glucose facts established the whole-child trajectory?' },
     { id: 'pediatric-hypoglycemic-seizure-recognition', objectiveId: 'recognize-pediatric-hypoglycemic-seizure', question: 'Why did the supplied whole-child and glucose pattern support severe hypoglycemia after the stopped convulsion?' },

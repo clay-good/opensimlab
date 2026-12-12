@@ -53,6 +53,16 @@ export const COMMUNITY_ACQUIRED_PNEUMONIA_HYPOXEMIA_REASSESSMENT: Scenario = {
       target: 'community-acquired-pneumonia-hypoxemia-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Corroborate the fixed hypoxemia and record immediate support and experienced-help intent; reconcile pneumonia evidence, alternatives, complications, and whole-patient severity; activate higher-acuity review; record testing and empiric-treatment ownership; then, after a strictly later engine tick, hand off active care. The controls do not examine; acquire or interpret oximetry, blood gas, imaging, ECG, culture, viral, or laboratory data; calculate a patient-care score; select or deliver oxygen, device, flow, FiO₂, high-flow therapy, noninvasive or invasive ventilation, fluid, antibiotic, corticosteroid, vasopressor, or other treatment; select an antimicrobial agent, combination, dose, duration, route, or resistant-pathogen regimen; perform a procedure; determine disposition, prognosis, pathogen, treatment response, or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'cap-hypoxemia-support-recorded', to: 'Support recorded', objectiveId: 'corroborate-and-support-cap-hypoxemia', teachingConvention: true },
+      { eventId: 'cap-hypoxemia-evidence-reconciled', to: 'Evidence reconciled', objectiveId: 'reconcile-cap-evidence-and-dangerous-alternatives', teachingConvention: true },
+      { eventId: 'cap-hypoxemia-severity-reviewed', to: 'Severity reviewed', objectiveId: 'classify-cap-severity-and-escalation-needs', teachingConvention: true },
+      { eventId: 'cap-hypoxemia-treatment-recorded', to: 'Treatment recorded', objectiveId: 'record-cap-testing-and-empiric-treatment-intent', teachingConvention: true },
+      { eventId: 'cap-hypoxemia-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-cap-hypoxemia-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'cap-hypoxemia-support', objectiveId: 'corroborate-and-support-cap-hypoxemia', question: 'Which oxygenation, work, mentation, and perfusion findings established urgency before pathogen certainty?' },
     { id: 'cap-hypoxemia-pattern', objectiveId: 'reconcile-cap-evidence-and-dangerous-alternatives', question: 'Which findings supported the pneumonia pattern, and which alternatives or complications remained open?' },

@@ -50,6 +50,16 @@ export const RIGHT_VENTRICULAR_INFARCTION: Scenario = {
       target: 'right-ventricular-infarction-boundary', atTick: 0, severity: 'warning',
       message: 'Reconcile the whole trajectory, then review the fixed RV phenotype. Preserve the already activated reperfusion pathway while recording individualized support guardrails in parallel; RV review must not delay reperfusion. In this hypotensive, preload-sensitive authored presentation, no nitrate or reflex diuretic is selected. No fixed fluid volume, blind fluid loading, universal pressure target, or universal prohibition is supplied: real preload decisions require verified congestion, filling, perfusion, and serial response. After a later engine tick, hand off exact symptoms, ECG reports, pressure, perfusion, rhythm, conduction, congestion, alternatives, reperfusion status, open treatment choices, and change triggers. The controls do not examine; acquire or interpret ECG, echo, monitoring, laboratory, or catheter data; diagnose a real patient; prescribe or deliver fluid, nitrate, diuretic, vasopressor, inotrope, antithrombotic, oxygen, or another treatment; perform PCI or another procedure; determine disposition or prognosis; or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'right-ventricular-infarction-reconciled', to: 'Right ventricular infarction reconciled', objectiveId: 'reconcile-right-ventricular-infarction', teachingConvention: true },
+      { eventId: 'right-ventricular-infarction-phenotype-reviewed', to: 'Phenotype reviewed', objectiveId: 'review-right-ventricular-infarction-phenotype', teachingConvention: true },
+      { eventId: 'right-ventricular-infarction-reperfusion-preserved', to: 'Reperfusion preserved', objectiveId: 'preserve-right-ventricular-infarction-reperfusion', teachingConvention: true },
+      { eventId: 'right-ventricular-infarction-support-recorded', to: 'Support recorded', objectiveId: 'record-right-ventricular-infarction-support', teachingConvention: true },
+      { eventId: 'right-ventricular-infarction-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-right-ventricular-infarction', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'right-ventricular-infarction-reconciliation', objectiveId: 'reconcile-right-ventricular-infarction', question: 'Which ischemic, pressure, perfusion, rhythm, oxygenation, and congestion facts defined the current trajectory without declaring shock from pressure alone?' },
     { id: 'right-ventricular-infarction-phenotype', objectiveId: 'review-right-ventricular-infarction-phenotype', question: 'How did the fixed right-sided ECG and echo reports support the authored RV phenotype while alternatives and test limitations remained open?' },

@@ -45,6 +45,16 @@ export const STEMI: Scenario = {
   formulary: [],
   timeline: [{ id: 'stemi-boundary', type: 'narrative', target: 'stemi', atTick: 0,
     severity: 'critical', message: 'A fixed anterior STEMI pattern is present in a hemodynamically stable patient 45 minutes after symptom onset. Review symptoms, the authored 12-lead ECG, pressure, oxygenation, immediate mimics, and contraindications; activate the STEMI reperfusion pathway; record bounded antithrombotic intents; then reassess and hand off. Test acquisition, live ECG interpretation, drug selection beyond the stated intents, PCI or fibrinolysis selection outside the authored PCI-capable setting, procedure performance, complications, disposition, and outcome are outside this vignette.' }],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'stemi-pattern-reviewed', to: 'Pattern reviewed', trigger: 'Accepted step: review STEMI pattern.', teachingConvention: true },
+      { eventId: 'stemi-pathway-activated', to: 'Pathway activated', trigger: 'Accepted step: activate STEMI pathway.', teachingConvention: true },
+      { eventId: 'stemi-aspirin', to: 'Aspirin step recorded', trigger: 'Accepted step: record aspirin load.', teachingConvention: true },
+      { eventId: 'stemi-antithrombotics', to: 'Antithrombotics step recorded', trigger: 'Accepted step: record p2y12 anticoagulation intent.', teachingConvention: true },
+      { eventId: 'stemi-reassessed', to: 'STEMI reassessed', trigger: 'Accepted step: reassess and handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'stemi-pattern', objectiveId: 'recognize-stemi-pattern', question: 'Which symptom, timing, ECG, pressure, oxygenation, and alternative-diagnosis findings established the urgent pattern?' },
     { id: 'stemi-reperfusion', objectiveId: 'activate-stemi-reperfusion', question: 'Why did pathway activation and primary-PCI intent proceed without waiting for biomarkers?' },

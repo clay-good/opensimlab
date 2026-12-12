@@ -50,6 +50,18 @@ export const HYPERKALEMIA_WITH_ECG_CHANGE: Scenario = {
     { id: 'hyperkalemia-boundary', type: 'narrative', target: 'hyperkalemia-with-ecg-change-boundary',
       atTick: 0, severity: 'warning', message: 'Review ABCDE, the confirmed potassium and ECG, and drivers; record immediate local-protocol IV calcium-salt intent with repeat ECG; record insulin-glucose plus glucose surveillance and adjunct beta-2 agonist intent; stop contributors and activate renal expertise for removal and dialysis contingency; then reassess potassium, glucose, ECG, renal state, and rebound risk. Examination, specimen acquisition, ECG interpretation, calcium-salt or dose selection, medication delivery, potassium kinetics, dialysis, recurrence, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'hyperkalemia-reviewed', to: 'Hyperkalemia reviewed', trigger: 'Accepted step: review hyperkalemia pattern.', teachingConvention: true },
+      { eventId: 'hyperkalemia-calcium', to: 'Calcium step recorded', trigger: 'Accepted step: record hyperkalemia calcium intent.', teachingConvention: true },
+      { eventId: 'hyperkalemia-post-calcium-ecg', to: 'Post-calcium ECG', trigger: 'Accepted step: review hyperkalemia post-calcium ECG.', teachingConvention: true },
+      { eventId: 'hyperkalemia-insulin-glucose', to: 'Insulin glucose', trigger: 'Accepted step: record hyperkalemia insulin glucose.', teachingConvention: true },
+      { eventId: 'hyperkalemia-beta-agonist', to: 'Beta agonist', trigger: 'Accepted step: record hyperkalemia beta agonist.', teachingConvention: true },
+      { eventId: 'hyperkalemia-removal', to: 'Removal step recorded', trigger: 'Accepted step: record hyperkalemia removal and cause control.', teachingConvention: true },
+      { eventId: 'hyperkalemia-reassessed', to: 'Hyperkalemia reassessed', trigger: 'Accepted step: reassess hyperkalemia.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'hyperkalemia-recognition', objectiveId: 'recognize-severe-hyperkalemia-toxicity', question: 'Which potassium, ECG, renal, medication, and volume findings established immediate toxicity?' },
     { id: 'hyperkalemia-calcium', objectiveId: 'protect-heart-in-hyperkalemia', question: 'Why did calcium precede shifting, and what did it not do?' },

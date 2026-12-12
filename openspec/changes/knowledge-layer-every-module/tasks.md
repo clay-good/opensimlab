@@ -28,12 +28,21 @@
   shape, so the panel already reads them; cardiology's AF with rapid response is the proof
   (the test requires its table to match every non-refusal id the engine logs for it, and runs
   its expert path through the real engine).
-  Still open: 154 engine-run lessons (cardiology's other 16, critical care, emergency medicine,
-  neonatology, neurology, obstetrics, pediatrics, respiratory medicine and toxicology, plus
-  endocrine's DKA resolution and HHS osmolality). They need only their tables, but at about
-  120 bytes of Brotli per lesson they need roughly 18 KB, and the precache has about 3 KB left:
-  raising the ceiling or cutting bytes elsewhere is the maintainer's call. Then the table becomes
-  required for the `state_transition` class.
+  The maintainer raised the precache ceiling from 2,048 to 2,176 KB on December 12, 2026, and the
+  other 152 engine-run lessons now declare tables (every one but two): 215 of 217. Their rows come from the engine,
+  not from guesswork: a lesson's states are the non-refusal ids its own `case` block logs, plus
+  ids under the same stem logged outside every other lesson's block (a timed seizure onset).
+  "Not selected" entries are refusals by another name; each ends "Nothing changed." Where the
+  accepted action is one of the lesson's objectives, the row names it (`objectiveId`) and the
+  panel shows that objective's statement as what moved it; otherwise the row writes the accepted
+  action out. Every state is a teaching convention, and opens from a generic "before any step".
+  The test derives each lesson's block and stem from `engine.ts` and requires the table to match
+  it exactly, runs neonatal apnea's expert path through the real engine, and pins the two
+  lessons without a table: persistent VF and PEA arrest, whose steps are the shared, unprefixed
+  arrest actions (`defibrillation`, `rosc`) that `bad-defibrillation` also ends with, so naming
+  them needs a resolver rule that tells a lesson's step from a refused one. That is the last
+  part of this item; the state names are terse, taken from the logged ids, and are worth a
+  clinical read before review.
 - [ ] Gate the panel behind reveal conditions: it names only observed evidence before reveal.
 - [ ] Test over the full catalog that every reachable state answers "why" with a source or a
   convention label, and that no hidden-diagnosis term appears before reveal.

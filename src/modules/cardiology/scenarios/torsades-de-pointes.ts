@@ -49,6 +49,17 @@ export const TORSADES_DE_POINTES: Scenario = {
     { id: 'torsades-boundary', type: 'narrative', target: 'torsades-de-pointes-boundary', atTick: 0,
       severity: 'warning', message: 'Fixed pre-event context includes K 3.0 mmol/L, Mg 1.5 mg/dL, reduced kidney function, recent poor intake, and a QT-active medication. These are patient facts, not universal thresholds or proof of one cause. A later authored post-team report may show sinus rhythm while QT risk remains. Magnesium intent is bounded to recurrent polymorphic VT with long QT; electrolyte and culprit review remain separate. The controls do not examine; acquire or interpret pulse, ECG, monitoring, labs, or imaging; diagnose cause; select shock energy or sedation; operate a defibrillator; deliver shock, CPR, oxygen, magnesium, electrolyte, medication, infusion, pacing, or isoproterenol; assess capture; choose a device; determine disposition or prognosis; or predict recurrence or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'torsades-recognition-recorded', to: 'Recognition recorded', objectiveId: 'reconcile-torsades-pulse-and-pattern', teachingConvention: true },
+      { eventId: 'torsades-unsynchronized-shock-intent-recorded', to: 'Unsynchronized shock intent recorded', objectiveId: 'record-torsades-unsynchronized-shock-intent', teachingConvention: true },
+      { eventId: 'torsades-post-shock-rhythm-reviewed', to: 'Post-shock rhythm reviewed', objectiveId: 'review-torsades-post-shock-rhythm', teachingConvention: true },
+      { eventId: 'torsades-long-qt-context-reviewed', to: 'Long QT context reviewed', objectiveId: 'review-torsades-long-qt-context', teachingConvention: true },
+      { eventId: 'torsades-recurrence-suppression-intent-recorded', to: 'Recurrence suppression intent recorded', objectiveId: 'record-torsades-recurrence-suppression-intent', teachingConvention: true },
+      { eventId: 'torsades-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-torsades-recurrence-plan', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'torsades-pattern', objectiveId: 'reconcile-torsades-pulse-and-pattern', question: 'Which fixed rhythm, pulse, QT, and whole-patient findings established this pulsed torsades emergency?' },
     { id: 'torsades-shock', objectiveId: 'record-torsades-unsynchronized-shock-intent', question: 'Why was immediate unsynchronized rather than synchronized shock intent recorded?' },

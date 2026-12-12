@@ -48,6 +48,16 @@ export const POST_INTUBATION_HYPOTENSION: Scenario = {
       target: 'post-intubation-hypotension-boundary', atTick: 0, severity: 'warning',
       message: 'Validate pressure and pulse, assess perfusion, and call experienced help. Review the new airway, gas exchange, pressures, flow, rhythm, bleeding, allergic pattern, sedation timing, positive-pressure transition, and obstructive, pump, vasodilated, and preload-sensitive alternatives. A fixed passive-leg-raise proxy raises stroke volume from 48 to 57 mL while lungs remain clear, supporting fluid responsiveness without proving one cause. Record concurrent norepinephrine intent toward an initial MAP near 65 mmHg and a cautious 250 mL balanced-crystalloid challenge with immediate reassessment. This is not a universal fluid-versus-vasopressor answer. Examination, pressure acquisition, ultrasound, passive leg raise, fluid or drug delivery, dosing, ventilator or sedation changes, diagnosis, source treatment, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'post-intubation-pressure-validated', to: 'Pressure validated', objectiveId: 'validate-post-intubation-pressure-and-call-help', teachingConvention: true },
+      { eventId: 'post-intubation-danger-reviewed', to: 'Danger reviewed', objectiveId: 'review-post-intubation-danger-pattern', teachingConvention: true },
+      { eventId: 'post-intubation-mechanism-classified', to: 'Mechanism classified', objectiveId: 'classify-post-intubation-hemodynamics', teachingConvention: true },
+      { eventId: 'post-intubation-support-recorded', to: 'Support recorded', objectiveId: 'record-post-intubation-support-intent', teachingConvention: true },
+      { eventId: 'post-intubation-response-reassessed', to: 'Response reassessed', objectiveId: 'reassess-post-intubation-hypotension', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'post-intubation-pressure', objectiveId: 'validate-post-intubation-pressure-and-call-help', question: 'How were severe hypotension and perfusion validated while help was mobilized?' },
     { id: 'post-intubation-danger', objectiveId: 'review-post-intubation-danger-pattern', question: 'Which immediate airway, ventilation, rhythm, bleeding, allergy, pump, and obstructive alternatives were checked?' },

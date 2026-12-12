@@ -48,6 +48,16 @@ export const SEPTIC_SHOCK_RESUSCITATION: Scenario = {
       target: 'septic-shock-resuscitation-boundary', atTick: 0, severity: 'warning',
       message: 'Reconcile what was ordered, what was reported delivered, and what response is actually present. Reassess pressure with brain, skin, kidney, lactate, capillary refill, gas exchange, and respiratory tolerance. A fixed passive-leg-raise panel changes stroke volume from 48 to 49 mL (+2%) and the fixed lung panel now has diffuse B-lines; these case facts do not support a blind repeat-fluid bolus, but they are not universal cutoffs and do not diagnose one phenotype. Activate senior critical-care, nursing, pharmacy, respiratory, procedural, and source-control help; record individualized hemodynamic-support review and urgent biliary source-control intent in parallel. Fixed 10-minute response is MAP 68 mmHg, HR 110/min, refill 4 seconds, unchanged urine 12 mL/h, lactate not yet repeated, SpO₂ 94% on unchanged FiO₂ 0.35, RR 23/min, EtCO₂ 33 mmHg, and temperature 39.0°C. Persistent hypoperfusion, source control, support requirements, alternate causes, organ failure, durability, and outcome remain open. The screen does not examine, measure, sample, scan, calculate, diagnose, prescribe, deliver fluid or drugs, adjust a device, perform drainage, determine disposition, or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'septic-resuscitation-context-reconciled', to: 'Context reconciled', objectiveId: 'reconcile-septic-shock-resuscitation-so-far', teachingConvention: true },
+      { eventId: 'septic-resuscitation-perfusion-reviewed', to: 'Perfusion reviewed', objectiveId: 'reassess-septic-shock-perfusion', teachingConvention: true },
+      { eventId: 'septic-resuscitation-fluid-response-reviewed', to: 'Fluid response reviewed', objectiveId: 'test-septic-shock-fluid-responsiveness', teachingConvention: true },
+      { eventId: 'septic-resuscitation-plan-recorded', to: 'Plan recorded', objectiveId: 'individualize-septic-shock-support-and-source-control', teachingConvention: true },
+      { eventId: 'septic-resuscitation-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-septic-shock-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'septic-resuscitation-context', objectiveId: 'reconcile-septic-shock-resuscitation-so-far', question: 'Which prior commands, delivery claims, and patient responses had to remain separate?' },
     { id: 'septic-resuscitation-perfusion', objectiveId: 'reassess-septic-shock-perfusion', question: 'Which non-pressure signals showed that MAP alone had not closed resuscitation?' },

@@ -51,6 +51,17 @@ export const INTRACRANIAL_HEMORRHAGE_DETERIORATION: Scenario = {
       target: 'intracranial-hemorrhage-deterioration-boundary', atTick: 0, severity: 'critical',
       message: 'Authored CT shows a 28 mL right thalamic intracerebral hemorrhage with intraventricular extension and early hydrocephalus; no herniation is authored. INR is 3.2 after the last warfarin dose yesterday evening. Activate the hemorrhage pathway, stop warfarin, record urgent 4-factor PCC plus IV vitamin K intent, record smooth systolic pressure control toward 140 mmHg while avoiding less than 130 mmHg, and activate neurocritical and neurosurgical transfer. Examination, scoring, imaging interpretation, dose selection, drug delivery, airway procedures, drainage, evacuation, expansion, complications, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'ich-deterioration-reviewed', to: 'Deterioration reviewed', trigger: 'Accepted step: review ICH deterioration.', teachingConvention: true },
+      { eventId: 'ich-pathway-activated', to: 'Pathway activated', trigger: 'Accepted step: activate ICH pathway.', teachingConvention: true },
+      { eventId: 'ich-findings-reviewed', to: 'Findings reviewed', trigger: 'Accepted step: review ICH findings and coagulopathy.', teachingConvention: true },
+      { eventId: 'ich-reversal', to: 'Reversal step recorded', trigger: 'Accepted step: record warfarin reversal intent.', teachingConvention: true },
+      { eventId: 'ich-pressure-control', to: 'Pressure control', objectiveId: 'record-smooth-ich-pressure-control', teachingConvention: true },
+      { eventId: 'ich-escalated', to: 'ICH escalated', trigger: 'Accepted step: escalate ICH neurocritical care.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'ich-recognition', objectiveId: 'recognize-and-stabilize-deteriorating-ich', question: 'Which serial neurologic, airway, breathing, pressure, and glucose findings made this deterioration urgent?' },
     { id: 'ich-findings', objectiveId: 'review-ich-imaging-and-coagulopathy', question: 'What did the authored CT, medication history, timing, and INR establish?' },

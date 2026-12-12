@@ -54,6 +54,16 @@ export const POST_PULMONARY_EMBOLISM_PERSISTENT_DYSPNEA: Scenario = {
       target: 'post-pulmonary-embolism-persistent-dyspnea-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile the post-acute course, persistent symptoms, function, and verified anticoagulation; review current safety; integrate fixed echo, perfusion, and exercise reports while preserving recurrent PE, left-heart disease, parenchymal lung disease, anemia, deconditioning, and other causes; coordinate pulmonary-vascular expert evaluation and continued anticoagulation ownership pending evaluation; then complete a strictly later handoff. The controls do not examine; acquire or interpret walk testing, oximetry, ECG, laboratory, echo, V/Q, CT, CPET, or catheterization data; categorize acute PE severity; select, dose, stop, switch, or set duration for anticoagulation; adjudicate bleeding risk; select oxygen, rehabilitation, pulmonary-hypertension therapy, surgery, balloon angioplasty, or another treatment; perform a procedure; diagnose CTEPD or CTEPH; decide operability, disposition, prognosis, recovery, recurrence, or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'post-pe-dyspnea-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-post-pe-symptoms-and-anticoagulation-course', teachingConvention: true },
+      { eventId: 'post-pe-dyspnea-safety-reviewed', to: 'Safety reviewed', objectiveId: 'review-post-pe-functional-limitation-and-current-safety', teachingConvention: true },
+      { eventId: 'post-pe-dyspnea-evidence-reviewed', to: 'Evidence reviewed', objectiveId: 'review-post-pe-ctepd-evidence-and-alternatives', teachingConvention: true },
+      { eventId: 'post-pe-dyspnea-referral-activated', to: 'Referral activated', objectiveId: 'activate-post-pe-pulmonary-vascular-referral', teachingConvention: true },
+      { eventId: 'post-pe-dyspnea-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-post-pe-persistent-dyspnea-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'post-pe-course-review', objectiveId: 'reconcile-post-pe-symptoms-and-anticoagulation-course', question: 'Which acute-course, treatment, baseline, and symptom facts established the post-PE trajectory?' },
     { id: 'post-pe-safety-review', objectiveId: 'review-post-pe-functional-limitation-and-current-safety', question: 'Which resting, exertional, recurrence, and bleeding findings required whole-patient review?' },

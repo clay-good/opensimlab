@@ -51,6 +51,17 @@ export const REGULAR_NARROW_COMPLEX_TACHYCARDIA: Scenario = {
       target: 'regular-narrow-complex-tachycardia-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile rhythm and current stability, then review abrupt onset, prior episodes, medications, contributors, contraindications, and alternate regular narrow mechanisms. Record coached vagal-maneuver intent; the fixed rhythm does not convert. After reassessment, record protocol-bounded adenosine intent only with access, monitoring, and resuscitation readiness. After elapsed time, the authored rhythm converts to sinus at 88/min with BP 122/76 mmHg and improved palpitations. Instability at any point changes the pathway toward immediate synchronized-cardioversion capability. Examination, live ECG or test acquisition or interpretation, causal diagnosis, maneuver performance, medication selection, dose, prescribing or delivery, cardioversion, ablation, disposition, recurrence prediction, prognosis, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'stable-narrow-tachycardia-stability-reconciled', to: 'Stability reconciled', objectiveId: 'reconcile-stable-regular-narrow-tachycardia', teachingConvention: true },
+      { eventId: 'stable-narrow-tachycardia-context-reviewed', to: 'Context reviewed', objectiveId: 'review-stable-regular-narrow-context', teachingConvention: true },
+      { eventId: 'stable-narrow-tachycardia-vagal-intent-recorded', to: 'Vagal intent recorded', objectiveId: 'record-stable-regular-narrow-vagal-intent', teachingConvention: true },
+      { eventId: 'stable-narrow-tachycardia-vagal-response-reviewed', to: 'Vagal response reviewed', trigger: 'Accepted step: review stable regular narrow vagal response.', teachingConvention: true },
+      { eventId: 'stable-narrow-tachycardia-adenosine-intent-recorded', to: 'Adenosine intent recorded', objectiveId: 'record-stable-regular-narrow-adenosine-intent', teachingConvention: true },
+      { eventId: 'stable-narrow-tachycardia-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-stable-regular-narrow-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'stable-regular-narrow-stability', objectiveId: 'reconcile-stable-regular-narrow-tachycardia', question: 'Which rhythm and whole-patient findings supported a stable pathway now, and which changes would alter it?' },
     { id: 'stable-regular-narrow-context', objectiveId: 'review-stable-regular-narrow-context', question: 'Which context and alternatives kept the rhythm description from becoming a premature mechanism diagnosis?' },

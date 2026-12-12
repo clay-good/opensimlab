@@ -96,6 +96,17 @@ export const PEDIATRIC_RESPIRATORY_DISTRESS: Scenario = {
       message: 'Reconcile the whole-child respiratory-distress pattern, activate experienced pediatric help with qualified oxygenation, continuous monitoring, and rescue readiness, then review strictly elapsed early and later whole-child reports. The controls do not examine, diagnose, order or interpret tests, select or deliver an oxygen device, flow, fraction, target, drug, dose, fluid, ventilation, airway maneuver, procedure, or treatment, calculate a score, decide disposition or prognosis, or predict recovery or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-respiratory-distress-whole-child-reconciled', to: 'Whole child reconciled', objectiveId: 'reconcile-pediatric-respiratory-distress-whole-child', teachingConvention: true },
+      { eventId: 'pediatric-respiratory-distress-support-activated', to: 'Support activated', objectiveId: 'activate-pediatric-respiratory-distress-support', teachingConvention: true },
+      { eventId: 'pediatric-respiratory-distress-early-response-reviewed', to: 'Early response reviewed', objectiveId: 'review-pediatric-respiratory-distress-early-response', teachingConvention: true },
+      { eventId: 'pediatric-respiratory-distress-later-panel-reviewed', to: 'Later panel reviewed', objectiveId: 'review-pediatric-respiratory-distress-later-panel', teachingConvention: true },
+      { eventId: 'pediatric-respiratory-distress-rescue-activated', to: 'Rescue activated', objectiveId: 'activate-pediatric-respiratory-failure-rescue', teachingConvention: true },
+      { eventId: 'pediatric-respiratory-distress-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-pediatric-respiratory-distress-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-distress-whole-child', objectiveId: 'reconcile-pediatric-respiratory-distress-whole-child', question: 'Which appearance, breathing, circulation, and monitor findings established respiratory distress without naming a cause?' },
     { id: 'pediatric-distress-support', objectiveId: 'activate-pediatric-respiratory-distress-support', question: 'Why did experienced help and qualified support precede a complete cause review?' },

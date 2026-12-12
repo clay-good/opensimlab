@@ -48,6 +48,16 @@ export const POST_INFARCTION_CARDIOGENIC_SHOCK_ESCALATION: Scenario = {
       target: 'post-infarction-shock-boundary', atTick: 0, severity: 'warning',
       message: 'Fixed reports show patent culprit-vessel flow immediately after PCI, persistent severe LV systolic dysfunction, preserved RV size, no pericardial effusion, no reported acute severe mitral regurgitation or ventricular-septal defect, sinus tachycardia, hemoglobin 11.8 g/dL, and no visible access-site bleeding. These snapshots do not permanently exclude re-occlusion, evolving mechanical disease, right-heart, rhythm, bleeding, vasodilated, or obstructive causes. Reconcile the serial perfusion trajectory and reported therapy; reopen causes while activating the local shock team and contacting the regional advanced shock center for consultation and transfer evaluation; record only an individualized potential-transport bridge; then reassess after elapsed time and hand off unresolved work. Stability, contraindications, preferences, accepting-center selection, and whether or when transfer occurs remain open. Examination, monitoring, laboratory, ECG, echo, angiography, hemodynamic acquisition or interpretation, diagnosis, prescribing, drug or fluid delivery, device selection or placement, PCI, surgery, transport, disposition, prognosis, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'post-infarction-shock-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-post-infarction-shock-trajectory', teachingConvention: true },
+      { eventId: 'post-infarction-shock-causes-reopened', to: 'Causes reopened', objectiveId: 'reopen-post-infarction-shock-causes', teachingConvention: true },
+      { eventId: 'post-infarction-shock-center-contacted', to: 'Center contacted', objectiveId: 'contact-post-infarction-shock-center', teachingConvention: true },
+      { eventId: 'post-infarction-shock-bridge-recorded', to: 'Bridge recorded', objectiveId: 'record-post-infarction-shock-bridge', teachingConvention: true },
+      { eventId: 'post-infarction-shock-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-post-infarction-shock-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'post-infarction-shock-trajectory', objectiveId: 'reconcile-post-infarction-shock-trajectory', question: 'Why did the multi-organ trajectory establish persistent shock despite the higher MAP?' },
     { id: 'post-infarction-shock-causes', objectiveId: 'reopen-post-infarction-shock-causes', question: 'Which reported treatments and fixed findings required reconciliation, and which causes remained open?' },

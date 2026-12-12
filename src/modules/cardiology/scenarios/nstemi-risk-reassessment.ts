@@ -46,6 +46,16 @@ export const NSTEMI_RISK_REASSESSMENT: Scenario = {
     { id: 'nstemi-risk-boundary', type: 'narrative', target: 'nstemi-risk-reassessment-boundary',
       atTick: 0, severity: 'advisory', message: 'Reconcile the symptom, serial ECG-report, and assay-bounded troponin trajectory. The authored conclusion is confirmed NSTEMI with high-risk features and no current very-high-risk feature, but myocardial injury alternatives remain part of real assessment. Re-screen very-high-risk features now; do not inherit stability from an earlier observation. Review ischemic and bleeding risk, comorbidity, preference, and local capability before recording an inpatient invasive strategy whose exact timing follows the applicable region and pathway. Preserve serial monitoring, deterioration triggers, ownership, and the next reassessment. The screen does not examine, acquire or interpret tests, calculate a score, diagnose, prescribe or deliver treatment, choose a procedure, determine universal timing or disposition, or predict prognosis or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'nstemi-risk-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-nstemi-serial-trajectory', teachingConvention: true },
+      { eventId: 'nstemi-risk-verification-recorded', to: 'Verification recorded', objectiveId: 'verify-nstemi-and-alternatives', teachingConvention: true },
+      { eventId: 'nstemi-risk-danger-screened', to: 'Danger screened', objectiveId: 'screen-nstemi-very-high-risk-features', teachingConvention: true },
+      { eventId: 'nstemi-risk-strategy-recorded', to: 'Strategy recorded', objectiveId: 'classify-nstemi-invasive-strategy', teachingConvention: true },
+      { eventId: 'nstemi-risk-handoff-recorded', to: 'Handoff recorded', objectiveId: 'record-nstemi-monitoring-and-handoff', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'nstemi-trajectory', objectiveId: 'reconcile-nstemi-serial-trajectory', question: 'What changed across symptoms, ECG reports, and assay-bounded troponin values?' },
     { id: 'nstemi-verification', objectiveId: 'verify-nstemi-and-alternatives', question: 'Why does the authored case conclude NSTEMI, and which myocardial-injury alternatives remain outside it?' },

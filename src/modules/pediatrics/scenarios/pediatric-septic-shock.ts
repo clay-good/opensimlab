@@ -100,6 +100,17 @@ export const PEDIATRIC_SEPTIC_SHOCK: Scenario = {
       message: 'Reconcile the supplied care and worsening trajectory, recognize persistent shock and congestion warnings after individually reassessed fluid, and activate critical-care and vasoactive ownership in parallel with source-control escalation before a strictly later response and handoff. The controls do not examine, diagnose, screen, calculate Phoenix, PEWS, SIRS, or another score, acquire or interpret monitoring, a culture, specimen, lactate, gas, laboratory test, ultrasound, point-of-care ultrasound, or image, identify a source or pathogen, choose or deliver an antimicrobial, drug, dose, concentration, route, interval, intravenous, intraosseous, or central access, fluid, bolus, volume, rate, vasoactive, oxygen, device, flow, ventilation, airway maneuver, source-control procedure, or treatment, determine disposition or prognosis, or predict recovery or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-septic-shock-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pediatric-septic-shock-care-and-trajectory', teachingConvention: true },
+      { eventId: 'pediatric-septic-shock-after-fluid-recognized', to: 'Shock after fluid recognized', objectiveId: 'recognize-pediatric-septic-shock-after-fluid-reassessment', teachingConvention: true },
+      { eventId: 'pediatric-septic-shock-qualified-rescue-activated', to: 'Qualified rescue activated', objectiveId: 'activate-pediatric-septic-shock-critical-care-and-vasoactive-ownership', teachingConvention: true },
+      { eventId: 'pediatric-septic-shock-source-control-escalated', to: 'Source control escalated', objectiveId: 'escalate-pediatric-septic-shock-source-control', teachingConvention: true },
+      { eventId: 'pediatric-septic-shock-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-pediatric-septic-shock-later-response', teachingConvention: true },
+      { eventId: 'pediatric-septic-shock-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-pediatric-septic-shock-active-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-septic-shock-trajectory', objectiveId: 'reconcile-pediatric-septic-shock-care-and-trajectory', question: 'Which supplied infection, care, perfusion, organ-dysfunction, and whole-child facts established the trajectory?' },
     { id: 'pediatric-septic-shock-recognition', objectiveId: 'recognize-pediatric-septic-shock-after-fluid-reassessment', question: 'Why did persistent hypoperfusion and congestion warnings after individually reassessed fluid require a changed rescue plan?' },

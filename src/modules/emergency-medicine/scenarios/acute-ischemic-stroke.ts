@@ -51,6 +51,17 @@ export const ACUTE_ISCHEMIC_STROKE: Scenario = {
       atTick: 0, severity: 'warning',
       message: 'The authored noncontrast CT shows no hemorrhage and CTA shows a left M1 occlusion. No contraindication is authored. Review and activate the stroke pathway, record the fixed local-protocol tenecteplase 20 mg IV intent, activate thrombectomy transfer without waiting for response, then reassess and hand off. Examination, scoring, image interpretation, eligibility adjudication, drug delivery, thrombectomy, reperfusion, complications, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'acute-stroke-reviewed', to: 'Acute stroke reviewed', trigger: 'Accepted step: review stroke presentation.', teachingConvention: true },
+      { eventId: 'acute-stroke-system-activated', to: 'System activated', trigger: 'Accepted step: activate stroke system.', teachingConvention: true },
+      { eventId: 'acute-stroke-imaging-reviewed', to: 'Imaging reviewed', objectiveId: 'review-stroke-imaging-and-eligibility', teachingConvention: true },
+      { eventId: 'acute-stroke-tenecteplase', to: 'Tenecteplase step recorded', trigger: 'Accepted step: record tenecteplase 20 mg intent.', teachingConvention: true },
+      { eventId: 'acute-stroke-thrombectomy-activated', to: 'Thrombectomy activated', trigger: 'Accepted step: activate thrombectomy transfer.', teachingConvention: true },
+      { eventId: 'acute-stroke-reassessed', to: 'Acute stroke reassessed', trigger: 'Accepted step: reassess and handoff stroke.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'stroke-recognition', objectiveId: 'recognize-and-activate-acute-stroke', question: 'Which deficit, clock, glucose, pressure, and airway findings made this an immediate stroke-system activation?' },
     { id: 'stroke-imaging', objectiveId: 'review-stroke-imaging-and-eligibility', question: 'What did the authored CT, CTA, pressure, and contraindication screen establish?' },

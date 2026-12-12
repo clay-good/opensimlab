@@ -58,6 +58,15 @@ export const CARDIAC_TAMPONADE: Scenario = {
       atTick: 0, severity: 'advisory',
       message: 'Integrate mechanism and perfusion, review one fixed POCUS statement, record immediate trauma and surgical definitive-control intent, and reassess. Image acquisition, procedure selection or technique, transport, technical success, complications, differential diagnosis, arrest, and outcome are outside this vignette.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'tamponade-context-reviewed', to: 'Context reviewed', objectiveId: 'recognize-traumatic-tamponade-pattern', teachingConvention: true },
+      { eventId: 'tamponade-pocus-reviewed', to: 'POCUS reviewed', objectiveId: 'review-tamponade-focused-pocus', teachingConvention: true },
+      { eventId: 'tamponade-control-recorded', to: 'Control recorded', objectiveId: 'escalate-traumatic-tamponade-control', teachingConvention: true },
+      { eventId: 'tamponade-perfusion-reassessed', to: 'Perfusion reassessed', objectiveId: 'reassess-traumatic-tamponade', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'tamponade-recognition', objectiveId: 'recognize-traumatic-tamponade-pattern', question: 'Which mechanism and perfusion findings made this more than isolated respiratory distress?' },
     { id: 'tamponade-pocus', objectiveId: 'review-tamponade-focused-pocus', question: 'How did the fixed POCUS statement change urgency without proving acquisition competence?' },

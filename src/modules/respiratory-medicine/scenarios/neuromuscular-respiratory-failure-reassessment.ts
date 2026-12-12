@@ -55,6 +55,17 @@ export const NEUROMUSCULAR_RESPIRATORY_FAILURE_REASSESSMENT: Scenario = {
       target: 'neuromuscular-respiratory-failure-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile the serial whole-patient trajectory, then recognize the authored progressive neuromuscular ventilatory-failure pattern. Immediately connect respiratory-ventilation, critical-care, and airway-capable evaluation while reviewing bulbar, cough, secretion, testing, trigger, and alternative-cause evidence in parallel. After both lanes, coordinate patient-centered respiratory, neurology, speech and swallowing, nutrition, physiotherapy, nursing, primary-care, caregiver, communication, preference, and follow-up ownership. After a strictly later engine tick, hand off active risk and unresolved work. The controls do not examine; count speech or breaths; acquire, perform, score, or interpret oximetry, capnography, blood gas, spirometry, FVC, VC, SNIP, MIP, MEP, peak cough flow, sleep testing, imaging, swallowing, cough, secretion, or neurologic testing; diagnose; select or deliver oxygen, noninvasive or invasive ventilation, interface, mode, pressure, volume, backup rate, humidification, cough-assistance or airway-clearance technique or settings, suction, drug, nutrition, or treatment; intubate, place a tracheostomy, perform a procedure, determine disposition or prognosis, or predict response or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'neuromuscular-respiratory-failure-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-neuromuscular-respiratory-failure-trajectory', teachingConvention: true },
+      { eventId: 'neuromuscular-respiratory-failure-recognized', to: 'Neuromuscular respiratory failure recognized', objectiveId: 'recognize-neuromuscular-respiratory-failure', teachingConvention: true },
+      { eventId: 'neuromuscular-respiratory-failure-escalation-activated', to: 'Escalation activated', objectiveId: 'activate-neuromuscular-respiratory-failure-escalation', teachingConvention: true },
+      { eventId: 'neuromuscular-respiratory-failure-review-recorded', to: 'Review recorded', objectiveId: 'review-neuromuscular-respiratory-failure-bulbar-cough-and-alternatives', teachingConvention: true },
+      { eventId: 'neuromuscular-respiratory-failure-ownership-coordinated', to: 'Ownership coordinated', objectiveId: 'coordinate-neuromuscular-respiratory-failure-goals-and-ownership', teachingConvention: true },
+      { eventId: 'neuromuscular-respiratory-failure-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-neuromuscular-respiratory-failure-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'neuromuscular-respiratory-failure-trajectory', objectiveId: 'reconcile-neuromuscular-respiratory-failure-trajectory', question: 'Which functional, symptom, breathing, cough, bulbar, gas-exchange, and perfusion changes established the trajectory?' },
     { id: 'neuromuscular-respiratory-failure-recognition', objectiveId: 'recognize-neuromuscular-respiratory-failure', question: 'How did the whole pattern establish progressive ventilatory failure without relying on awake SpO₂ or one mechanics cutoff?' },

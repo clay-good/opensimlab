@@ -69,6 +69,18 @@ export const HEMORRHAGIC_SHOCK: Scenario = {
       message: 'Integrate mechanism and perfusion, record pelvic stabilization and immediate definitive-control escalation, activate a major-hemorrhage response, give the bounded 2-unit red-cell bridge, review coagulation and temperature, and reassess. Procedures, component ratios, TXA, calcium, and outcome are outside this vignette.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'trauma-recognition-reviewed', to: 'Recognition reviewed', trigger: 'Accepted step: review mechanism and perfusion.', teachingConvention: true },
+      { eventId: 'trauma-pelvic-stabilization-recorded', to: 'Pelvic stabilization recorded', trigger: 'Accepted step: record pelvic stabilization.', teachingConvention: true },
+      { eventId: 'trauma-major-hemorrhage-activated', to: 'Major hemorrhage activated', trigger: 'Accepted step: activate major hemorrhage.', teachingConvention: true },
+      { eventId: 'trauma-red-cells-delivered', to: 'Red cells delivered', trigger: 'Accepted step: give two red cell units.', teachingConvention: true },
+      { eventId: 'trauma-monitoring-reviewed', to: 'Monitoring reviewed', trigger: 'Accepted step: review coagulation and temperature.', teachingConvention: true },
+      { eventId: 'trauma-perfusion-reassessed', to: 'Perfusion reassessed', trigger: 'Accepted step: reassess perfusion.', teachingConvention: true },
+      { eventId: 'trauma-definitive-control-recorded', to: 'Definitive control recorded', trigger: 'Accepted step: escalate definitive bleeding control.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'trauma-recognition', objectiveId: 'recognize-traumatic-hemorrhagic-shock', question: 'Which mechanism, anatomy, and perfusion findings mattered before any visible external blood?' },
     { id: 'trauma-control', objectiveId: 'stabilize-and-expedite-bleeding-control', question: 'Why did pelvic stabilization and definitive-control escalation proceed alongside resuscitation?' },

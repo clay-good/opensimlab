@@ -342,11 +342,12 @@ export const SCENARIO_SCHEMA: SchemaNode = {
           type: 'array', description: 'Every authored change of state after the opening.', minItems: 1,
           items: {
             type: 'object', description: 'One authored change of state.',
-            required: ['eventId', 'to', 'trigger'],
+            required: ['eventId', 'to'],
             properties: {
               eventId: { type: 'string', description: 'The lesson event that marks the change.', pattern: '^[a-z0-9-]+$' },
               to: STRING_FIELD('The state entered, at most 80 characters.', 5),
               trigger: STRING_FIELD('The observation or accepted action that caused it, at most 160 characters.', 10),
+              objectiveId: { type: 'string', description: 'The objective whose accepted step caused it; its statement is shown as the trigger.', pattern: '^[a-z0-9-]+$' },
               sourceLocator: STRING_FIELD('Where the transition comes from in the scenario sources.', 10),
               teachingConvention: { type: 'boolean', description: 'The transition is an Open Sim Lab teaching convention.' },
             },
@@ -738,7 +739,8 @@ export function validateScenarioSemantics(scenario: unknown): ValidationError[] 
     }
   });
 
-  errors.push(...stateTransitionErrors(record.stateTransitions));
+  errors.push(...stateTransitionErrors(record.stateTransitions,
+    new Set(((record.metadata as { objectives?: readonly { id: string }[] } | undefined)?.objectives ?? []).map((objective) => objective.id))));
 
   const bookmarks = record.bookmarks as readonly Record<string, unknown>[] | undefined;
   const bookmarkIds = new Set<string>();
@@ -858,7 +860,7 @@ export function validateScenarioSemantics(scenario: unknown): ValidationError[] 
  * a source locator, or a plain statement that it is Open Sim Lab's teaching convention. A row
  * with neither, or with both, is refused.
  */
-function stateTransitionErrors(table: unknown): ValidationError[] {
+function stateTransitionErrors(table: unknown, objectiveIds: ReadonlySet<string>): ValidationError[] {
   if (!table || typeof table !== 'object') return [];
   const record = table as Record<string, unknown>;
   const errors: ValidationError[] = [];
@@ -894,6 +896,17 @@ function stateTransitionErrors(table: unknown): ValidationError[] {
     }
     if (typeof row.trigger === 'string' && row.trigger.length > 160) {
       errors.push({ pointer: `${at}/trigger`, rule: 'maxLength', message: `Transition "${id}" has a trigger longer than 160 characters.` });
+    }
+    // What moved it is either written out or is the accepted step for one of the lesson's own
+    // objectives, whose statement the panel then shows: one or the other, never both or neither.
+    if ((row.trigger === undefined) === (row.objectiveId === undefined)) {
+      errors.push({ pointer: at, rule: 'oneOf', message: row.trigger === undefined
+        ? `Transition "${id}" says neither what moved it nor which objective's step did.`
+        : `Transition "${id}" declares both a trigger and an objective; it is one or the other.` });
+    }
+    if (typeof row.objectiveId === 'string' && !objectiveIds.has(row.objectiveId)) {
+      errors.push({ pointer: `${at}/objectiveId`, rule: 'reference',
+        message: `Transition "${id}" names objective "${row.objectiveId}", which the scenario does not declare.` });
     }
     authority(row, at, `Transition "${id}"`);
   });

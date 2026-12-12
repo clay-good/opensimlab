@@ -58,6 +58,15 @@ export const TRANSCUTANEOUS_PACING_MECHANICAL_CAPTURE_REASSESSMENT: Scenario = {
       severity: 'warning',
       message: 'Reconcile electrical and mechanical capture first, activate the pulseless response immediately, and then review open causes and future pacing-bridge needs while uninterrupted nonshockable-arrest care continues. After a later engine tick, hand off the fixed electrical-capture and absent-mechanical-capture evidence, active resuscitation, cause work, bridge questions, and owners. Return of spontaneous circulation, subsequent perfusion, neurologic status, disposition, prognosis, and outcome are intentionally unreported. The controls do not examine; palpate a pulse; acquire or interpret ECG, monitoring, laboratory, or imaging data; place pads; operate a pacer; select rate, output, current, pulse width, energy, drug, dose, sedation, or pacing modality; deliver pacing, CPR, or treatment; perform a procedure; determine disposition or prognosis; or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'transcutaneous-pacing-capture-reconciled', to: 'Capture reconciled', objectiveId: 'reconcile-transcutaneous-pacing-electrical-and-mechanical-capture', teachingConvention: true },
+      { eventId: 'transcutaneous-pacing-pulseless-response-activated', to: 'Pulseless response activated', objectiveId: 'activate-transcutaneous-pacing-pulseless-response', teachingConvention: true },
+      { eventId: 'transcutaneous-pacing-causes-bridge-reviewed', to: 'Causes bridge reviewed', objectiveId: 'review-transcutaneous-pacing-open-causes-and-bridge', teachingConvention: true },
+      { eventId: 'transcutaneous-pacing-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-transcutaneous-pacing-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'transcutaneous-pacing-capture-reconciliation', objectiveId: 'reconcile-transcutaneous-pacing-electrical-and-mechanical-capture', question: 'Which fixed findings established electrical capture, and which established absent mechanical capture and pulse loss?' },
     { id: 'transcutaneous-pacing-pulseless-response', objectiveId: 'activate-transcutaneous-pacing-pulseless-response', question: 'Why did paced QRS complexes not delay the nonshockable pulseless response?' },

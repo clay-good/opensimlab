@@ -48,6 +48,16 @@ export const STABLE_CHEST_PAIN_EVALUATION: Scenario = {
       target: 'stable-chest-pain-evaluation-boundary', atTick: 0, severity: 'warning',
       message: 'First verify the stable trajectory and preserve urgent reassessment for rest or prolonged symptoms, increasing frequency, severity, duration or lower threshold, syncope, marked dyspnea, hemodynamic instability, or other acute concern. Characterize the symptom without calling it atypical. Then integrate age, sex, symptoms, hypertension, current tobacco use, LDL 168 mg/dL, the fixed examination claims, and resting ECG report. The authored risk-factor-weighted likelihood is not very low, so patient-specific noninvasive-testing review is appropriate, but no exact score, coronary diagnosis, or universal test is supplied. Shared choice should consider the question being asked, test strengths and limitations, exercise capacity, ECG interpretability, radiation and contrast, comorbidity, preference, access, local expertise, and local quality. Record follow-up and the acute-change safety net. The screen does not examine, acquire or interpret an ECG, calculate risk, measure exercise capacity, order or perform testing, diagnose coronary disease or ischemia, prescribe medication, determine disposition, or predict events or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'stable-chest-pain-stability-verified', to: 'Stability verified', objectiveId: 'verify-stable-chest-pain-trajectory', teachingConvention: true },
+      { eventId: 'stable-chest-pain-pattern-characterized', to: 'Pattern characterized', objectiveId: 'characterize-stable-chest-pain-pattern', teachingConvention: true },
+      { eventId: 'stable-chest-pain-likelihood-reviewed', to: 'Likelihood reviewed', objectiveId: 'estimate-stable-chest-pain-clinical-likelihood', teachingConvention: true },
+      { eventId: 'stable-chest-pain-testing-recorded', to: 'Testing recorded', objectiveId: 'record-stable-chest-pain-testing-intent', teachingConvention: true },
+      { eventId: 'stable-chest-pain-safety-net-recorded', to: 'Safety net recorded', objectiveId: 'safety-net-stable-chest-pain-follow-up', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'stable-chest-pain-stability', objectiveId: 'verify-stable-chest-pain-trajectory', question: 'Which fixed features support a stable trajectory, and which changes would make it urgent?' },
     { id: 'stable-chest-pain-symptoms', objectiveId: 'characterize-stable-chest-pain-pattern', question: 'How did trigger, relief, frequency, and functional impact shape the pattern without declaring a cause?' },

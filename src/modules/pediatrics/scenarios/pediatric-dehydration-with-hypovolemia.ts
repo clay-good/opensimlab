@@ -96,6 +96,17 @@ export const PEDIATRIC_DEHYDRATION_WITH_HYPOVOLEMIA: Scenario = {
       message: 'Reconcile the supplied losses and whole-child trajectory, recognize compensated dehydration with hypovolemia and no current shock, and keep qualified rehydration ownership active in parallel with ongoing-loss and safety review before a strictly later report and handoff. The controls do not examine, weigh, calculate a dehydration percentage or deficit, diagnose gastroenteritis or another cause, acquire or interpret a glucose, electrolyte, renal, acid-base, urine, stool, culture, or imaging test, choose or deliver oral, nasogastric, intraosseous, or intravenous fluid, a solution, route, bolus, volume, rate, electrolyte, glucose, access, device, drug, feeding plan, procedure, or treatment, determine disposition or prognosis, or predict deficit correction, recovery, recurrence, or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-dehydration-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pediatric-dehydration-losses-and-perfusion', teachingConvention: true },
+      { eventId: 'pediatric-dehydration-with-hypovolemia-recognized', to: 'Dehydration with hypovolemia recognized', objectiveId: 'recognize-pediatric-dehydration-with-hypovolemia', teachingConvention: true },
+      { eventId: 'pediatric-dehydration-qualified-rehydration-activated', to: 'Qualified rehydration activated', objectiveId: 'activate-pediatric-dehydration-qualified-rehydration-ownership', teachingConvention: true },
+      { eventId: 'pediatric-dehydration-losses-and-safety-reviewed', to: 'Losses and safety reviewed', objectiveId: 'review-pediatric-dehydration-ongoing-losses-and-safety', teachingConvention: true },
+      { eventId: 'pediatric-dehydration-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-pediatric-dehydration-later-response', teachingConvention: true },
+      { eventId: 'pediatric-dehydration-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-pediatric-dehydration-active-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-dehydration-trajectory', objectiveId: 'reconcile-pediatric-dehydration-losses-and-perfusion', question: 'Which supplied intake, loss, weight, urine, mentation, and hydration facts established the whole-child trajectory?' },
     { id: 'pediatric-dehydration-recognition', objectiveId: 'recognize-pediatric-dehydration-with-hypovolemia', question: 'Why did the fixed pattern support compensated dehydration with hypovolemia without relying on one sign or percentage, and which findings argued against current shock?' },

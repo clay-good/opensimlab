@@ -55,6 +55,16 @@ export const ACUTE_PULMONARY_EDEMA_RESPIRATORY_SUPPORT_REASSESSMENT: Scenario = 
       target: 'acute-pulmonary-edema-respiratory-support-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile initial care and trajectory; recognize progressive respiratory failure from mentation, effort, oxygenation, ventilation, and acid-base evidence; review pressure, perfusion, congestion, dangerous alternatives, and precipitants; activate respiratory, critical-care, and airway-capable experienced help; then complete a strictly later handoff. The controls do not examine; acquire or interpret monitoring, blood gas, ECG, imaging, or ultrasound data; select or change an oxygen device, flow, FiO₂, interface, mode, pressure, PEEP, or ventilator setting; start or operate noninvasive support; select, dose, titrate, or deliver a drug, fluid, oxygen, ventilation, or treatment; intubate or perform an airway procedure; determine disposition, prognosis, response, resolution, or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'ape-support-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-ape-initial-care-and-trajectory', teachingConvention: true },
+      { eventId: 'ape-support-failure-reviewed', to: 'Failure reviewed', objectiveId: 'review-ape-progressive-respiratory-failure', teachingConvention: true },
+      { eventId: 'ape-support-whole-patient-reviewed', to: 'Whole patient reviewed', objectiveId: 'review-ape-pressure-perfusion-congestion-and-causes', teachingConvention: true },
+      { eventId: 'ape-support-escalation-activated', to: 'Escalation activated', objectiveId: 'activate-ape-airway-capable-escalation', teachingConvention: true },
+      { eventId: 'ape-support-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-ape-respiratory-support-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'ape-support-trajectory', objectiveId: 'reconcile-ape-initial-care-and-trajectory', question: 'Which arrival, delivered-care, and current facts established the respiratory trajectory?' },
     { id: 'ape-support-failure', objectiveId: 'review-ape-progressive-respiratory-failure', question: 'Which mentation, effort, oxygenation, ventilation, and acid-base findings show progressive failure rather than improvement?' },

@@ -52,6 +52,17 @@ export const HIGH_FLOW_NASAL_OXYGEN_ESCALATION: Scenario = {
     { id: 'high-flow-oxygen-escalation-boundary', type: 'narrative', target: 'high-flow-nasal-oxygen-escalation-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile the inadequate trajectory on verified conventional oxygen, then review suitability and rescue readiness. Select the support goal: a closely monitored high-flow nasal oxygen trial follows the strong guideline pathway for this authored de novo hypoxemic pattern; unchanged conventional oxygen remains inadequate, while NIV or CPAP can be reasonable in selected acute hypoxemic failure but is not this case-specific first choice. Qualified staff apply and individualize HFNO off-screen. After elapsed time, review the fixed 30-minute response, preserve continuation and failure guards, then complete another strictly elapsed handoff. The controls do not examine; acquire or interpret blood gas, imaging, oximetry, capnography, or another test; diagnose; calculate ROX or a PaO₂/FiO₂ ratio; select or deliver oxygen, medication, suction, mask ventilation, intubation, or treatment; choose a source, device, cannula, fit, flow, temperature, humidification, FiO₂, oxygen target, NIV mode, interface, pressure, PEEP, backup rate, trigger, or cycle; operate respiratory equipment; perform proning or another procedure; determine disposition or prognosis; or predict durable success or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'high-flow-oxygen-escalation-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-high-flow-oxygen-conventional-support-trajectory', teachingConvention: true },
+      { eventId: 'high-flow-oxygen-escalation-suitability-reviewed', to: 'Suitability reviewed', objectiveId: 'review-high-flow-oxygen-suitability-and-rescue-readiness', teachingConvention: true },
+      { eventId: 'high-flow-oxygen-escalation-selected', to: 'High flow oxygen escalation selected', objectiveId: 'select-high-flow-nasal-oxygen-escalation', teachingConvention: true },
+      { eventId: 'high-flow-oxygen-escalation-early-response-reviewed', to: 'Early response reviewed', objectiveId: 'review-high-flow-oxygen-early-response', teachingConvention: true },
+      { eventId: 'high-flow-oxygen-escalation-guards-preserved', to: 'Guards preserved', objectiveId: 'preserve-high-flow-oxygen-monitoring-and-failure-guards', teachingConvention: true },
+      { eventId: 'high-flow-oxygen-escalation-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-high-flow-oxygen-escalation', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'high-flow-oxygen-escalation-trajectory', objectiveId: 'reconcile-high-flow-oxygen-conventional-support-trajectory', question: 'Which whole-patient findings showed that verified conventional oxygen remained behind the need?' },
     { id: 'high-flow-oxygen-escalation-suitability', objectiveId: 'review-high-flow-oxygen-suitability-and-rescue-readiness', question: 'Which current suitability, preference, monitoring, and rescue facts supported a monitored trial without forming an absolute checklist?' },

@@ -43,6 +43,16 @@ export const ARDS_LUNG_PROTECTIVE_VENTILATION: Scenario = {
     { id: 'ards-lung-protective-boundary', type: 'narrative', target: 'ards-lung-protective-boundary', atTick: 0,
       severity: 'warning', message: 'Review the baseline; calculate the fixed female predicted body weight from height; record 6 mL/kg predicted-body-weight tidal-volume and plateau-pressure-below-30 intent; reassess mechanics, gas exchange, synchrony, and circulation; then record protocolized PEEP/FiO₂ and prolonged-prone-team intent for persistent moderate-severe hypoxemia. Diagnosis, blood-gas sampling, ventilator setup or mechanics, sedation, paralysis, proning, recruitment maneuvers, procedures, imaging, fluid care, ECMO selection, liberation, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'ards-baseline-reviewed', to: 'Baseline reviewed', objectiveId: 'review-ards-ventilation-baseline', teachingConvention: true },
+      { eventId: 'ards-pbw-calculated', to: 'PBW calculated', objectiveId: 'calculate-ards-predicted-body-weight', teachingConvention: true },
+      { eventId: 'ards-protection-recorded', to: 'Protection recorded', objectiveId: 'record-ards-lung-protective-settings', teachingConvention: true },
+      { eventId: 'ards-protection-reassessed', to: 'Protection reassessed', objectiveId: 'reassess-ards-gas-and-mechanics', teachingConvention: true },
+      { eventId: 'ards-escalation-recorded', to: 'Escalation recorded', objectiveId: 'escalate-moderate-severe-ards-support', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'ards-baseline', objectiveId: 'review-ards-ventilation-baseline', question: 'Which gas-exchange and mechanics findings made the current setting unsafe despite a near-normal pH?' },
     { id: 'ards-pbw', objectiveId: 'calculate-ards-predicted-body-weight', question: 'Why did height and sex, rather than actual weight, determine the tidal-volume basis?' },

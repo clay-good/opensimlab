@@ -55,6 +55,16 @@ export const CHRONIC_OPIOID_RELATED_HYPOVENTILATION_REASSESSMENT: Scenario = {
       target: 'chronic-opioid-related-hypoventilation-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile exposure, symptoms, daytime state, and safety; review the fixed awake and attended sleep evidence; review contributors and alternatives in either order; then coordinate prescriber, sleep, respiratory, pharmacy, and primary-care ownership around pain goals, medication safety, education, diagnostic work, and reassessment. After a strictly later engine tick, hand off the evidence, open contributors, safety concerns, pending work, and owners. The controls do not examine; acquire, score, or interpret a blood gas, sleep study, capnography, oximetry, spirometry, or another test; diagnose hypoventilation, central or obstructive sleep apnea, or a cause; calculate morphine equivalents; choose, stop, substitute, or taper a drug; select or deliver naloxone, oxygen, positive-airway-pressure mode or settings, ventilation, or treatment; determine disposition or prognosis; or predict response or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'chronic-opioid-hypoventilation-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-chronic-opioid-related-hypoventilation-exposure-and-trajectory', teachingConvention: true },
+      { eventId: 'chronic-opioid-hypoventilation-evidence-reviewed', to: 'Evidence reviewed', objectiveId: 'review-chronic-opioid-related-hypoventilation-awake-and-sleep-evidence', teachingConvention: true },
+      { eventId: 'chronic-opioid-hypoventilation-alternatives-reviewed', to: 'Alternatives reviewed', objectiveId: 'review-chronic-opioid-related-hypoventilation-contributors-and-alternatives', teachingConvention: true },
+      { eventId: 'chronic-opioid-hypoventilation-plan-coordinated', to: 'Plan coordinated', objectiveId: 'coordinate-chronic-opioid-related-hypoventilation-prescriber-sleep-and-respiratory-plan', teachingConvention: true },
+      { eventId: 'chronic-opioid-hypoventilation-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-chronic-opioid-related-hypoventilation-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'chronic-opioid-hypoventilation-trajectory', objectiveId: 'reconcile-chronic-opioid-related-hypoventilation-exposure-and-trajectory', question: 'Which exposure, sleep, daytime-function, breathing, oxygenation, and perfusion facts established the longitudinal concern without creating an acute overdose?' },
     { id: 'chronic-opioid-hypoventilation-evidence', objectiveId: 'review-chronic-opioid-related-hypoventilation-awake-and-sleep-evidence', question: 'How did the fixed awake and attended sleep reports reveal a problem that one daytime SpO₂ could miss?' },

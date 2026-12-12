@@ -57,6 +57,16 @@ export const COPD_EXACERBATION_TRANSITION_REASSESSMENT: Scenario = {
       target: 'copd-exacerbation-transition-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile recovery versus readiness; review residual respiratory, functional, and oxygen uncertainty; review medication and technique-correction ownership; and coordinate rehabilitation, self-management, comorbidity review, and follow-up. After a strictly later engine tick, hand off unresolved work and named owners. The controls do not examine; acquire or interpret blood gas, oximetry, imaging, spirometry, or exercise testing; deliver oxygen, medication, noninvasive ventilation, or treatment; select oxygen flow or qualification, a long-term oxygen prescription, inhaler class or device, drug, dose, or duration; perform or score inhaler technique; enroll the patient in rehabilitation; guarantee appointments; determine home safety, discharge readiness, disposition, prognosis, readmission risk, recovery, or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'copd-transition-readiness-reconciled', to: 'Readiness reconciled', objectiveId: 'reconcile-copd-exacerbation-recovery-and-readiness', teachingConvention: true },
+      { eventId: 'copd-transition-respiratory-reviewed', to: 'Respiratory reviewed', objectiveId: 'review-copd-exacerbation-residual-respiratory-and-oxygen-needs', teachingConvention: true },
+      { eventId: 'copd-transition-medication-reviewed', to: 'Medication reviewed', objectiveId: 'review-copd-exacerbation-maintenance-and-acute-medication-plan', teachingConvention: true },
+      { eventId: 'copd-transition-coordination-recorded', to: 'Coordination recorded', objectiveId: 'coordinate-copd-exacerbation-rehabilitation-self-management-and-follow-up', teachingConvention: true },
+      { eventId: 'copd-transition-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-copd-exacerbation-transition-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'copd-transition-readiness', objectiveId: 'reconcile-copd-exacerbation-recovery-and-readiness', question: 'Which baseline, admission, treatment, current, and functional findings separated improvement from readiness?' },
     { id: 'copd-transition-respiratory-needs', objectiveId: 'review-copd-exacerbation-residual-respiratory-and-oxygen-needs', question: 'Which rest, activity, recovery, and gas findings remained unresolved without proving long-term oxygen eligibility?' },

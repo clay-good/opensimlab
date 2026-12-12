@@ -46,6 +46,16 @@ export const SPONTANEOUS_BREATHING_TRIAL: Scenario = {
     { id: 'sbt-boundary', type: 'narrative', target: 'spontaneous-breathing-trial-boundary',
       atTick: 0, severity: 'warning', message: 'Review the improving cause, oxygenation, circulation, alertness, spontaneous effort, airway protection, and secretions. Record the local 30-minute pressure-support-5 cm H₂O trial without increasing FiO₂; SBTs may also be conducted without pressure support. The fixed trial develops respiratory rate 36/min, 220 mL tidal volume, accessory use, diaphoresis, distress, SpO₂ 88%, HR 124/min, and MAP 68 mmHg. Stop the failed trial, restore prior support, review recovery, and address reversible respiratory load, weakness, fluid status, cardiac load, pain, anxiety, sedation, nutrition, electrolytes, sleep, and secretions before another standardized assessment. SBT success alone would not prove extubation readiness. Examination, ventilator programming, monitoring acquisition, gas sampling, sedation changes, treatment, extubation, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'sbt-readiness-reviewed', to: 'Readiness reviewed', objectiveId: 'review-sbt-readiness', teachingConvention: true },
+      { eventId: 'sbt-started', to: 'SBT started', objectiveId: 'start-bounded-sbt', teachingConvention: true },
+      { eventId: 'sbt-failure-recognized', to: 'Failure recognized', objectiveId: 'recognize-sbt-failure', teachingConvention: true },
+      { eventId: 'sbt-recovery-reviewed', to: 'Recovery reviewed', objectiveId: 'stop-failed-sbt-and-recover', teachingConvention: true },
+      { eventId: 'sbt-plan-recorded', to: 'Plan recorded', objectiveId: 'plan-after-failed-sbt', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'sbt-readiness', objectiveId: 'review-sbt-readiness', question: 'Which domains made a trial reasonable without requiring one predictive index?' },
     { id: 'sbt-start', objectiveId: 'start-bounded-sbt', question: 'How was the trial standardized without hiding intolerance by increasing inspired oxygen?' },

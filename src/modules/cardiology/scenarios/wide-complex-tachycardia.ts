@@ -49,6 +49,18 @@ export const WIDE_COMPLEX_TACHYCARDIA: Scenario = {
     { id: 'stable-wide-boundary', type: 'narrative', target: 'wide-complex-tachycardia-boundary', atTick: 0,
       severity: 'advisory', message: 'Confirm pulse and current stability, preserve the wide-complex differential, and prepare monitoring, access, expert help, pads, and immediate synchronized-cardioversion capability. The authored treating team selects a monitored procainamide pathway after checking heart-failure and QT context; no dose is supplied. After elapsed time, the fixed rhythm persists at 158/min with BP 114/70 mmHg. Record synchronized-cardioversion intent; after further elapsed time, the authored report is sinus 84/min with BP 120/74 mmHg. Any instability changes the pathway immediately. Examination, live ECG or test acquisition or interpretation, exact diagnosis, medication selection beyond the authored path, dose, preparation or learner delivery, cardioversion performance, energy, sedation, ablation, ICD decisions, disposition, prognosis, recurrence, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'stable-wide-stability-reconciled', to: 'Stability reconciled', objectiveId: 'reconcile-stable-wide-complex-tachycardia', teachingConvention: true },
+      { eventId: 'stable-wide-context-reviewed', to: 'Context reviewed', objectiveId: 'review-wide-complex-context', teachingConvention: true },
+      { eventId: 'stable-wide-readiness-recorded', to: 'Readiness recorded', objectiveId: 'prepare-wide-complex-pathway', teachingConvention: true },
+      { eventId: 'stable-wide-medication-path-recorded', to: 'Medication path recorded', trigger: 'Accepted step: record wide complex procainamide pathway.', teachingConvention: true },
+      { eventId: 'stable-wide-medication-nonresponse-reviewed', to: 'Medication nonresponse reviewed', trigger: 'Accepted step: review wide complex medication nonresponse.', teachingConvention: true },
+      { eventId: 'stable-wide-cardioversion-intent-recorded', to: 'Cardioversion intent recorded', objectiveId: 'record-wide-complex-cardioversion-intent', teachingConvention: true },
+      { eventId: 'stable-wide-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-wide-complex-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'stable-wide-stability', objectiveId: 'reconcile-stable-wide-complex-tachycardia', question: 'Which pulse, rhythm, and whole-patient findings supported the current pathway, and which changes would switch it?' },
     { id: 'stable-wide-context', objectiveId: 'review-wide-complex-context', question: 'Which fixed facts raised concern for VT while keeping the mechanism open?' },

@@ -47,6 +47,16 @@ export const INTRACRANIAL_HYPERTENSION: Scenario = {
     { id: 'intracranial-hypertension-boundary', type: 'narrative', target: 'intracranial-hypertension-boundary',
       atTick: 0, severity: 'warning', message: 'Fixed review reports a secured airway, bilateral ventilation, no current seizure, head of bed at 10° with the neck rotated during line care, intermittent ventilator dyssynchrony, sodium 140 mmol/L, glucose 132 mg/dL, hemoglobin 12.9 g/dL, urine output 45 mL/h, and no new external bleeding or hypotension. The latest post-operative CT is reported as diffuse edema without a new evacuable lesion; repeat imaging and surgical review remain open. Activate neurocritical, neurosurgical, nursing, respiratory-therapy, and pharmacy help. Treat sustained ICP above 22 mmHg in the full clinical and imaging context, protect CPP within an individualized 60–70 mmHg range without aggressively forcing it above 70, restore neutral head and venous drainage, and protect oxygenation, ventilation, perfusion, temperature, comfort, synchrony, glucose, sodium, and seizure surveillance. Prolonged prophylactic aggressive hyperventilation is not selected. Activate individualized expert-selected hyperosmolar rescue with sodium, chloride, osmolality, renal, volume, access, and response guardrails; no universal agent, concentration, dose, or route is taught. Examination, ICP or other monitoring acquisition or interpretation, CPP calculation, diagnosis, oxygen, ventilation, positioning, fluid or drug delivery, access, dosing, hyperosmolar therapy, drain use, imaging, surgery, transfer, disposition, prognosis, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'intracranial-hypertension-recognized', to: 'Intracranial hypertension recognized', objectiveId: 'recognize-intracranial-hypertension', teachingConvention: true },
+      { eventId: 'intracranial-hypertension-context-reviewed', to: 'Context reviewed', objectiveId: 'review-intracranial-hypertension-context', teachingConvention: true },
+      { eventId: 'intracranial-hypertension-protection-activated', to: 'Protection activated', objectiveId: 'activate-first-tier-brain-protection', teachingConvention: true },
+      { eventId: 'intracranial-hypertension-rescue-activated', to: 'Rescue activated', objectiveId: 'activate-individualized-hyperosmolar-rescue', teachingConvention: true },
+      { eventId: 'intracranial-hypertension-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-intracranial-hypertension-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'intracranial-hypertension-recognition', objectiveId: 'recognize-intracranial-hypertension', question: 'Which combined ICP, CPP, examination, and imaging findings triggered escalation?' },
     { id: 'intracranial-hypertension-context', objectiveId: 'review-intracranial-hypertension-context', question: 'Which reversible drivers and systemic threats needed review before escalating treatment?' },

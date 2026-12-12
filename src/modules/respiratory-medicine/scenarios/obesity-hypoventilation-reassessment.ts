@@ -52,6 +52,17 @@ export const OBESITY_HYPOVENTILATION_REASSESSMENT: Scenario = {
     { id: 'obesity-hypoventilation-boundary', type: 'narrative', target: 'obesity-hypoventilation-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile the person’s symptoms, daytime function, physiology, and current safety. Review the fixed awake gas and the fixed sleep-plus-open-cause evidence in either order, then record the convergent authored working pattern without diagnosing from BMI, bicarbonate, saturation, PaCO₂, or AHI alone. Coordinate respectful respiratory, sleep, primary-care, cardiometabolic, and weight-health ownership around preferences, access, diagnostic completion, comorbidity review, safety, and follow-up. After a strictly later engine tick, hand off evidence and unresolved work. The controls do not examine; calculate BMI or AHI; acquire, perform, score, or interpret bicarbonate, blood gas, oximetry, capnography, spirometry, imaging, polygraphy, polysomnography, or another test; diagnose OHS, OSA, or a cause; select or deliver oxygen, CPAP, NIV, an interface, mode, pressure, backup rate, drug, weight target, nutrition plan, bariatric procedure, or treatment; counsel driving, perform a procedure, change body weight, determine disposition or prognosis, or predict response or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'obesity-hypoventilation-phenotype-reconciled', to: 'Phenotype reconciled', objectiveId: 'reconcile-obesity-hypoventilation-phenotype-and-trajectory', teachingConvention: true },
+      { eventId: 'obesity-hypoventilation-awake-evidence-reviewed', to: 'Awake evidence reviewed', objectiveId: 'review-obesity-hypoventilation-awake-evidence', teachingConvention: true },
+      { eventId: 'obesity-hypoventilation-sleep-evidence-reviewed', to: 'Sleep evidence reviewed', objectiveId: 'review-obesity-hypoventilation-sleep-evidence-and-open-causes', teachingConvention: true },
+      { eventId: 'obesity-hypoventilation-pattern-recognized', to: 'Pattern recognized', objectiveId: 'recognize-obesity-hypoventilation-working-pattern', teachingConvention: true },
+      { eventId: 'obesity-hypoventilation-plan-coordinated', to: 'Plan coordinated', objectiveId: 'coordinate-obesity-hypoventilation-shared-plan', teachingConvention: true },
+      { eventId: 'obesity-hypoventilation-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-obesity-hypoventilation-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'obesity-hypoventilation-trajectory', objectiveId: 'reconcile-obesity-hypoventilation-phenotype-and-trajectory', question: 'Which symptom, function, breathing, oxygenation, perfusion, and safety facts defined the longitudinal concern without reducing the person to body size?' },
     { id: 'obesity-hypoventilation-awake', objectiveId: 'review-obesity-hypoventilation-awake-evidence', question: 'How did the fixed awake gas differ from a bicarbonate screening clue or one saturation value?' },

@@ -48,6 +48,16 @@ export const RIGHT_VENTRICULAR_FAILURE: Scenario = {
     { id: 'rv-failure-boundary', type: 'narrative', target: 'right-ventricular-failure-boundary',
       atTick: 0, severity: 'warning', message: 'Fixed echocardiography reports a severely dilated RV with reduced systolic function, systolic septal flattening, a small underfilled LV, no effusion, and no reported acute severe left-sided valve lesion. A fixed teaching panel reports CVP 18 mmHg, pulmonary-capillary wedge pressure 10 mmHg, and cardiac index 1.8 L/min/m². These authored findings support a pressure-loaded RV-failure pattern with systemic congestion and low output; no single value is a universal diagnostic or treatment cutoff. Activate pulmonary-hypertension, cardiac, and shock help. Review oxygenation, acid-base balance, rhythm, ischemia, infection, acute pulmonary embolism, medication interruption, airway pressure, and other triggers. Record individualized preload, systemic-perfusion, pulmonary-afterload, and RV-contractility review without reflex fluid loading or reflex decongestion; keep precipitant and specialist pulmonary-vascular therapy pathways active; then reassess the whole trajectory. Examination, monitoring, ECG, laboratory, echo, catheter or imaging acquisition or interpretation, calculation, diagnosis, oxygen or ventilatory change, fluid, diuresis or drug delivery, access, dosing, procedures, mechanical support, transfer, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'rv-failure-trajectory-recognized', to: 'Trajectory recognized', objectiveId: 'recognize-rv-failure-trajectory', teachingConvention: true },
+      { eventId: 'rv-failure-phenotype-reviewed', to: 'Phenotype reviewed', objectiveId: 'review-rv-failure-phenotype', teachingConvention: true },
+      { eventId: 'rv-failure-support-recorded', to: 'Support recorded', objectiveId: 'record-rv-failure-support', teachingConvention: true },
+      { eventId: 'rv-failure-triggers-addressed', to: 'Triggers addressed', objectiveId: 'address-rv-failure-triggers', teachingConvention: true },
+      { eventId: 'rv-failure-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-rv-failure-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'rv-failure-recognition', objectiveId: 'recognize-rv-failure-trajectory', question: 'Which congestion and underperfusion findings made this an RV-failure emergency?' },
     { id: 'rv-failure-phenotype', objectiveId: 'review-rv-failure-phenotype', question: 'How did the fixed RV, septal, LV, filling-pressure, and output findings shape the phenotype without creating cutoffs?' },

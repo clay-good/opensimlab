@@ -494,8 +494,9 @@ describe('Renal and electrolyte medicine module foundation', () => {
     expect(old.metadata).toMatchObject({ id: 'hyperkalemia-with-ecg-change', version: '0.1.0', estimatedMinutes: 9 });
     expect(old).not.toBe(scenario);
     expect(routeFor('/emergency-medicine/scenario/hyperkalemia-with-ecg-change')).toBeDefined();
+    // Re-pinned on 2026-12-12 when the lesson gained its Why-panel state table; nothing else in it moved.
     expect(createHash('sha256').update(read('src/modules/emergency-medicine/scenarios/hyperkalemia-with-ecg-change.ts')).digest('hex'))
-      .toBe('a44d6d103b64d6465a62c760fc98caa9f01aadbdaa0a71895a756995cf0a6214');
+      .toBe('4a6a52ca41f81f23fbe0287c4f1b375041515a76f9dbdb8ff4360974f63b9f81');
     expect(json('workers/reports/src/report-catalog.generated.json').scenarios).toContainEqual(expect.objectContaining({
       moduleId: 'emergency-medicine', scenarioId: 'hyperkalemia-with-ecg-change', contentVersion: '0.1.0',
     }));

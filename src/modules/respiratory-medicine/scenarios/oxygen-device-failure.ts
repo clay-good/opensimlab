@@ -53,6 +53,17 @@ export const OXYGEN_DEVICE_FAILURE: Scenario = {
     { id: 'oxygen-device-failure-boundary', type: 'narrative', target: 'oxygen-device-failure-boundary', atTick: 0, severity: 'advisory',
       message: 'Begin with the person and credible signal, then call experienced help and bridge to a separate verified oxygen source before waiting for a final equipment label. Review the fixed source-to-patient path, record qualified restoration of the established pathway from a checked replacement source with independent backup, allow elapsed time, review the fixed 3-minute delivery and whole-person response, then complete another strictly elapsed handoff. The controls do not examine; measure saturation or flow; acquire or interpret a blood gas, imaging, monitor, or test; diagnose; inspect, open, close, attach, detach, reconnect, replace, repair, or operate a cylinder, valve, regulator, flowmeter, tubing, cannula, or other device; calculate cylinder duration; select a device, source, interface, flow, FiO\u2082, oxygen target, prescription, drug, ventilation, or treatment; deliver oxygen or perform a procedure; decide transport readiness, disposition, or prognosis; or predict durable restoration or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'oxygen-device-failure-patient-delivery-reconciled', to: 'Patient delivery reconciled', objectiveId: 'reconcile-oxygen-device-failure-patient-signal-and-delivery', teachingConvention: true },
+      { eventId: 'oxygen-device-failure-bridge-activated', to: 'Bridge activated', objectiveId: 'activate-oxygen-device-failure-immediate-bridge-and-help', teachingConvention: true },
+      { eventId: 'oxygen-device-failure-path-reviewed', to: 'Path reviewed', objectiveId: 'review-oxygen-device-failure-source-to-patient-path', teachingConvention: true },
+      { eventId: 'oxygen-device-failure-restoration-intent-recorded', to: 'Restoration intent recorded', objectiveId: 'record-oxygen-device-failure-restoration-and-backup-intent', teachingConvention: true },
+      { eventId: 'oxygen-device-failure-response-reviewed', to: 'Response reviewed', objectiveId: 'review-oxygen-device-failure-delivery-and-patient-response', teachingConvention: true },
+      { eventId: 'oxygen-device-failure-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-oxygen-device-failure-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'oxygen-device-failure-recognition', objectiveId: 'reconcile-oxygen-device-failure-patient-signal-and-delivery', question: 'Which person, signal, breathing, circulation, and prior-support findings showed that the deterioration was credible and delivery needed checking?' },
     { id: 'oxygen-device-failure-bridge', objectiveId: 'activate-oxygen-device-failure-immediate-bridge-and-help', question: 'Why did verified alternate oxygen and experienced help come before a final fault label?' },

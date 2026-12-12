@@ -23,6 +23,9 @@ import { AF_RVR_FIXTURES } from '../../src/modules/cardiology/af-rvr-fixtures';
 import { ENDOCRINE_METABOLIC_SCENARIOS } from '../../src/modules/endocrine-metabolic/scenarios';
 import { UNSPOKEN_DOUBT_FIXTURES } from '../../src/modules/surgery-trauma/unspoken-doubt-fixtures';
 import { UNSPOKEN_DOUBT_TAKEOVER_TICKS } from '../../src/modules/surgery-trauma/unspoken-doubt';
+import { FACILITATED_SCENARIOS } from '@platform/facilitation/scenario-catalog';
+import { NEONATOLOGY_SCENARIOS } from '../../src/modules/neonatology/scenarios';
+import { NEONATAL_APNEA_FIXTURES } from '../../src/modules/neonatology/neonatal-apnea-fixtures';
 
 /** The modules whose lessons declare tables so far, all of them, with their scenarios. */
 const COVERED: Record<string, readonly Scenario[]> = {
@@ -176,24 +179,138 @@ describe('the declared tables', () => {
  * Lessons the shared engine runs itself, with no lesson class. The engine logs their steps as
  * `<prefix>-<event>-<tick>`, the same shape the panel reads, so a table is all they need.
  */
-const ENGINE_DRIVEN = [
-  { scenario: CARDIOLOGY_SCENARIOS.find((entry) => entry.metadata.id === AF_RVR_FIXTURES.scenarioId)!, prefix: 'af-rvr' },
-];
+/**
+ * Lessons the shared engine runs log their steps from one `case` block each. A lesson's states are
+ * the non-refusal ids its own block logs, plus ids under the same stem logged outside every other
+ * lesson's block (a timed onset, say). Hemorrhagic shock and the trauma survey share the
+ * `trauma-` stem, which is why the second half excludes other lessons' blocks.
+ */
+const ENGINE = readFileSync('src/modules/anesthesia/engine.ts', 'utf8');
+const BLOCKS = (() => {
+  const starts = [...ENGINE.matchAll(/\n {6}case '([a-z0-9-]+)':/g)];
+  return starts.map((match, index) => ({
+    name: match[1]!, start: match.index!, end: starts[index + 1]?.index ?? ENGINE.length,
+  }));
+})();
+/** Blocks every lesson's timeline reaches, so they cannot identify one lesson. */
+const SHARED_BLOCKS = new Set(['equipment-failure', 'fluid']);
+/**
+ * Lessons bound by timeline type rather than target, or matched by a shared block as well. Keyed
+ * by module and id: critical care and emergency medicine each have a `status-epilepticus`.
+ */
+const BLOCK_OVERRIDES: Record<string, string> = {
+  'cardiology:complete-heart-block': 'complete-heart-block-response',
+  'toxicology:calcium-channel-blocker-shock': 'calcium-channel-blocker-shock-response',
+  'toxicology:digoxin-rhythm-potassium': 'digoxin-rhythm-potassium-response',
+  'emergency-medicine:anaphylaxis': 'emergency-anaphylaxis-response',
+  'emergency-medicine:undifferentiated-shock': 'undifferentiated-shock-assessment',
+  'emergency-medicine:septic-shock': 'septic-shock-assessment',
+  'emergency-medicine:hemorrhagic-shock': 'hemorrhagic-shock-assessment',
+  'emergency-medicine:obstructive-shock-tension-pneumothorax': 'pneumothorax-response',
+  'emergency-medicine:status-epilepticus': 'status-epilepticus-response',
+  'critical-care:status-epilepticus': 'critical-care-status-epilepticus-response',
+};
+const LOGGED = [...ENGINE.matchAll(/`([a-z0-9-]+)-\$\{this\.currentTick\}`/g)]
+  .map((match) => ({ id: match[1]!, at: match.index! }))
+  // A "not selected" entry is a refusal by another name: every one ends "Nothing changed."
+  .filter(({ id }) => !id.endsWith('refused') && !id.includes('-not-selected'));
+const ENGINE_DRIVEN = FACILITATED_SCENARIOS
+  .filter(({ moduleRoute, scenario }) => scenario.stateTransitions && moduleRoute !== 'anesthesia'
+    && !DECLARING.some(([module, declaring]) => module === moduleRoute && declaring === scenario));
+const MODULE_OF = new Map(ENGINE_DRIVEN.map(({ moduleRoute, scenario }) => [scenario, moduleRoute]));
+
+function blockFor(scenario: Scenario) {
+  const override = BLOCK_OVERRIDES[`${MODULE_OF.get(scenario)}:${scenario.metadata.id}`];
+  if (override) return BLOCKS.filter((block) => block.name === override);
+  const targets = new Set(scenario.timeline.map((event) => event.target).filter(Boolean));
+  return BLOCKS.filter((block) => {
+    if (SHARED_BLOCKS.has(block.name)) return false;
+    const text = ENGINE.slice(block.start, block.end);
+    return text.includes(`metadata.id === '${scenario.metadata.id}'`)
+      || [...text.matchAll(/event\.target === '([a-z0-9-]+)'/g)].some((match) => targets.has(match[1]!));
+  });
+}
+
+function commonStem(ids: readonly string[]) {
+  const parts = ids.map((id) => id.split('-'));
+  const stem: string[] = [];
+  for (let index = 0; parts.every((part) => index < part.length); index += 1) {
+    const token = parts[0]![index]!;
+    if (!parts.every((part) => part[index] === token)) break;
+    stem.push(token);
+  }
+  return stem.join('-');
+}
+
+function expectedEvents(scenario: Scenario) {
+  const [block] = blockFor(scenario);
+  const inside = (at: number, of: { start: number; end: number }) => at >= of.start && at < of.end;
+  const own = [...new Set(LOGGED.filter(({ at }) => inside(at, block!)).map(({ id }) => id))];
+  const stem = commonStem(own);
+  const others = ENGINE_DRIVEN.filter((other) => other.scenario !== scenario)
+    .flatMap((other) => blockFor(other.scenario));
+  const extra = stem ? LOGGED.filter(({ id, at }) => id.startsWith(`${stem}-`)
+    && !others.some((other) => inside(at, other))).map(({ id }) => id) : [];
+  return { stem, events: [...new Set([...own, ...extra])].sort() };
+}
+
+/**
+ * The two lessons without a table, and why. Their states are the shared arrest actions
+ * (`defibrillation`, `rosc`), logged with no lesson prefix by the same code the anesthesia arrest
+ * uses, and `bad-defibrillation` ends with `-defibrillation`: a table could not name them without
+ * a resolver rule that tells a lesson's step from a refused one.
+ */
+const WITHOUT_TABLE: Record<string, string> = {
+  'emergency-medicine:persistent-vf-arrest': 'shared, unprefixed arrest actions',
+  'emergency-medicine:pea-arrest': 'shared, unprefixed arrest actions',
+};
+
+describe('the whole catalogue', () => {
+  it('declares a table for every state-transition lesson but the two named ones', () => {
+    const missing = FACILITATED_SCENARIOS
+      .filter(({ moduleRoute, scenario }) => moduleRoute !== 'anesthesia' && !scenario.stateTransitions)
+      .map(({ moduleRoute, scenario }) => `${moduleRoute}:${scenario.metadata.id}`);
+    expect(missing.sort()).toEqual(Object.keys(WITHOUT_TABLE).sort());
+  });
+});
 
 describe('engine-driven lessons', () => {
-  const engine = readFileSync('src/modules/anesthesia/engine.ts', 'utf8');
+  it('finds one engine block for every engine-run lesson with a table', () => {
+    expect(ENGINE_DRIVEN.length).toBeGreaterThan(100);
+    for (const { scenario } of ENGINE_DRIVEN) {
+      expect([scenario.metadata.id, blockFor(scenario).map((block) => block.name)])
+        .toEqual([scenario.metadata.id, [expect.any(String)]]);
+    }
+  });
 
-  it.each(ENGINE_DRIVEN.map((entry) => [entry.scenario.metadata.id, entry] as const))(
-    '%s declares every step the engine logs for it, and nothing else', (_, { scenario, prefix }) => {
+  it.each(ENGINE_DRIVEN.map(({ moduleRoute, scenario }) => [`${moduleRoute}:${scenario.metadata.id}`, scenario] as const))(
+    '%s declares every step the engine logs for it, and nothing else', (_, scenario) => {
       expect(validateScenario(scenario).filter((error) => error.pointer.startsWith('/stateTransitions'))).toEqual([]);
-      const logged = [...engine.matchAll(new RegExp(`\`${prefix}-([a-z-]+)-\\$\\{this\\.currentTick\\}\``, 'g'))]
-        .map((match) => match[1]!).filter((id) => !id.endsWith('refused'));
-      expect(logged.length).toBeGreaterThan(0);
-      expect(scenario.stateTransitions!.transitions.map((row) => row.eventId).sort()).toEqual([...new Set(logged)].sort());
+      const { stem, events } = expectedEvents(scenario);
+      expect(events.length).toBeGreaterThan(0);
+      // A row names the whole logged id, or (af-rvr, written first) the part after the stem.
+      const declared = scenario.stateTransitions!.transitions
+        .map((row) => (events.includes(row.eventId) ? row.eventId : `${stem}-${row.eventId}`));
+      expect(declared.sort()).toEqual(events);
     });
 
+  it('follows the neonatal apnea expert run, showing the objective as what moved it', () => {
+    const scenario = NEONATOLOGY_SCENARIOS.find((entry) => entry.metadata.id === NEONATAL_APNEA_FIXTURES.scenarioId)!;
+    const engine = new AnesthesiaEngine({ scenario, seed: NEONATAL_APNEA_FIXTURES.seed, practiceRegion: 'US' });
+    const log: EngineEvent[] = [...engine.step().events];
+    for (const [, action] of NEONATAL_APNEA_FIXTURES.expert) {
+      engine.apply({ tick: engine.tick, type: 'neonatal-apnea-response', payload: { action } } as never);
+      log.push(...engine.step().events);
+    }
+    const record = transitionRecord(scenario.stateTransitions!, log, scenario.metadata.objectives);
+    expect(record.state).toBe('Active risk handoff recorded');
+    expect(record.previous).toBe('Ninety-second report reviewed');
+    expect(record.trigger).toBe(scenario.metadata.objectives.at(-1)!.statement);
+    expect(record.teachingConvention).toBe(true);
+  });
+
   it('follows the af-rvr expert run through the real engine to its last step', () => {
-    const scenario = ENGINE_DRIVEN[0]!.scenario;
+    const scenario = CARDIOLOGY_SCENARIOS.find((entry) => entry.metadata.id === AF_RVR_FIXTURES.scenarioId)!;
     const engine = new AnesthesiaEngine({ scenario, seed: AF_RVR_FIXTURES.seed, practiceRegion: 'US' });
     const log: EngineEvent[] = [];
     const actions = AF_RVR_FIXTURES.expert;

@@ -52,6 +52,15 @@ export const UNSTABLE_NARROW_COMPLEX_TACHYCARDIA: Scenario = {
       target: 'unstable-narrow-complex-tachycardia', atTick: 0, severity: 'critical',
       message: 'A fixed regular narrow-complex tachycardia is causing hypotension, altered mentation, ischemic discomfort, and shock signs. Review rhythm and instability together; record immediate support, monitoring, access, help, and synchronized-cardioversion preparation; record prompt synchronized-cardioversion intent with sedation only if feasible; then reassess the fixed response. Live 12-lead acquisition, causal diagnosis, device operation, energy selection, sedation delivery, cardioversion technique, refractory treatment, recurrence, disposition, and outcome are outside this vignette.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'unstable-narrow-tachycardia-reviewed', to: 'Unstable narrow tachycardia reviewed', objectiveId: 'recognize-unstable-narrow-tachycardia', teachingConvention: true },
+      { eventId: 'unstable-narrow-tachycardia-prepared', to: 'Unstable narrow tachycardia prepared', objectiveId: 'prepare-unstable-tachycardia-response', teachingConvention: true },
+      { eventId: 'unstable-narrow-tachycardia-cardioverted', to: 'Unstable narrow tachycardia cardioverted', objectiveId: 'cardiovert-unstable-narrow-tachycardia', teachingConvention: true },
+      { eventId: 'unstable-narrow-tachycardia-reassessed', to: 'Unstable narrow tachycardia reassessed', objectiveId: 'reassess-after-tachycardia-cardioversion', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'tachycardia-instability', objectiveId: 'recognize-unstable-narrow-tachycardia', question: 'Which rhythm and whole-patient findings made this tachycardia unstable?' },
     { id: 'tachycardia-preparation', objectiveId: 'prepare-unstable-tachycardia-response', question: 'How did you prepare for immediate synchronized cardioversion without adding routine oxygen?' },

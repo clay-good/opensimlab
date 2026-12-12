@@ -60,6 +60,16 @@ export const ACUTE_PULMONARY_EDEMA: Scenario = {
     atTick: 0, severity: 'critical',
     message: 'A fixed hypertensive acute-pulmonary-edema pattern is present. Review congestion, respiratory failure, perfusion, immediate mimics, and precipitants; record early NIV with titrated oxygen, loop-diuretic intent, and vasodilator intent; then reassess. Examination, test acquisition, device setup, dosing, titration, precipitant treatment, disposition, and outcome are outside this vignette.',
   }],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'acute-pulmonary-edema-pattern-reviewed', to: 'Pattern reviewed', trigger: 'Accepted step: review pattern mimics and precipitants.', teachingConvention: true },
+      { eventId: 'acute-pulmonary-edema-niv', to: 'NIV step recorded', trigger: 'Accepted step: record NIV and titrated oxygen.', teachingConvention: true },
+      { eventId: 'acute-pulmonary-edema-diuretic', to: 'Diuretic step recorded', trigger: 'Accepted step: record loop diuretic intent.', teachingConvention: true },
+      { eventId: 'acute-pulmonary-edema-vasodilator', to: 'Vasodilator step recorded', trigger: 'Accepted step: record vasodilator intent.', teachingConvention: true },
+      { eventId: 'acute-pulmonary-edema-reassessed', to: 'Acute pulmonary edema reassessed', trigger: 'Accepted step: reassess breathing pressure and perfusion.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pulmonary-edema-pattern', objectiveId: 'recognize-acute-pulmonary-edema-pattern', question: 'Which respiratory, congestion, pressure, perfusion, and fixed-test findings formed the pattern, and which immediate alternatives still mattered?' },
     { id: 'pulmonary-edema-support', objectiveId: 'support-pulmonary-edema-gas-exchange', question: 'Why was early noninvasive positive pressure selected, and what monitoring remained necessary?' },

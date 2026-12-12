@@ -54,6 +54,17 @@ export const PACEMAKER_CAPTURE_FAILURE: Scenario = {
       target: 'pacemaker-capture-failure-reassessment-boundary', atTick: 0, severity: 'warning',
       message: 'Reconcile pulse, perfusion, pacing artifacts, QRS complexes, and mechanical signals first. Then activate acute bradycardia rescue, backup pacing readiness, and electrophysiology or device expertise without waiting for complete troubleshooting; pulse loss opens the cardiac-arrest pathway. Device-system and cause review may proceed in parallel with rescue. After all three lanes and a later engine tick, a fixed experienced-team report states that a manufacturer- and lead-specific temporary programming change restored consistent electrical and mechanical capture at 70/min, BP 114/68 mmHg, alert warm perfusion, and resolved presyncope. No setting is exposed as a recipe. After another later tick, hand off unresolved system integrity and definitive planning. The controls do not examine; acquire or interpret ECG, imaging, monitoring, laboratory, or interrogation data; palpate a pulse; interrogate, test, program, apply a magnet to, or manipulate a device or lead; select output, rate, pulse width, drug, temporary pacing, lead revision, extraction, or generator replacement; deliver pacing or treatment; determine disposition or prognosis; or predict durable capture, repair, or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pacemaker-capture-failure-recognized', to: 'Pacemaker capture failure recognized', objectiveId: 'reconcile-pacemaker-capture-failure-pulse-and-pattern', teachingConvention: true },
+      { eventId: 'pacemaker-capture-failure-rescue-activated', to: 'Rescue activated', objectiveId: 'activate-pacemaker-capture-failure-rescue-pathway', teachingConvention: true },
+      { eventId: 'pacemaker-capture-failure-device-system-reviewed', to: 'Device system reviewed', objectiveId: 'review-pacemaker-capture-failure-device-system', teachingConvention: true },
+      { eventId: 'pacemaker-capture-failure-causes-reviewed', to: 'Causes reviewed', objectiveId: 'review-pacemaker-capture-failure-causes', teachingConvention: true },
+      { eventId: 'pacemaker-capture-failure-later-panel-reviewed', to: 'Later panel reviewed', objectiveId: 'review-pacemaker-capture-failure-later-panel', teachingConvention: true },
+      { eventId: 'pacemaker-capture-failure-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-pacemaker-capture-failure-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pacemaker-capture-failure-recognition', objectiveId: 'reconcile-pacemaker-capture-failure-pulse-and-pattern', question: 'Which electrical and mechanical findings established intermittent failure to capture without trusting pacing artifacts or monitor rate alone?' },
     { id: 'pacemaker-capture-failure-rescue', objectiveId: 'activate-pacemaker-capture-failure-rescue-pathway', question: 'Why did symptomatic hypotension require rescue and device expertise before troubleshooting was complete?' },

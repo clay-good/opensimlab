@@ -47,6 +47,16 @@ export const TARGETED_TEMPERATURE_MANAGEMENT: Scenario = {
     { id: 'post-arrest-temperature-boundary', type: 'narrative', target: 'targeted-temperature-management-boundary',
       atTick: 0, severity: 'warning', message: 'Fixed review reports no command following, equal reactive pupils, no current clinical or electrographic seizure, a perfusing sinus rhythm, reported bilateral ventilation and continuous capnography, no active external bleeding, and ongoing cardiac-arrest cause evaluation. Activate post-arrest, cardiac, neurologic, nursing, pharmacy, and temperature-control help. Choose and maintain an individualized protocolized temperature between 32°C and 37.5°C for at least 36 hours while avoiding fever; no one temperature in that range is taught as universally superior. Record continuous core-temperature, shivering, sedation, ventilation, perfusion, rhythm, electrolyte, glucose, skin, device, and controlled-rewarming review. Routine rapid cold-IV-fluid loading is not selected, and rewarming faster than 0.5°C/h is avoided. Examination, monitoring, EEG, laboratory or imaging acquisition or interpretation, diagnosis, oxygen, ventilation, fluid or drug delivery, access, dosing, cooling or warming device use, shivering treatment, coronary or cause-specific treatment, neuroprognostication, transfer, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'post-arrest-temperature-recognized', to: 'Post-arrest temperature recognized', objectiveId: 'recognize-post-arrest-temperature-control', teachingConvention: true },
+      { eventId: 'post-arrest-temperature-context-reviewed', to: 'Context reviewed', objectiveId: 'review-post-arrest-temperature-context', teachingConvention: true },
+      { eventId: 'post-arrest-temperature-protocol-activated', to: 'Protocol activated', objectiveId: 'activate-post-arrest-temperature-protocol', teachingConvention: true },
+      { eventId: 'post-arrest-temperature-guardrails-recorded', to: 'Guardrails recorded', objectiveId: 'record-temperature-control-guardrails', teachingConvention: true },
+      { eventId: 'post-arrest-temperature-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-post-arrest-temperature-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'post-arrest-temperature-recognition', objectiveId: 'recognize-post-arrest-temperature-control', question: 'Why did absent command following trigger deliberate temperature control without supporting prognosis?' },
     { id: 'post-arrest-temperature-context', objectiveId: 'review-post-arrest-temperature-context', question: 'Which neurologic and systemic findings shaped the temperature strategy?' },

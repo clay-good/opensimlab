@@ -47,6 +47,16 @@ export const UPPER_GI_HEMORRHAGE: Scenario = {
     { id: 'upper-gi-hemorrhage-boundary', type: 'narrative', target: 'upper-gi-hemorrhage-boundary',
       atTick: 0, severity: 'warning', message: 'Fixed review reports recurrent hematemesis and melena after prior duodenal-ulcer hemostasis, a soft nontender abdomen, no cirrhosis or known varices, no external bleeding, and no chest-pain or focal-neurologic pattern. Activate GI, hemorrhage, critical-care, and blood-bank help. Reassess airway protection and perfusion; review access, serial blood count, coagulation, fibrinogen, chemistry, lactate, type and crossmatch, medications, and comorbidity. Record an individualized resuscitation and restrictive-transfusion strategy without treating 7 g/dL as a universal trigger. Activate repeat endoscopy for recurrent ulcer bleeding; if endoscopic hemostasis fails, preserve transcatheter embolization and surgical pathways. Examination, monitoring, specimen or test acquisition or interpretation, diagnosis, oxygen, fluid, blood-product or drug delivery, access, dosing, airway management, endoscopy, embolization, surgery, transfer, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'upper-gi-hemorrhage-recognized', to: 'Upper GI hemorrhage recognized', objectiveId: 'recognize-recurrent-upper-gi-hemorrhage', teachingConvention: true },
+      { eventId: 'upper-gi-hemorrhage-pattern-reviewed', to: 'Pattern reviewed', objectiveId: 'review-upper-gi-hemorrhage-pattern', teachingConvention: true },
+      { eventId: 'upper-gi-hemorrhage-resuscitation-recorded', to: 'Resuscitation recorded', objectiveId: 'record-upper-gi-hemorrhage-resuscitation', teachingConvention: true },
+      { eventId: 'upper-gi-hemorrhage-hemostasis-activated', to: 'Hemostasis activated', objectiveId: 'activate-repeat-endoscopy-pathway', teachingConvention: true },
+      { eventId: 'upper-gi-hemorrhage-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-upper-gi-hemorrhage-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'upper-gi-hemorrhage-recognition', objectiveId: 'recognize-recurrent-upper-gi-hemorrhage', question: 'Which bleeding and perfusion trends made recurrent hemorrhage time critical?' },
     { id: 'upper-gi-hemorrhage-pattern', objectiveId: 'review-upper-gi-hemorrhage-pattern', question: 'How did the fixed source, airway, medication, perfusion, and alternate-source findings shape the response?' },

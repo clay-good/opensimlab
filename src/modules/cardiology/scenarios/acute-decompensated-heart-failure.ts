@@ -49,6 +49,16 @@ export const ACUTE_DECOMPENSATED_HEART_FAILURE: Scenario = {
       target: 'acute-decompensated-heart-failure-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile congestion and perfusion, then judge the reported decongestion response across symptoms, weight, fluid balance, urine output, and fixed examination claims. Review kidney and electrolyte context, hemodynamic tolerance, adherence and sodium exposure, and other real-world precipitants before recording individualized decongestion, oral-transition, and guideline-directed-therapy review intent. This persistent congestion means the authored snapshot is not discharge-ready. Record education, medication and monitoring ownership, change triggers, and early follow-up before the next reassessment. The screen does not examine, acquire or interpret tests, calculate a dry weight, fluid target, dose, or score, diagnose, prescribe or deliver treatment, select a regimen, determine disposition or prognosis, or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'heart-failure-status-reconciled', to: 'Status reconciled', objectiveId: 'reconcile-heart-failure-congestion-and-perfusion', teachingConvention: true },
+      { eventId: 'heart-failure-diuretic-response-reviewed', to: 'Diuretic response reviewed', objectiveId: 'review-heart-failure-diuretic-response', teachingConvention: true },
+      { eventId: 'heart-failure-tolerance-reviewed', to: 'Tolerance reviewed', objectiveId: 'review-heart-failure-tolerance-and-precipitant', teachingConvention: true },
+      { eventId: 'heart-failure-transition-recorded', to: 'Transition recorded', objectiveId: 'record-heart-failure-transition-intent', teachingConvention: true },
+      { eventId: 'heart-failure-readiness-reassessed', to: 'Readiness reassessed', objectiveId: 'reassess-heart-failure-discharge-readiness', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'heart-failure-status', objectiveId: 'reconcile-heart-failure-congestion-and-perfusion', question: 'Which fixed findings describe congestion, oxygenation, pressure, and perfusion now?' },
     { id: 'heart-failure-response', objectiveId: 'review-heart-failure-diuretic-response', question: 'Which serial changes show response, and which findings show residual congestion?' },

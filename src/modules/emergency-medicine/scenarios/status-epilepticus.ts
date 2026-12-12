@@ -51,6 +51,16 @@ export const STATUS_EPILEPTICUS: Scenario = {
       target: 'status-epilepticus', atTick: 0, severity: 'critical',
       message: 'Protect from injury without restraint; review airway, breathing, circulation, seizure duration, and recovery; record oxygen, suction readiness, monitoring, help, vascular access, and point-of-care glucose in parallel; give the fixed 4 mg IV lorazepam action; then reassess visible seizure activity and airway support. Physical care, medication preparation or delivery, repeat or alternate benzodiazepine, second-line antiseizure loading, EEG, airway procedures, causal diagnosis, recurrence, disposition, and outcome are outside this vignette.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'status-epilepticus-active', to: 'Status epilepticus active', trigger: 'The authored seizure continued past five minutes without recovery, at its scheduled time.', teachingConvention: true },
+      { eventId: 'status-epilepticus-reviewed', to: 'Status epilepticus reviewed', trigger: 'Accepted step: review convulsive status.', teachingConvention: true },
+      { eventId: 'status-epilepticus-supported', to: 'Status epilepticus supported', trigger: 'Accepted step: record status stabilization.', teachingConvention: true },
+      { eventId: 'status-epilepticus-lorazepam', to: 'Lorazepam step recorded', trigger: 'Accepted step: give lorazepam 4 mg IV.', teachingConvention: true },
+      { eventId: 'status-epilepticus-reassessed', to: 'Status epilepticus reassessed', trigger: 'Accepted step: reassess after lorazepam.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'status-recognition', objectiveId: 'recognize-convulsive-status-epilepticus', question: 'Which seizure, clock, recovery, and whole-patient findings crossed the treatment threshold?' },
     { id: 'status-stabilization', objectiveId: 'stabilize-convulsive-status-epilepticus', question: 'Which stabilization and glucose actions were recorded in parallel?' },

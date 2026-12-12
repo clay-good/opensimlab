@@ -9,7 +9,7 @@
  */
 
 import type { EngineEvent } from '@platform/kernel/protocol';
-import type { ScenarioStateTransitions } from '../scenarios/types';
+import type { ScenarioObjective, ScenarioStateTransitions } from '../scenarios/types';
 
 export interface TransitionRecord {
   /** The state the lesson is in now. */
@@ -27,14 +27,17 @@ export interface TransitionRecord {
 
 /**
  * The engine logs a lesson event as `<lesson>-<eventId>-<tick>`, with the entry's own tick, so
- * an exact suffix match cannot confuse `handoff` with `handoff-refused`.
+ * an exact suffix match cannot confuse `handoff` with `handoff-refused`. A row may also name the
+ * whole logged id, for the few lessons whose events share no common prefix.
  */
 function firedTransition(table: ScenarioStateTransitions, entry: EngineEvent) {
-  return table.transitions.find((row) => entry.eventId.endsWith(`-${row.eventId}-${entry.tick}`));
+  return table.transitions.find((row) => entry.eventId === `${row.eventId}-${entry.tick}`
+    || entry.eventId.endsWith(`-${row.eventId}-${entry.tick}`));
 }
 
 export function transitionRecord(
   table: ScenarioStateTransitions, log: readonly EngineEvent[],
+  objectives: readonly ScenarioObjective[] = [],
 ): TransitionRecord {
   const fired = log.flatMap((entry) => {
     const row = firedTransition(table, entry);
@@ -49,10 +52,12 @@ export function transitionRecord(
     };
   }
   const previous = fired.at(-2)?.row.to ?? table.initial.state;
+  const trigger = latest.row.trigger
+    ?? objectives.find((objective) => objective.id === latest.row.objectiveId)?.statement;
   return {
     state: latest.row.to,
     previous,
-    trigger: latest.row.trigger,
+    ...(trigger ? { trigger } : {}),
     observed: latest.entry.message,
     atTick: latest.entry.tick,
     ...(latest.row.sourceLocator ? { sourceLocator: latest.row.sourceLocator } : {}),

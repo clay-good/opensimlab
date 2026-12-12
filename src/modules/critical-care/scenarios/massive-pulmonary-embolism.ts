@@ -47,6 +47,16 @@ export const MASSIVE_PULMONARY_EMBOLISM: Scenario = {
     { id: 'massive-pe-boundary', type: 'narrative', target: 'massive-pulmonary-embolism-boundary',
       atTick: 0, severity: 'warning', message: 'Fixed CT reports acute central pulmonary emboli. Fixed echocardiography reports severe RV dilation and hypokinesis, septal flattening, a small LV, and no effusion; no tension-pneumothorax or active external bleeding pattern is reported. Refractory cardiogenic shock plus ventilatory failure supports AHA/ACC acute-PE Category E2R. Activate PERT, shock, resuscitation, perfusion, and ECMO-capable teams now. Record RV-sensitive systemic-perfusion, oxygenation, ventilation, rhythm, and anticoagulation review without blind fluid loading. Activate resource- and candidacy-dependent VA-ECMO as a stabilization bridge, not thrombus treatment. After the fixed bridge response, individualize whether any additional advanced reperfusion is warranted because its usefulness on VA-ECMO is not established. Examination, monitoring, CT, echo, laboratory or hemodynamic acquisition or interpretation, diagnosis, oxygen, ventilation, anticoagulation, fluid or drug delivery, access, dosing, CPR, cannulation, ECMO, thrombectomy, thrombolysis, embolectomy, transfer, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'massive-pe-shock-recognized', to: 'Shock recognized', objectiveId: 'recognize-refractory-pe-shock', teachingConvention: true },
+      { eventId: 'massive-pe-pattern-reviewed', to: 'Pattern reviewed', objectiveId: 'review-refractory-pe-pattern', teachingConvention: true },
+      { eventId: 'massive-pe-support-recorded', to: 'Support recorded', objectiveId: 'record-refractory-pe-support', teachingConvention: true },
+      { eventId: 'massive-pe-ecmo-activated', to: 'ECMO activated', objectiveId: 'activate-pe-ecmo-bridge', teachingConvention: true },
+      { eventId: 'massive-pe-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-pe-ecmo-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'massive-pe-recognition', objectiveId: 'recognize-refractory-pe-shock', question: 'Which refractory shock and respiratory findings made this Category E2R?' },
     { id: 'massive-pe-pattern', objectiveId: 'review-refractory-pe-pattern', question: 'How did PE, RV, ventilation, perfusion, and alternate-cause findings shape rescue?' },

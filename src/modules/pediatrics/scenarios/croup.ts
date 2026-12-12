@@ -96,6 +96,17 @@ export const CROUP: Scenario = {
       message: 'Keep the child calm with her caregiver, reconcile whole-child severity, activate experienced pediatric and airway-capable support, record qualified-team treatment intent, and review strictly elapsed reports. The controls do not examine the mouth or throat; score, diagnose, test, image, swab, or identify a pathogen; choose or deliver a drug, dose, route, concentration, repeat interval, oxygen target, flow, interface, nebulizer, airway maneuver, ventilation, intubation, procedure, or treatment; determine discharge or admission; or predict recovery or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'croup-upper-airway-pattern-reconciled', to: 'Upper airway pattern reconciled', objectiveId: 'reconcile-croup-whole-child-upper-airway-pattern', teachingConvention: true },
+      { eventId: 'croup-severity-alternatives-reviewed', to: 'Severity alternatives reviewed', objectiveId: 'review-croup-severity-and-alternative-red-flags', teachingConvention: true },
+      { eventId: 'croup-qualified-treatment-intent-recorded', to: 'Qualified treatment intent recorded', objectiveId: 'record-croup-minimal-distress-support-and-qualified-treatment-intent', teachingConvention: true },
+      { eventId: 'croup-early-response-reviewed', to: 'Early response reviewed', objectiveId: 'review-croup-early-response', teachingConvention: true },
+      { eventId: 'croup-recurrence-readiness-reviewed', to: 'Recurrence readiness reviewed', objectiveId: 'review-croup-recurrence-and-preserve-airway-readiness', teachingConvention: true },
+      { eventId: 'croup-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-croup-active-upper-airway-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'croup-pattern', objectiveId: 'reconcile-croup-whole-child-upper-airway-pattern', question: 'Which supplied trajectory, bark, voice, stridor, work, behavior, perfusion, and oxygenation findings established the upper-airway pattern?' },
     { id: 'croup-severity', objectiveId: 'review-croup-severity-and-alternative-red-flags', question: 'Why did preserved SpO2 and stridor loudness not settle severity, and which alternative red flags stayed open?' },

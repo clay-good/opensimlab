@@ -49,6 +49,16 @@ export const DELAYED_VASOPRESSOR_DELIVERY: Scenario = {
       target: 'delayed-vasopressor-delivery-boundary', atTick: 0, severity: 'warning',
       message: 'Recognize persistent shock despite a running command; review the timestamped pump and connection record; then trace the labeled syringe, pump, secure fit, tubing compliance and resistance, valves and connectors, mixing point, downstream volume, carrier flow, stopcock state and level, catheter, occlusion status, and patient. The fixed record supports delayed patient delivery from dead-space transit and startup mechanics, while wrong drug, concentration, rate, route, access, occlusion, extravasation, incompatibility, pump fault, changing shock, and measurement error remain open. Activate bedside nursing, pharmacy, critical-care, and the local device-specific safe-start or changeover protocol; do not flush or purge concentrated vasopressor into the patient. Fixed 5-minute response is documented drug arrival, MAP 67 mmHg, HR 108/min, refill 3 seconds, EtCO₂ 32 mmHg, unchanged SpO₂ 95% on FiO₂ 0.40, and temperature 38.9°C. Shock, source control, dose adequacy, line durability, later perfusion, and outcome remain open. The screen does not inspect, measure, calculate, prime, purge, flush, bolus, program, prescribe, compound, or deliver a drug; manipulate equipment; diagnose shock; determine disposition; or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'vasopressor-delivery-discordance-reviewed', to: 'Discordance reviewed', objectiveId: 'review-vasopressor-command-delivery-discordance', teachingConvention: true },
+      { eventId: 'vasopressor-delivery-path-traced', to: 'Path traced', objectiveId: 'trace-vasopressor-source-to-patient-path', teachingConvention: true },
+      { eventId: 'vasopressor-delivery-delay-classified', to: 'Delay classified', objectiveId: 'classify-vasopressor-dead-space-startup-delay', teachingConvention: true },
+      { eventId: 'vasopressor-delivery-protocol-activated', to: 'Protocol activated', objectiveId: 'activate-vasopressor-startup-safety-plan', teachingConvention: true },
+      { eventId: 'vasopressor-delivery-reassessed', to: 'Vasopressor delivery reassessed', objectiveId: 'reassess-vasopressor-delivery-and-perfusion', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'vasopressor-delivery-discordance', objectiveId: 'review-vasopressor-command-delivery-discordance', question: 'Which evidence separated pump running from drug reaching the patient?' },
     { id: 'vasopressor-delivery-path', objectiveId: 'trace-vasopressor-source-to-patient-path', question: 'Which declared components belong in a complete source-to-patient trace?' },

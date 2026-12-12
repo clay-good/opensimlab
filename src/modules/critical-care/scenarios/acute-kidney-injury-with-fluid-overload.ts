@@ -47,6 +47,16 @@ export const ACUTE_KIDNEY_INJURY_WITH_FLUID_OVERLOAD: Scenario = {
     { id: 'aki-fluid-overload-boundary', type: 'narrative', target: 'acute-kidney-injury-with-fluid-overload-boundary',
       atTick: 0, severity: 'warning', message: 'Fixed review reports generalized edema, rising ventilatory support, potassium 5.3 mmol/L without ECG change, pH 7.28, bicarbonate 17 mmol/L, BUN 70 mg/dL, no pericarditis, seizure, active bleeding, obstruction on reported ultrasound, or toxin requiring extracorporeal removal. Sepsis treatment and source control are reported underway; medication, contrast, hemodynamic, abdominal-pressure, urinary, and intrinsic-kidney causes remain open. Activate critical-care, nephrology, nursing, respiratory-therapy, and pharmacy help. Stop nonessential fluid and sodium, reconcile infusions and nutrition, preserve perfusion, review nephrotoxins and dosing, and reassess the poor reported diuretic response without blind repeated escalation. Initiate individualized kidney-support planning when fluid and metabolic demands exceed kidney capacity, urgently for life-threatening fluid, electrolyte, or acid-base imbalance, while using the broader clinical trajectory rather than a single creatinine or BUN threshold. Exact access, modality, dose, anticoagulation, fluid-removal rate, timing, goals, and patient preferences remain expert decisions; accelerated kidney support is not taught as universally beneficial. Examination, monitoring or test acquisition or interpretation, diagnosis, fluid accounting, ultrasound, oxygen, ventilation, nutrition, fluid or drug delivery, diuretic therapy, access, prescribing, kidney-support setup or delivery, transfer, disposition, kidney recovery, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'aki-fluid-overload-recognized', to: 'AKI fluid overload recognized', objectiveId: 'recognize-aki-fluid-overload', teachingConvention: true },
+      { eventId: 'aki-fluid-overload-context-reviewed', to: 'Context reviewed', objectiveId: 'review-aki-fluid-overload-context', teachingConvention: true },
+      { eventId: 'aki-fluid-overload-fluid-plan-recorded', to: 'Fluid plan recorded', objectiveId: 'limit-fluid-and-review-diuretic-response', teachingConvention: true },
+      { eventId: 'aki-fluid-overload-support-activated', to: 'Support activated', objectiveId: 'activate-individualized-kidney-support-pathway', teachingConvention: true },
+      { eventId: 'aki-fluid-overload-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-aki-fluid-overload-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'aki-fluid-overload-recognition', objectiveId: 'recognize-aki-fluid-overload', question: 'Which kidney, fluid, respiratory, and systemic trends made accumulation harmful?' },
     { id: 'aki-fluid-overload-context', objectiveId: 'review-aki-fluid-overload-context', question: 'Which reversible causes and urgent kidney-support indications were present or absent?' },

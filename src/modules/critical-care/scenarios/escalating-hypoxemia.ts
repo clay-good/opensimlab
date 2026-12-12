@@ -46,6 +46,16 @@ export const ESCALATING_HYPOXEMIA: Scenario = {
       target: 'escalating-hypoxemia-boundary', atTick: 0, severity: 'warning',
       message: 'Validate the signal and trend; record immediate oxygen support and senior plus respiratory-therapy help; trace oxygen source, circuit, capnography, tube depth, and suction path; integrate bilateral chest, pressure, capnography, and circulation findings; then record urgent gas and imaging intent, protocolized lung-protective escalation, and fixed reassessment. Examination, signal acquisition, equipment manipulation, catheter passage, blood sampling, imaging, diagnosis, ventilator programming, airway rescue, recruitment, bronchoscopy, decompression, tube exchange, proning, ECMO, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'hypoxemia-signal-validated', to: 'Signal validated', objectiveId: 'validate-hypoxemia-signal', teachingConvention: true },
+      { eventId: 'hypoxemia-support-recorded', to: 'Support recorded', objectiveId: 'support-hypoxemia-and-call-help', teachingConvention: true },
+      { eventId: 'hypoxemia-delivery-path-reviewed', to: 'Delivery path reviewed', objectiveId: 'trace-oxygen-delivery-path', teachingConvention: true },
+      { eventId: 'hypoxemia-bedside-pattern-reviewed', to: 'Bedside pattern reviewed', objectiveId: 'integrate-hypoxemia-bedside-pattern', teachingConvention: true },
+      { eventId: 'hypoxemia-escalation-reassessed', to: 'Escalation reassessed', objectiveId: 'escalate-and-reassess-hypoxemia', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'hypoxemia-signal', objectiveId: 'validate-hypoxemia-signal', question: 'Which observations made the falling saturation credible without making the pulse oximeter diagnostic?' },
     { id: 'hypoxemia-support', objectiveId: 'support-hypoxemia-and-call-help', question: 'Why did oxygen support and experienced help begin before the cause was known?' },

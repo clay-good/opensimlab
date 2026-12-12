@@ -98,6 +98,17 @@ export const PEDIATRIC_ANAPHYLAXIS: Scenario = {
       message: 'Reconcile the reported exposure, supplied first-line care, persistent airway, breathing, and circulation compromise, and whole-child state; recognize the authored pediatric anaphylaxis pattern; activate qualified repeat first-line and resuscitation ownership; then review airway, asthma overlap, open causes, circulation, and the refractory boundary. Compare the strictly later fixed response before another elapsed observation, allergy, recurrence, caregiver, and escalation-risk handoff. The controls do not examine or monitor the child, score criteria, confirm a diagnosis or trigger, verify or select a product, concentration, dose, route, device, injection, access, oxygen interface or flow, fluid type, volume or rate, bronchodilator, antihistamine, corticosteroid, infusion, vasopressor, airway device or procedure, CPR, tryptase or allergy test, observation duration, prescription, training, referral, disposition, prognosis, recurrence, or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-anaphylaxis-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pediatric-anaphylaxis-exposure-care-and-whole-child', teachingConvention: true },
+      { eventId: 'pediatric-anaphylaxis-persistent-abc-compromise-recognized', to: 'Persistent ABC compromise recognized', objectiveId: 'recognize-pediatric-anaphylaxis-persistent-abc-compromise', teachingConvention: true },
+      { eventId: 'pediatric-anaphylaxis-qualified-rescue-activated', to: 'Qualified rescue activated', objectiveId: 'activate-pediatric-anaphylaxis-qualified-repeat-first-line-and-resuscitation-ownership', teachingConvention: true },
+      { eventId: 'pediatric-anaphylaxis-safety-reviewed', to: 'Safety reviewed', objectiveId: 'review-pediatric-anaphylaxis-airway-asthma-causes-and-refractory-boundary', teachingConvention: true },
+      { eventId: 'pediatric-anaphylaxis-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-pediatric-anaphylaxis-later-response', teachingConvention: true },
+      { eventId: 'pediatric-anaphylaxis-active-risk-handoff-recorded', to: 'Active risk handoff recorded', objectiveId: 'handoff-pediatric-anaphylaxis-observation-allergy-and-caregiver-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-anaphylaxis-trajectory', objectiveId: 'reconcile-pediatric-anaphylaxis-exposure-care-and-whole-child', question: 'Which reported exposure, supplied care, airway, breathing, circulation, and whole-child facts established the trajectory?' },
     { id: 'pediatric-anaphylaxis-recognition', objectiveId: 'recognize-pediatric-anaphylaxis-persistent-abc-compromise', question: 'Why did persistent airway, breathing, and circulation compromise require urgent anaphylaxis escalation despite absent skin findings?' },

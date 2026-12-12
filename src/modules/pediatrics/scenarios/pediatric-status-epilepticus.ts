@@ -97,6 +97,17 @@ export const PEDIATRIC_STATUS_EPILEPTICUS: Scenario = {
       message: 'Reconcile the supplied seizure clock, 2 documented appropriate first-line doses, current convulsions, absent recovery, breathing, circulation, oxygenation, and glucose; recognize persistent pediatric convulsive status after first-line care; then activate qualified second-line ownership without waiting for parallel airway, monitoring, cause, and refractory-boundary review. Compare the strictly later fixed report before another elapsed active-risk handoff. The controls do not time or examine the seizure, acquire or interpret monitoring, glucose, laboratory, EEG, imaging, or lumbar-puncture findings, verify or select a first-line or second-line product, dose, concentration, route, access, infusion, oxygen, suction, airway device, procedure, or treatment, diagnose or treat a cause, assess team performance, determine disposition or prognosis, or predict visible, electrographic, durable, recurrent, neurological, or other outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-status-epilepticus-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pediatric-status-epilepticus-clock-care-and-whole-child', teachingConvention: true },
+      { eventId: 'pediatric-status-epilepticus-convulsive-status-recognized', to: 'Convulsive status recognized', objectiveId: 'recognize-pediatric-convulsive-status-after-first-line-care', teachingConvention: true },
+      { eventId: 'pediatric-status-epilepticus-qualified-second-line-ownership-activated', to: 'Qualified second line ownership activated', objectiveId: 'activate-pediatric-status-epilepticus-qualified-second-line-ownership', teachingConvention: true },
+      { eventId: 'pediatric-status-epilepticus-airway-causes-and-refractory-boundary-reviewed', to: 'Airway causes and refractory boundary reviewed', objectiveId: 'review-pediatric-status-epilepticus-airway-causes-and-refractory-boundary', teachingConvention: true },
+      { eventId: 'pediatric-status-epilepticus-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-pediatric-status-epilepticus-later-response', teachingConvention: true },
+      { eventId: 'pediatric-status-epilepticus-active-risk-handoff-recorded', to: 'Active risk handoff recorded', objectiveId: 'handoff-pediatric-status-epilepticus-active-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-status-epilepticus-trajectory', objectiveId: 'reconcile-pediatric-status-epilepticus-clock-care-and-whole-child', question: 'Which supplied clock, first-line-care, convulsion, recovery, breathing, circulation, oxygenation, and glucose facts established the trajectory?' },
     { id: 'pediatric-status-epilepticus-recognition', objectiveId: 'recognize-pediatric-convulsive-status-after-first-line-care', question: 'Why did persistent convulsions after 2 supplied appropriate first-line doses require immediate escalation?' },

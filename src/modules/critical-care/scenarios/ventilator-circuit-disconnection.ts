@@ -49,6 +49,16 @@ export const VENTILATOR_CIRCUIT_DISCONNECTION: Scenario = {
       target: 'ventilator-circuit-disconnection-boundary', atTick: 0, severity: 'warning',
       message: 'Announce the loss of delivered ventilation, call respiratory-therapy and senior ICU help, and record immediate alternative oxygenation and ventilation intent without waiting for a final device label. Cross-check the patient, pleth, pulse, airway, capnography, commanded versus exhaled breaths, pressure, circuit from patient to ventilator, filters and accessories, ventilator, and gas source while keeping tube displacement or obstruction, pneumothorax, equipment failure, apnea, and monitor failure open. The fixed review localizes a complete circuit discontinuity; record reconnection and restoration of established support, then require exhaled volume, minute ventilation, pressure, PEEP, capnogram, chest movement, oxygenation, and circulation before closure. Fixed 2-minute response is exhaled tidal volume 410 mL, minute ventilation 8.2 L/min, peak pressure 27 cm H₂O, PEEP 8 cm H₂O, EtCO₂ 36 mmHg with a continuous waveform, SpO₂ 94% on unchanged FiO₂ 0.45, HR 98/min, and MAP 77 mmHg. Alarm timing and priority, oxygen reserve, findings, and response are authored and not transferable across devices or patients. Alarm hearing or configuration, examination, monitoring, circuit or airway inspection, bag-mask or artificial-airway ventilation, oxygen delivery, physical reconnection, ventilator programming, diagnosis, procedures, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'ventilator-disconnection-recognized', to: 'Ventilator disconnection recognized', objectiveId: 'recognize-ventilator-circuit-disconnection', teachingConvention: true },
+      { eventId: 'ventilator-disconnection-bridged', to: 'Ventilator disconnection bridged', objectiveId: 'bridge-ventilator-circuit-disconnection', teachingConvention: true },
+      { eventId: 'ventilator-disconnection-inspected', to: 'Ventilator disconnection inspected', objectiveId: 'inspect-ventilator-circuit-disconnection', teachingConvention: true },
+      { eventId: 'ventilator-disconnection-restored', to: 'Ventilator disconnection restored', objectiveId: 'restore-ventilator-circuit-support', teachingConvention: true },
+      { eventId: 'ventilator-disconnection-reassessed', to: 'Ventilator disconnection reassessed', objectiveId: 'reassess-ventilator-circuit-response', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'ventilator-disconnection-recognition', objectiveId: 'recognize-ventilator-circuit-disconnection', question: 'Which signals proved that commanded settings were not delivered breaths?' },
     { id: 'ventilator-disconnection-bridge', objectiveId: 'bridge-ventilator-circuit-disconnection', question: 'Why did alternative oxygenation and ventilation intent precede definitive troubleshooting?' },

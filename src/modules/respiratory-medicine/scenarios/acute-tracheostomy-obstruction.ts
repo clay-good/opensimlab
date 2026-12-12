@@ -53,6 +53,17 @@ export const ACUTE_TRACHEOSTOMY_OBSTRUCTION: Scenario = {
     { id: 'acute-tracheostomy-obstruction-reassessment-boundary', type: 'narrative', target: 'acute-tracheostomy-obstruction-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Begin with the person, pulse, breathing, airway anatomy, bedhead plan, and converging patency findings. Record immediate expert help and team-delivered oxygen to face and tracheostomy, review the fixed qualified pathway for this declared device, record experienced-team inner-cannula removal, allow elapsed time, review the fixed 2-minute restoration report, then complete another strictly elapsed handoff. The controls do not examine; acquire or interpret capnography, oximetry, imaging, or another test; diagnose; select oxygen source, interface, flow, fraction, target, humidification, drug, ventilation, or treatment; remove a cap, valve, cannula, or tube; pass a catheter; suction; deflate a cuff; exchange or reinsert a tube; ventilate the face or stoma; intubate; perform bronchoscopy or another procedure; deliver treatment; decide disposition or prognosis; or predict durable resolution or outcome. Loss of pulse or breathing leaves this bounded lesson for resuscitation.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'acute-tracheostomy-obstruction-anatomy-patency-reconciled', to: 'Anatomy patency reconciled', objectiveId: 'reconcile-acute-tracheostomy-obstruction-anatomy-and-patency', teachingConvention: true },
+      { eventId: 'acute-tracheostomy-obstruction-help-oxygenation-activated', to: 'Help oxygenation activated', objectiveId: 'activate-acute-tracheostomy-obstruction-help-and-oxygenation', teachingConvention: true },
+      { eventId: 'acute-tracheostomy-obstruction-device-pathway-reviewed', to: 'Device pathway reviewed', objectiveId: 'review-acute-tracheostomy-obstruction-device-pathway', teachingConvention: true },
+      { eventId: 'acute-tracheostomy-obstruction-inner-cannula-recorded', to: 'Inner cannula recorded', objectiveId: 'record-acute-tracheostomy-obstruction-inner-cannula-removal', teachingConvention: true },
+      { eventId: 'acute-tracheostomy-obstruction-restoration-reviewed', to: 'Restoration reviewed', objectiveId: 'reassess-acute-tracheostomy-obstruction-restoration', teachingConvention: true },
+      { eventId: 'acute-tracheostomy-obstruction-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-acute-tracheostomy-obstruction-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'acute-tracheostomy-obstruction-recognition', objectiveId: 'reconcile-acute-tracheostomy-obstruction-anatomy-and-patency', question: 'Which anatomy, device, pulse, breathing, airflow, and signal findings defined this urgent tracheostomy branch?' },
     { id: 'acute-tracheostomy-obstruction-support', objectiveId: 'activate-acute-tracheostomy-obstruction-help-and-oxygenation', question: 'Why did expert help and oxygenation to both possible airways come before prolonged troubleshooting?' },

@@ -53,6 +53,16 @@ export const PERICARDIAL_TAMPONADE: Scenario = {
       target: 'pericardial-tamponade-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile the pretreatment and current clinical, echo, drainage, and perfusion record; review the reported drainage response; then review etiology and surveillance in parallel. After real elapsed time, a fixed later report gives HR 90/min, BP 114/70 mmHg, RR 18/min, SpO₂ 97% on room air, alert mentation, warm perfusion, 55 mL additional reported catheter output, and a 9 mm residual effusion without chamber collapse. There is no authored new arrhythmia or respiratory deterioration, and selected fluid studies remain pending. The brief interval does not establish durable resolution or a catheter-removal, recurrence, disposition, prognosis, or outcome conclusion. The controls do not examine; acquire or interpret ECG, monitoring, imaging, catheter, output, or specimens; diagnose etiology; select or deliver fluid, medication, drainage, surgery, or another treatment; manipulate or remove a catheter; manage a complication; determine disposition or prognosis; or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pericardial-tamponade-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pericardial-tamponade-trajectory', teachingConvention: true },
+      { eventId: 'pericardial-tamponade-drainage-response-reviewed', to: 'Drainage response reviewed', objectiveId: 'review-pericardial-tamponade-drainage-response', teachingConvention: true },
+      { eventId: 'pericardial-tamponade-etiology-reviewed', to: 'Etiology reviewed', objectiveId: 'review-pericardial-tamponade-etiology', teachingConvention: true },
+      { eventId: 'pericardial-tamponade-surveillance-reviewed', to: 'Surveillance reviewed', objectiveId: 'review-pericardial-tamponade-surveillance', teachingConvention: true },
+      { eventId: 'pericardial-tamponade-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-pericardial-tamponade-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pericardial-tamponade-trajectory', objectiveId: 'reconcile-pericardial-tamponade-trajectory', question: 'How did the pretreatment symptoms, perfusion, pressure, examination claims, echo, drainage, and current state fit together?' },
     { id: 'pericardial-tamponade-drainage-response', objectiveId: 'review-pericardial-tamponade-drainage-response', question: 'What changed after reported drainage, and why did that not prove learner procedure skill, sole causation, or durable resolution?' },

@@ -49,6 +49,17 @@ export const TRAUMA_PRIMARY_SURVEY: Scenario = {
     { id: 'trauma-primary-survey-boundary', type: 'narrative', target: 'trauma-primary-survey-boundary', atTick: 0,
       severity: 'warning', message: 'Receive the structured handoff and activate trauma plus major-hemorrhage response; control catastrophic limb hemorrhage first after failed direct pressure with local-protocol tourniquet intent and record time; review airway with in-line spinal-motion precautions and breathing for immediate threats; then address persistent circulation failure with pelvic-stabilization, blood-component, early tranexamic-acid, minimum-needed imaging, and definitive-control intent. Review disability and glucose, expose fully including posterior surfaces, minimize heat loss, then repeat <C>ABCDE after interventions and hand off change over time. Examination, spinal stabilization, pressure or tourniquet technique, oxygen, access, blood or drug selection and delivery, pelvic binder, imaging, procedures, transport, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'trauma-activated', to: 'Trauma activated', trigger: 'Accepted step: activate trauma primary survey.', teachingConvention: true },
+      { eventId: 'trauma-hemorrhage-controlled', to: 'Hemorrhage controlled', trigger: 'Accepted step: control trauma catastrophic hemorrhage.', teachingConvention: true },
+      { eventId: 'trauma-airway-breathing-reviewed', to: 'Airway breathing reviewed', trigger: 'Accepted step: review trauma airway and breathing.', teachingConvention: true },
+      { eventId: 'trauma-circulation', to: 'Circulation step recorded', trigger: 'Accepted step: record trauma circulation response.', teachingConvention: true },
+      { eventId: 'trauma-disability-exposure-reviewed', to: 'Disability exposure reviewed', trigger: 'Accepted step: review trauma disability and exposure.', teachingConvention: true },
+      { eventId: 'trauma-repeated', to: 'Trauma repeated', trigger: 'Accepted step: repeat trauma primary survey.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'trauma-activation', objectiveId: 'activate-structured-trauma-response', question: 'Which handoff elements activated the team, and why did the survey need a fixed order plus repetition?' },
     { id: 'trauma-catastrophic-hemorrhage', objectiveId: 'control-catastrophic-trauma-hemorrhage', question: 'Why did the limb bleed precede airway review, and what made tourniquet intent appropriate after direct pressure failed?' },

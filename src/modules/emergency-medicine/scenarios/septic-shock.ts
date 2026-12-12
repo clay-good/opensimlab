@@ -67,6 +67,18 @@ export const SEPTIC_SHOCK: Scenario = {
       message: 'Record early cultures and lactate, immediate empiric antimicrobial intent, initial balanced crystalloid, serial reassessment, first-line norepinephrine intent, and urgent source-control escalation. Drug selection, dosing, procedures, and outcome are outside this vignette.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'sepsis-recognition-reviewed', to: 'Recognition reviewed', trigger: 'Accepted step: review infection and organ dysfunction.', teachingConvention: true },
+      { eventId: 'sepsis-diagnostics-recorded', to: 'Diagnostics recorded', trigger: 'Accepted step: obtain cultures and lactate.', teachingConvention: true },
+      { eventId: 'sepsis-antimicrobial-recorded', to: 'Antimicrobial recorded', trigger: 'Accepted step: record immediate antimicrobial intent.', teachingConvention: true },
+      { eventId: 'sepsis-fluid-started', to: 'Fluid started', trigger: 'Accepted step: begin initial crystalloid.', teachingConvention: true },
+      { eventId: 'sepsis-post-fluid-reviewed', to: 'Post-fluid reviewed', trigger: 'Accepted step: reassess after initial fluid.', teachingConvention: true },
+      { eventId: 'sepsis-norepinephrine-recorded', to: 'Norepinephrine recorded', trigger: 'Accepted step: start norepinephrine intent.', teachingConvention: true },
+      { eventId: 'sepsis-source-control-recorded', to: 'Source control recorded', trigger: 'Accepted step: escalate source control.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'sepsis-recognition', objectiveId: 'recognize-probable-sepsis-with-shock', question: 'Which findings made this a probable infection with organ dysfunction and shock rather than a fever alone?' },
     { id: 'sepsis-antimicrobial-timing', objectiveId: 'pair-diagnostics-with-immediate-antimicrobial-intent', question: 'How did you preserve cultures before antimicrobials without waiting for results?' },

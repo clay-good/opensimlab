@@ -48,6 +48,16 @@ export const SEVERE_ACIDEMIA: Scenario = {
     { id: 'severe-acidemia-boundary', type: 'narrative', target: 'severe-acidemia-boundary', atTick: 0,
       severity: 'warning', message: 'Activate critical-care, respiratory-therapy, nursing, pharmacy, nephrology, and source-control help. Confirm sampling and trends; review airway, circuit, minute ventilation, plateau pressure, auto-PEEP, synchrony, oxygen delivery, perfusion, ECG and potassium, corrected anion gap, lactate and ketones, renal and gastrointestinal losses, chloride, medications, and toxic alcohol, salicylate, cyanide, carbon-monoxide, and metformin contexts. Preserve safe compensatory ventilation without forcing a normal pH or causing injurious ventilation, while treating shock, infection, and the identified cause. The 2026 sepsis guideline conditionally suggests bicarbonate for septic shock with pH ≤7.2 and moderate-to-severe AKI at very low certainty, but suggests against it solely to improve hemodynamics in hypoperfusion-induced lactic acidemia. BICARICU-2 found no 90-day mortality benefit. Exact buffer, fluid, vasopressor, ventilation, electrolyte, antidote, and kidney-support decisions remain individualized; life-threatening acid-base imbalance preserves urgent kidney-support assessment. Examination, monitoring or sample acquisition or interpretation, calculations, diagnosis, oxygen, ventilation, fluid or drug delivery, source control, prescribing, procedures, kidney support, transfer, disposition, recovery, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'severe-acidemia-recognized', to: 'Severe acidemia recognized', objectiveId: 'recognize-severe-acidemia', teachingConvention: true },
+      { eventId: 'severe-acidemia-analyzed', to: 'Severe acidemia analyzed', objectiveId: 'analyze-severe-acidemia-context', teachingConvention: true },
+      { eventId: 'severe-acidemia-ventilation-protected', to: 'Ventilation protected', objectiveId: 'protect-severe-acidemia-ventilation', teachingConvention: true },
+      { eventId: 'severe-acidemia-cause-plan-activated', to: 'Cause plan activated', objectiveId: 'activate-severe-acidemia-cause-plan', teachingConvention: true },
+      { eventId: 'severe-acidemia-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-severe-acidemia-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'severe-acidemia-recognition', objectiveId: 'recognize-severe-acidemia', question: 'Which gas and organ findings made this acidemia immediately dangerous?' },
     { id: 'severe-acidemia-analysis', objectiveId: 'analyze-severe-acidemia-context', question: 'How did you identify both metabolic and respiratory processes and keep the cause differential open?' },

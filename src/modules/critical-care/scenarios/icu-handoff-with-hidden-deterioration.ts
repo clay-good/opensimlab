@@ -50,6 +50,16 @@ export const ICU_HANDOFF_WITH_HIDDEN_DETERIORATION: Scenario = {
       target: 'icu-handoff-with-hidden-deterioration-boundary', atTick: 0, severity: 'warning',
       message: 'Establish receiver identity, shared attention, monitoring continuity, question opportunity, and uninterrupted bedside coverage. Receive the fixed illness-severity claim, patient summary, active support, dated data, task list, source-control plan, and contingencies; then cross-check the patient, monitor, airway and circuit, vascular access, infusion source-to-patient path, pumps, concentrations, rates, compatibility, medications, laboratory trends, urine, orders, and documentation. Correct the illness-severity label to worsening shock, keep alternate causes open, and activate critical-care, nursing, pharmacy, respiratory-therapy, and urgent source-control escalation with immediate priorities, triggers, contingencies, and named ownership before receiver synthesis and acceptance. Fixed 15-minute bridge response is HR 108/min, MAP 70 mmHg, EtCO₂ 33 mmHg, SpO₂ 96% on unchanged FiO₂ 0.35, and temperature 38.9°C; lactate, urine, source control, durability, recovery, and outcome remain open. Voice, language, nonverbal behavior, interruptions, workload, staffing, examination, monitoring, device or record verification, communication, documentation, oxygen, ventilation, fluid or drug delivery, source control, procedures, transfer, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'icu-hidden-handoff-readiness-established', to: 'Readiness established', objectiveId: 'establish-icu-handoff-readiness', teachingConvention: true },
+      { eventId: 'icu-hidden-handoff-content-received', to: 'Content received', objectiveId: 'receive-icu-handoff-content', teachingConvention: true },
+      { eventId: 'icu-hidden-handoff-deterioration-cross-checked', to: 'Deterioration cross checked', objectiveId: 'cross-check-hidden-deterioration', teachingConvention: true },
+      { eventId: 'icu-hidden-handoff-deterioration-escalated', to: 'Deterioration escalated', objectiveId: 'escalate-icu-handoff-deterioration', teachingConvention: true },
+      { eventId: 'icu-hidden-handoff-synthesized-accepted-reassessed', to: 'Synthesized accepted reassessed', objectiveId: 'synthesize-accept-and-reassess-icu-handoff', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'icu-handoff-readiness', objectiveId: 'establish-icu-handoff-readiness', question: 'What had to be true before the outgoing summary began?' },
     { id: 'icu-handoff-content', objectiveId: 'receive-icu-handoff-content', question: 'Which fixed content needed active verification rather than passive receipt?' },

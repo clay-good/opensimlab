@@ -2237,7 +2237,7 @@ export function Cockpit({
           : undefined}
         attribution={session.attribution}
         {...(scenario.stateTransitions
-          ? { transition: transitionRecord(scenario.stateTransitions, session.log) } : {})}
+          ? { transition: transitionRecord(scenario.stateTransitions, session.log, scenario.metadata.objectives) } : {})}
         onClose={() => setWhyField(null)}
         onOpenExplainer={setExplainerId}
         onOpenDrugCard={setDrugCardId}

@@ -65,6 +65,16 @@ export const ADULT_ASTHMA: Scenario = {
       message: 'Review severity and immediate mimics, record controlled oxygen, give the fixed initial pMDI-and-spacer bronchodilator bundle, record early systemic-corticosteroid intent, then reassess. Examination, inhaler technique, individualized dosing, repeat or advanced treatment, disposition, and prevention planning are outside this vignette.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'adult-asthma-severity-reviewed', to: 'Severity reviewed', trigger: 'Accepted step: review severity and mimics.', teachingConvention: true },
+      { eventId: 'adult-asthma-oxygen', to: 'Oxygen step recorded', trigger: 'Accepted step: record controlled oxygen.', teachingConvention: true },
+      { eventId: 'adult-asthma-bronchodilators', to: 'Bronchodilators step recorded', trigger: 'Accepted step: give fixed inhaled bronchodilators.', teachingConvention: true },
+      { eventId: 'adult-asthma-corticosteroid', to: 'Corticosteroid step recorded', trigger: 'Accepted step: record early corticosteroid intent.', teachingConvention: true },
+      { eventId: 'adult-asthma-reassessed', to: 'Adult asthma reassessed', trigger: 'Accepted step: reassess after initial treatment.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'adult-asthma-severity', objectiveId: 'recognize-severe-adult-asthma', question: 'Which findings made this severe, and which immediate mimics did the fixed review address?' },
     { id: 'adult-asthma-oxygen', objectiveId: 'use-controlled-oxygen-in-adult-asthma', question: 'Why was oxygen indicated here, and why did the action carry an upper target?' },

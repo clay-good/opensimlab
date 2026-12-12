@@ -97,6 +97,17 @@ export const PEDIATRIC_DIABETIC_KETOACIDOSIS: Scenario = {
       message: 'Reconcile the supplied whole-child and biochemical trajectory, recognize authored pediatric DKA with no current shock and no current authored cerebral-injury warning cluster while surveillance remains active, and keep qualified DKA care active in parallel with neurological, circulatory, electrolyte, glucose, ketone, acid-base, intake, output, and precipitant review before a strictly later report and handoff. The controls do not examine, weigh, calculate dehydration, sodium, osmolality, deficit, maintenance, dose, or rate, diagnose DKA or its cause, acquire or interpret a test, choose or deliver oral, intravenous, or intraosseous fluid, a solution, bolus, volume, rate, insulin, dextrose, potassium, phosphate, bicarbonate, access, device, drug, procedure, or treatment, determine disposition or prognosis, or predict cerebral injury, biochemical resolution, recovery, recurrence, or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-dka-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pediatric-dka-illness-and-fixed-pattern', teachingConvention: true },
+      { eventId: 'pediatric-dka-and-current-risk-recognized', to: 'DKA and current risk recognized', objectiveId: 'recognize-pediatric-dka-and-current-risk', teachingConvention: true },
+      { eventId: 'pediatric-dka-qualified-care-activated', to: 'Qualified care activated', objectiveId: 'activate-pediatric-dka-qualified-care-ownership', teachingConvention: true },
+      { eventId: 'pediatric-dka-neurologic-and-metabolic-safety-reviewed', to: 'Neurologic and metabolic safety reviewed', objectiveId: 'review-pediatric-dka-neurologic-and-metabolic-safety', teachingConvention: true },
+      { eventId: 'pediatric-dka-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-pediatric-dka-later-response', teachingConvention: true },
+      { eventId: 'pediatric-dka-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-pediatric-dka-active-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-dka-trajectory', objectiveId: 'reconcile-pediatric-dka-illness-and-fixed-pattern', question: 'Which supplied illness, hydration, breathing, mentation, glucose, ketone, and acid-base facts established the whole pattern?' },
     { id: 'pediatric-dka-recognition', objectiveId: 'recognize-pediatric-dka-and-current-risk', question: 'Why did the combined fixed pattern support pediatric DKA without relying on glucose alone, which findings argued against current shock, and why did absent warning signs not exclude cerebral injury?' },

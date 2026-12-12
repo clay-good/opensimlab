@@ -49,6 +49,16 @@ export const SEVERE_HYPONATREMIA_WITH_SEIZURE: Scenario = {
     { id: 'hyponatremia-boundary', type: 'narrative', target: 'severe-hyponatremia-with-seizure-boundary',
       atTick: 0, severity: 'warning', message: 'Treat the severe neurologic syndrome immediately rather than waiting for full volume or cause classification. Record injury protection, airway and breathing support, monitoring, access, glucose review, and critical-care plus endocrine or renal help in parallel; record local-protocol intermittent hypertonic-saline bolus intent in a close-monitoring environment; then review the fixed first-hour neurologic and sodium panel. After a 5 mmol/L rise with improvement, stop hypertonic saline, set a maximum 10 mmol/L total rise in the first 24 hours and 8 mmol/L per 24 hours thereafter, monitor sodium and urine output, stop contributors, investigate cause, and retain a specialist overcorrection plan. Examination, specimen collection, fluid or dose selection, delivery, sodium kinetics, seizure treatment, airway procedures, cause adjudication, relowering treatment, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'hyponatremia-reviewed', to: 'Hyponatremia reviewed', objectiveId: 'recognize-severe-symptomatic-hyponatremia', teachingConvention: true },
+      { eventId: 'hyponatremia-stabilized', to: 'Hyponatremia stabilized', objectiveId: 'stabilize-severe-hyponatremia', teachingConvention: true },
+      { eventId: 'hyponatremia-hypertonic', to: 'Hypertonic step recorded', objectiveId: 'record-hypertonic-saline-intent', teachingConvention: true },
+      { eventId: 'hyponatremia-reassessed', to: 'Hyponatremia reassessed', objectiveId: 'reassess-early-sodium-and-neurologic-response', teachingConvention: true },
+      { eventId: 'hyponatremia-guardrails', to: 'Guardrails step recorded', objectiveId: 'prevent-hyponatremia-overcorrection', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'hyponatremia-recognition', objectiveId: 'recognize-severe-symptomatic-hyponatremia', question: 'Which neurologic, sodium, glucose, and osmolality findings made this a symptom-led emergency?' },
     { id: 'hyponatremia-stabilization', objectiveId: 'stabilize-severe-hyponatremia', question: 'Which immediate support and escalation steps belonged in parallel rather than before or after one another?' },

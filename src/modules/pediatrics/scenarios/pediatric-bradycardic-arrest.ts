@@ -98,6 +98,17 @@ export const PEDIATRIC_BRADYCARDIC_ARREST: Scenario = {
       message: 'Reconcile the supplied effective breathing support, persistent sinus bradycardia, pulse, perfusion, and whole-child state; recognize HR below 60/min with persistent cardiopulmonary compromise despite effective ventilation with oxygen; activate qualified pediatric CPR and resuscitation ownership without waiting for pulse loss; then review support evidence, open causes, pulse surveillance, and the arrest boundary. At a strict elapsed qualified checkpoint, a fixed report supplies organized electrical activity at 46/min with no central pulse, a nonpulsatile pleth, unobtainable NIBP, persistent unresponsiveness, and continued qualified assisted ventilation: authored PEA and pulse loss, not persistent bradycardia with a pulse. Preserve the nonshockable pathway before another elapsed active-resuscitation handoff. No ROSC, termination, cause, prognosis, or outcome is reported. The controls do not examine or palpate the child; assess a pulse, airway, ventilation, monitor, capnogram, or CPR quality; acquire or interpret a rhythm or test; diagnose or treat a cause; choose or deliver oxygen, ventilation, compressions, access, drug, concentration, dose, route, flush, pacing, shock, energy, device operation, procedure, resuscitation, post-arrest care, or other treatment; determine termination or disposition; predict prognosis; or report an outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-bradycardic-arrest-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-pediatric-bradycardic-arrest-support-and-trajectory', teachingConvention: true },
+      { eventId: 'pediatric-bradycardic-arrest-persistent-compromise-recognized', to: 'Persistent compromise recognized', objectiveId: 'recognize-pediatric-bradycardia-with-persistent-compromise', teachingConvention: true },
+      { eventId: 'pediatric-bradycardic-arrest-qualified-resuscitation-activated', to: 'Qualified resuscitation activated', objectiveId: 'activate-pediatric-bradycardic-arrest-qualified-resuscitation-ownership', teachingConvention: true },
+      { eventId: 'pediatric-bradycardic-arrest-safety-reviewed', to: 'Safety reviewed', objectiveId: 'review-pediatric-bradycardic-arrest-causes-pulse-and-arrest-boundary', teachingConvention: true },
+      { eventId: 'pediatric-bradycardic-arrest-pulse-loss-response-reviewed', to: 'Pulse loss response reviewed', objectiveId: 'review-pediatric-bradycardic-arrest-pulse-loss-response', teachingConvention: true },
+      { eventId: 'pediatric-bradycardic-arrest-active-risk-handoff-recorded', to: 'Active risk handoff recorded', objectiveId: 'handoff-pediatric-bradycardic-arrest-active-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-bradycardic-arrest-trajectory', objectiveId: 'reconcile-pediatric-bradycardic-arrest-support-and-trajectory', question: 'Which supplied support, breathing, rhythm, pulse, perfusion, and whole-child facts established the trajectory?' },
     { id: 'pediatric-bradycardic-arrest-recognition', objectiveId: 'recognize-pediatric-bradycardia-with-persistent-compromise', question: 'Why did persistent HR 52/min with compromise require escalation despite supplied effective ventilation and a central pulse?' },

@@ -54,6 +54,16 @@ export const PULMONARY_EMBOLISM_DETERIORATION: Scenario = {
     target: 'pulmonary-embolism-deterioration', atTick: 0, severity: 'critical',
     message: 'A fixed, imaging-confirmed acute pulmonary embolism begins with Category C3R features and then deteriorates after initial support. Review severity, record oxygen and anticoagulation intent, reassess the authored change, and escalate multidisciplinary reperfusion planning. Test acquisition, drug selection or dosing, airway technique, procedure selection or performance, contraindication adjudication, transfer, disposition, and outcome are outside this vignette.',
   }],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pulmonary-embolism-severity-reviewed', to: 'Severity reviewed', trigger: 'Accepted step: review confirmed PE severity.', teachingConvention: true },
+      { eventId: 'pulmonary-embolism-oxygen', to: 'Oxygen step recorded', trigger: 'Accepted step: record titrated oxygen.', teachingConvention: true },
+      { eventId: 'pulmonary-embolism-anticoagulation', to: 'Anticoagulation step recorded', trigger: 'Accepted step: record therapeutic anticoagulation intent.', teachingConvention: true },
+      { eventId: 'pulmonary-embolism-deterioration-recognized', to: 'Deterioration recognized', trigger: 'Accepted step: reassess for deterioration.', teachingConvention: true },
+      { eventId: 'pulmonary-embolism-escalation', to: 'Escalation step recorded', trigger: 'Accepted step: activate pert and record reperfusion intent.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pe-severity', objectiveId: 'classify-acute-pe-severity', question: 'Which fixed findings established the initial acute PE category and respiratory modifier?' },
     { id: 'pe-initial-response', objectiveId: 'support-and-anticoagulate-acute-pe', question: 'How did oxygenation, anticoagulation, and right-ventricular risk shape the initial response?' },

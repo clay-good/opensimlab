@@ -47,6 +47,16 @@ export const STATUS_EPILEPTICUS: Scenario = {
     { id: 'critical-care-status-boundary', type: 'narrative', target: 'critical-care-status-epilepticus-boundary',
       atTick: 0, severity: 'warning', message: 'Persistent seizures despite reported emergent benzodiazepine and urgent antiseizure therapy support a fixed refractory-status pattern. Absence of movement does not prove seizure control. Activate neurocritical-care, epilepsy, EEG, pharmacy, airway, and critical-care help. Review continuous EEG, airway, ventilation, oxygenation, pressure, perfusion, temperature, glucose, electrolytes, medication delivery, and dangerous mimics. Activate expert-selected continuous anesthetic therapy with continuous EEG and organ-support guardrails; no universal agent, dose, depth, burst-suppression target, or duration is taught. Keep metabolic, toxic, infectious, structural, immune, medication, and other causes active; then reassess the whole trajectory. Examination, monitoring or EEG acquisition or interpretation, diagnosis, oxygen or ventilator change, fluid or drug delivery, access, dosing, airway management, imaging, lumbar puncture, procedure, transfer, disposition, prognosis, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'critical-care-status-recognized', to: 'Refractory status recognized', objectiveId: 'recognize-refractory-status-epilepticus', teachingConvention: true },
+      { eventId: 'critical-care-status-pattern-reviewed', to: 'Pattern reviewed', objectiveId: 'review-refractory-status-pattern', teachingConvention: true },
+      { eventId: 'critical-care-status-pathway-activated', to: 'Pathway activated', objectiveId: 'activate-refractory-status-pathway', teachingConvention: true },
+      { eventId: 'critical-care-status-causes-addressed', to: 'Causes addressed', objectiveId: 'address-refractory-status-causes', teachingConvention: true },
+      { eventId: 'critical-care-status-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-refractory-status-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'critical-care-status-recognition', objectiveId: 'recognize-refractory-status-epilepticus', question: 'Why did stopped convulsions fail to establish seizure control?' },
     { id: 'critical-care-status-pattern', objectiveId: 'review-refractory-status-pattern', question: 'How did EEG and systemic physiology define the refractory pattern and immediate risks?' },

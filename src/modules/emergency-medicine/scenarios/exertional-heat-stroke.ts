@@ -49,6 +49,16 @@ export const EXERTIONAL_HEAT_STROKE: Scenario = {
     { id: 'heat-stroke-boundary', type: 'narrative', target: 'exertional-heat-stroke-boundary', atTick: 0,
       severity: 'warning', message: 'Recognize exertional heat stroke from CNS dysfunction plus measured core hyperthermia while keeping mimics open; activate help, record ABC support, monitoring, glucose review, and removal of insulating clothing; then record immediate whole-body cold-water immersion with airway access, continuous rectal core-temperature monitoring, and transport coordination. Review the fixed cooling panel and stop active cooling below 39°C. Continue critical-care surveillance for renal, hepatic, coagulation, muscle, electrolyte, glucose, urine, and neurologic abnormalities; do not use antipyretics or dantrolene for heat stroke. Examination, rectal measurement, immersion technique, cooling rate, fluids, transport, labs, complications, procedures, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'heat-stroke-reviewed', to: 'Heat stroke reviewed', objectiveId: 'recognize-exertional-heat-stroke', teachingConvention: true },
+      { eventId: 'heat-stroke-supported', to: 'Heat stroke supported', objectiveId: 'stabilize-and-prepare-heat-stroke-cooling', teachingConvention: true },
+      { eventId: 'heat-stroke-cooling', to: 'Cooling step recorded', objectiveId: 'cool-exertional-heat-stroke-rapidly', teachingConvention: true },
+      { eventId: 'heat-stroke-target', to: 'Target step recorded', objectiveId: 'stop-heat-stroke-cooling-at-target', teachingConvention: true },
+      { eventId: 'heat-stroke-surveillance', to: 'Surveillance step recorded', objectiveId: 'monitor-heat-stroke-organ-injury', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'heat-recognition', objectiveId: 'recognize-exertional-heat-stroke', question: 'Which exertion, brain, core-temperature, glucose, sodium, trauma, and medication findings established the working emergency and kept mimics open?' },
     { id: 'heat-support', objectiveId: 'stabilize-and-prepare-heat-stroke-cooling', question: 'Which support steps ran in parallel without delaying cooling?' },

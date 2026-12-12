@@ -53,6 +53,16 @@ export const ACUTE_SEVERE_ASTHMA: Scenario = {
       target: 'acute-severe-asthma-reassessment-boundary', atTick: 0, severity: 'warning',
       message: 'Reconcile verified treatment against the worsening trajectory, recognize respiratory failure, and activate critical-care and airway-capable support before reviewing alternatives and ventilation risks. After that review and a strictly later engine tick, hand off active care, current evidence, open causes, deterioration triggers, and named owners. No treatment-response or resolution panel follows. The controls do not repeat or deliver bronchodilator, antimuscarinic, oxygen, corticosteroid, magnesium, antibiotic, epinephrine, fluid, or another treatment; select a drug or dose; trial noninvasive ventilation or high-flow oxygen; perform intubation; select sedation or neuromuscular blockade; choose ventilator mode, rate, tidal volume, flow, inspiratory-to-expiratory ratio, PEEP, or a permissive-hypercapnia target; perform a procedure; determine disposition or prognosis; or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'acute-severe-asthma-treatment-reconciled', to: 'Treatment reconciled', objectiveId: 'reconcile-acute-severe-asthma-treatment-and-trajectory', teachingConvention: true },
+      { eventId: 'acute-severe-asthma-failure-recognized', to: 'Failure recognized', objectiveId: 'recognize-acute-severe-asthma-respiratory-failure', teachingConvention: true },
+      { eventId: 'acute-severe-asthma-escalation-activated', to: 'Escalation activated', objectiveId: 'activate-acute-severe-asthma-critical-care-escalation', teachingConvention: true },
+      { eventId: 'acute-severe-asthma-risks-reviewed', to: 'Risks reviewed', objectiveId: 'review-acute-severe-asthma-alternatives-and-ventilation-risks', teachingConvention: true },
+      { eventId: 'acute-severe-asthma-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-acute-severe-asthma-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'acute-severe-asthma-trajectory', objectiveId: 'reconcile-acute-severe-asthma-treatment-and-trajectory', question: 'Which verified treatments had already occurred, and which current findings showed worsening rather than improvement?' },
     { id: 'acute-severe-asthma-respiratory-failure', objectiveId: 'recognize-acute-severe-asthma-respiratory-failure', question: 'Which whole-patient findings established evolving respiratory failure without relying on one threshold?' },

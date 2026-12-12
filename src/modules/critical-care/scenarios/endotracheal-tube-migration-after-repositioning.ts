@@ -47,6 +47,16 @@ export const ENDOTRACHEAL_TUBE_MIGRATION_AFTER_REPOSITIONING: Scenario = {
       target: 'endotracheal-tube-migration-after-repositioning-boundary', atTick: 0, severity: 'warning',
       message: 'Recognize the post-movement change; call respiratory-therapy, senior ICU, and experienced airway help; and record immediate oxygenation and ventilation support intent. Compare the patient, pleth, pulse, capnography, commanded and exhaled breaths, pressures, circuit, pre/post depth, securement, cuff state, bilateral chest movement and reported air entry, and whole gas-exchange trend. The fixed pattern supports right-mainstem migration while mucus plugging, pneumothorax, atelectasis, consolidation, circuit or ventilator problems, and other causes remain open. Record experienced-airway tube correction and resecurement intent; the control does not move a tube. Fixed 3-minute response is tube mark 22 cm, typed tracheal position, bilateral ventilation, exhaled volume 410 mL, peak pressure 27 cm H₂O, plateau 21, PEEP 8, continuous EtCO₂ 39 mmHg, SpO₂ 96% on unchanged FiO₂ 0.50, HR 94/min, and MAP 77 mmHg. Exact depth is a case fact, not a recommendation. The screen does not turn or examine a patient; auscultate; inspect equipment; measure depth or pressure; deliver oxygen or ventilation; reposition, withdraw, advance, exchange, or secure a tube; acquire or interpret imaging; perform bronchoscopy; diagnose; determine disposition; or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'tube-migration-change-recognized', to: 'Change recognized', objectiveId: 'recognize-post-repositioning-ventilation-change', teachingConvention: true },
+      { eventId: 'tube-migration-support-activated', to: 'Support activated', objectiveId: 'bridge-post-repositioning-oxygenation', teachingConvention: true },
+      { eventId: 'tube-migration-position-reviewed', to: 'Position reviewed', objectiveId: 'integrate-tube-depth-and-bilateral-ventilation', teachingConvention: true },
+      { eventId: 'tube-migration-correction-recorded', to: 'Correction recorded', objectiveId: 'record-experienced-tube-correction-intent', teachingConvention: true },
+      { eventId: 'tube-migration-reassessed', to: 'Tube migration reassessed', objectiveId: 'reassess-tube-position-and-gas-exchange', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'tube-migration-recognition', objectiveId: 'recognize-post-repositioning-ventilation-change', question: 'Which pre/post signals made the movement-linked deterioration credible?' },
     { id: 'tube-migration-bridge', objectiveId: 'bridge-post-repositioning-oxygenation', question: 'Why did support and experienced help precede final classification?' },

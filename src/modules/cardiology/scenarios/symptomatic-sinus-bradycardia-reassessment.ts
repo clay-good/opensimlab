@@ -48,6 +48,16 @@ export const SYMPTOMATIC_SINUS_BRADYCARDIA_REASSESSMENT: Scenario = {
       target: 'symptomatic-sinus-bradycardia-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'The fixed return-visit record already includes a completed ambulatory patch and symptom diary: typical lightheadedness repeatedly coincides with sinus rates 38-44/min, without high-grade AV block, long pause, atrial fibrillation, or ventricular arrhythmia. Temperature, potassium, magnesium, TSH, hemoglobin, infection, sleep, ischemic, physiologic, structural, and medication context remain authored review facts, not a diagnosed cause. Reversible-context review and correlation may occur in either order; both precede shared pacing-evaluation intent, symptom tracking, acute-change triggers, owner, and follow-up. No minimum heart rate or pause alone mandates pacing. Examination, ECG or monitor acquisition or interpretation, diagnosis, medication adjustment, atropine, oxygen, infusion, acute pacing, pacemaker eligibility or selection, implantation or programming, procedure, disposition, prognosis, recurrence, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'symptomatic-bradycardia-stability-reconciled', to: 'Stability reconciled', objectiveId: 'reconcile-symptomatic-bradycardia-stability', teachingConvention: true },
+      { eventId: 'symptomatic-bradycardia-context-reviewed', to: 'Context reviewed', objectiveId: 'review-symptomatic-bradycardia-context', teachingConvention: true },
+      { eventId: 'symptomatic-bradycardia-correlation-reviewed', to: 'Correlation reviewed', objectiveId: 'correlate-symptomatic-bradycardia-record', teachingConvention: true },
+      { eventId: 'symptomatic-bradycardia-pacing-evaluation-recorded', to: 'Pacing evaluation recorded', objectiveId: 'record-symptomatic-bradycardia-pacing-evaluation', teachingConvention: true },
+      { eventId: 'symptomatic-bradycardia-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-symptomatic-bradycardia-plan', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'symptomatic-bradycardia-stability', objectiveId: 'reconcile-symptomatic-bradycardia-stability', question: 'Which fixed findings made this symptomatic rhythm stable now, and which changes would open the emergency pathway?' },
     { id: 'symptomatic-bradycardia-context', objectiveId: 'review-symptomatic-bradycardia-context', question: 'Which reversible, physiologic, and medication considerations remained open?' },

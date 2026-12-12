@@ -55,6 +55,17 @@ export const BRONCHIECTASIS_MUCUS_PLUGGING_REASSESSMENT: Scenario = {
       target: 'bronchiectasis-mucus-plugging-reassessment-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile baseline and current breathing, perfusion, cough, secretion, and focal claims; review fixed imaging and open alternatives; record experienced respiratory-physiotherapy review and a supported individualized airway-clearance trial; after elapsed time review the authored response; escalate residual focal collapse and unresolved cause for experienced respiratory and airway-capable evaluation; then complete a strictly later handoff. The controls do not examine; test cough; collect, weigh, or assess sputum; acquire or interpret monitoring, radiograph, CT, microbiology, or another test; diagnose; select an airway-clearance technique, position, device, pressure, oscillation, duration, frequency, humidification, saline, mucoactive, bronchodilator, antimicrobial, oxygen device, flow, FiO₂, target, drug, dose, suction catheter, bronchoscopy, lavage, biopsy, surgery, or treatment; clear or remove secretions; deliver oxygen, ventilation, medication, airway clearance, suction, or a procedure; determine disposition or prognosis; or predict resolution, recurrence, durable benefit, or outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'bronchiectasis-mucus-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-bronchiectasis-mucus-plugging-trajectory', teachingConvention: true },
+      { eventId: 'bronchiectasis-mucus-evidence-reviewed', to: 'Evidence reviewed', objectiveId: 'review-bronchiectasis-mucus-plugging-evidence-and-alternatives', teachingConvention: true },
+      { eventId: 'bronchiectasis-mucus-clearance-intent-recorded', to: 'Clearance intent recorded', objectiveId: 'record-bronchiectasis-mucus-plugging-supported-airway-clearance-intent', teachingConvention: true },
+      { eventId: 'bronchiectasis-mucus-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-bronchiectasis-mucus-plugging-later-response', teachingConvention: true },
+      { eventId: 'bronchiectasis-mucus-escalation-recorded', to: 'Escalation recorded', objectiveId: 'escalate-bronchiectasis-mucus-plugging-persistent-collapse', teachingConvention: true },
+      { eventId: 'bronchiectasis-mucus-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-bronchiectasis-mucus-plugging-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'bronchiectasis-mucus-trajectory', objectiveId: 'reconcile-bronchiectasis-mucus-plugging-trajectory', question: 'Which baseline, breathing, perfusion, cough, secretion, and focal facts established the immediate problem?' },
     { id: 'bronchiectasis-mucus-evidence', objectiveId: 'review-bronchiectasis-mucus-plugging-evidence-and-alternatives', question: 'How did the fixed imaging support a mucus-impaction working pattern while preserving important alternatives?' },

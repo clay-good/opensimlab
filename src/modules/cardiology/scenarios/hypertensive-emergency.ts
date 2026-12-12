@@ -54,6 +54,17 @@ export const HYPERTENSIVE_EMERGENCY: Scenario = {
       target: 'hypertensive-emergency-reassessment-boundary', atTick: 0, severity: 'warning',
       message: 'Reconcile verified measurement and trajectory, then review acute target-organ injury. Review phenotype and causes while recording prompt monitored, syndrome-specific controlled-reduction intent in parallel. No drug, dose, infusion rate, fixed percentage, universal target, or rapid normalization is selected; pulmonary edema, ACS, aortic disease, ICH, ischemic stroke, pregnancy, and toxicologic syndromes require their own current pathways. After a later engine tick, a fixed experienced-team 45-minute report gives BP 212/122 mmHg, HR 82/min, alert nonfocal mentation, easing headache, persistent visual symptoms, warm perfusion, and no chest or back pain or dyspnea. After another later tick, a fixed 3-hour report gives BP 188/106 mmHg, HR 80/min, improved headache, vision not worse, alert nonfocal mentation, clear lungs, urine output 38 mL/h, and creatinine 2.1 mg/dL. These authored reports do not represent learner treatment or establish resolution. The controls do not examine; acquire or interpret monitoring, ECG, imaging, fundoscopy, or laboratory data; diagnose a real patient; select or deliver a drug, fluid, oxygen, ventilation, or another treatment; perform a procedure; determine disposition or prognosis; or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'hypertensive-emergency-measurement-reconciled', to: 'Measurement reconciled', objectiveId: 'reconcile-hypertensive-emergency-measurement-and-trajectory', teachingConvention: true },
+      { eventId: 'hypertensive-emergency-organ-injury-reviewed', to: 'Organ injury reviewed', objectiveId: 'review-hypertensive-emergency-organ-injury', teachingConvention: true },
+      { eventId: 'hypertensive-emergency-phenotype-causes-reviewed', to: 'Phenotype causes reviewed', objectiveId: 'review-hypertensive-emergency-phenotype-and-causes', teachingConvention: true },
+      { eventId: 'hypertensive-emergency-reduction-intent-recorded', to: 'Reduction intent recorded', objectiveId: 'record-hypertensive-emergency-controlled-reduction-intent', teachingConvention: true },
+      { eventId: 'hypertensive-emergency-later-panel-reviewed', to: 'Later panel reviewed', objectiveId: 'review-hypertensive-emergency-later-panel', teachingConvention: true },
+      { eventId: 'hypertensive-emergency-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-hypertensive-emergency-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'hypertensive-emergency-measurement', objectiveId: 'reconcile-hypertensive-emergency-measurement-and-trajectory', question: 'Which measurement, repeat-pressure, symptom, medication, and whole-patient facts made the trajectory reliable without using the number alone?' },
     { id: 'hypertensive-emergency-organ-injury', objectiveId: 'review-hypertensive-emergency-organ-injury', question: 'Which acute retinal and renal findings distinguished emergency from marked pressure without acute organ injury?' },

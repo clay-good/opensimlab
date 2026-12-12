@@ -66,6 +66,17 @@ export const COPD_EXACERBATION: Scenario = {
       message: 'Review severity, immediate mimics, and the fixed blood gas; record controlled oxygen, initial air-driven bronchodilators, short-course systemic-corticosteroid intent, and the authored antibiotic indication; then reassess for response or ventilatory escalation. Examination, testing, technique, individualized treatment, disposition, prevention, and outcome are outside this vignette.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'copd-exacerbation-severity-reviewed', to: 'Severity reviewed', trigger: 'Accepted step: review severity and mimics.', teachingConvention: true },
+      { eventId: 'copd-exacerbation-oxygen', to: 'Oxygen step recorded', trigger: 'Accepted step: record controlled oxygen.', teachingConvention: true },
+      { eventId: 'copd-exacerbation-bronchodilators', to: 'Bronchodilators step recorded', trigger: 'Accepted step: give air driven bronchodilators.', teachingConvention: true },
+      { eventId: 'copd-exacerbation-corticosteroid', to: 'Corticosteroid step recorded', trigger: 'Accepted step: record five day corticosteroid intent.', teachingConvention: true },
+      { eventId: 'copd-exacerbation-antibiotic', to: 'Antibiotic step recorded', trigger: 'Accepted step: record antibiotic indication.', teachingConvention: true },
+      { eventId: 'copd-exacerbation-reassessed', to: 'COPD exacerbation reassessed', trigger: 'Accepted step: reassess and review ventilatory support.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'copd-severity', objectiveId: 'assess-copd-exacerbation-severity', question: 'Which fixed findings determined severity, and which immediate mimics were checked?' },
     { id: 'copd-oxygen', objectiveId: 'use-controlled-oxygen-in-copd', question: 'Why was oxygen controlled, and why did the blood gas remain part of reassessment?' },

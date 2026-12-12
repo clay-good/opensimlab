@@ -66,6 +66,18 @@ export const UNDIFFERENTIATED_SHOCK: Scenario = {
       message: 'Assess skin, brain, kidney, pressure, lactate, fixed focused cardiac findings, and dynamic fluid responsiveness. Reassess after one bounded challenge; definitive diagnosis and treatment are outside this vignette.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'shock-perfusion-reviewed', to: 'Perfusion reviewed', trigger: 'Accepted step: review perfusion.', teachingConvention: true },
+      { eventId: 'shock-lactate-reviewed', to: 'Lactate reviewed', trigger: 'Accepted step: review lactate.', teachingConvention: true },
+      { eventId: 'shock-echo-reviewed', to: 'Echo reviewed', trigger: 'Accepted step: review focused echo.', teachingConvention: true },
+      { eventId: 'shock-plr-positive', to: 'PLR positive', trigger: 'Accepted step: perform passive leg raise.', teachingConvention: true },
+      { eventId: 'shock-fluid-challenge', to: 'Fluid challenge', trigger: 'Accepted step: give targeted fluid challenge.', teachingConvention: true },
+      { eventId: 'shock-perfusion-reassessed', to: 'Perfusion reassessed', trigger: 'Accepted step: reassess perfusion.', teachingConvention: true },
+      { eventId: 'shock-escalation-recorded', to: 'Escalation recorded', trigger: 'Accepted step: escalate after reassessment.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'shock-recognition', objectiveId: 'recognize-shock-from-perfusion', question: 'Which findings established impaired tissue perfusion despite uncertainty about cause?' },
     { id: 'shock-phenotype', objectiveId: 'assess-shock-phenotype', question: 'What did the fixed focused cardiac findings narrow, and what did they not diagnose?' },

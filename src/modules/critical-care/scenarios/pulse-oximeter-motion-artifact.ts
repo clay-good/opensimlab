@@ -49,6 +49,16 @@ export const PULSE_OXIMETER_MOTION_ARTIFACT: Scenario = {
       target: 'pulse-oximeter-motion-artifact-boundary', atTick: 0, severity: 'warning',
       message: 'Inspect pleth quality and pulse-rate coherence; review the declared probe contact, motion, skin temperature, and local perfusion; then corroborate with the whole patient and the fixed arterial panel, SaO₂ 97% and PaO₂ 94 mmHg. A clean capnogram supports ongoing ventilation but does not exclude hypoxemia. The fixed clean-site reassessment displays SpO₂ 97%, pulse 86/min, and a regular stronger pleth with unchanged patient physiology. Motion artifact is supported in this authored state, but true hypoxemia, dyshemoglobinemia, optical interference, venous pulsation, probe fault, and evolving illness must remain open when evidence differs. If a real patient is unstable, support and escalation proceed while the signal is checked. The screen does not inspect or move a probe, examine perfusion, sample blood, diagnose artifact or hypoxemia, deliver oxygen or treatment, configure a monitor, determine disposition, or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pulse-ox-discordance-recognized', to: 'Discordance recognized', objectiveId: 'recognize-pulse-oximeter-discordance', teachingConvention: true },
+      { eventId: 'pulse-ox-pleth-inspected', to: 'Pleth inspected', objectiveId: 'inspect-pleth-and-pulse-rate-coherence', teachingConvention: true },
+      { eventId: 'pulse-ox-probe-perfusion-reviewed', to: 'Probe perfusion reviewed', objectiveId: 'review-probe-motion-and-perfusion', teachingConvention: true },
+      { eventId: 'pulse-ox-oxygenation-corroborated', to: 'Oxygenation corroborated', objectiveId: 'corroborate-oxygenation-independently', teachingConvention: true },
+      { eventId: 'pulse-ox-signal-reassessed', to: 'Signal reassessed', objectiveId: 'reassess-pulse-oximeter-signal', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pulse-ox-discordance', objectiveId: 'recognize-pulse-oximeter-discordance', question: 'Which discordant facts made the isolated 82% display uncertain?' },
     { id: 'pulse-ox-pleth', objectiveId: 'inspect-pleth-and-pulse-rate-coherence', question: 'How did pleth quality and pulse-rate mismatch change your confidence?' },

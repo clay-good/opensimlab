@@ -51,6 +51,15 @@ export const UNSTABLE_BRADYCARDIA: Scenario = {
       atTick: 0, severity: 'critical',
       message: 'A fixed bradycardia is causing hypotension, altered mentation, ischemic discomfort, and shock signs. Review appropriateness and compromise together; record immediate support, oxygen, monitoring, pulse checks, help, and vascular access; record the fixed atropine intent; then reassess the bounded response and ongoing cause/escalation needs. Live ECG acquisition, definitive cause, medication delivery, pacing, adrenergic infusions, procedures, recurrence, disposition, and outcome are outside this vignette.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'unstable-bradycardia-reviewed', to: 'Unstable bradycardia reviewed', objectiveId: 'recognize-unstable-bradycardia', teachingConvention: true },
+      { eventId: 'unstable-bradycardia-supported', to: 'Unstable bradycardia supported', objectiveId: 'support-unstable-bradycardia', teachingConvention: true },
+      { eventId: 'unstable-bradycardia-atropine', to: 'Atropine step recorded', objectiveId: 'give-atropine-for-unstable-bradycardia', teachingConvention: true },
+      { eventId: 'unstable-bradycardia-reassessed', to: 'Unstable bradycardia reassessed', objectiveId: 'reassess-unstable-bradycardia', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'bradycardia-compromise', objectiveId: 'recognize-unstable-bradycardia', question: 'Which rate, rhythm, pulse, and whole-patient findings made this bradycardia unstable?' },
     { id: 'bradycardia-support', objectiveId: 'support-unstable-bradycardia', question: 'Which immediate support and monitoring steps were recorded before medication intent?' },

@@ -47,6 +47,16 @@ export const MIXED_SHOCK: Scenario = {
     { id: 'mixed-shock-boundary', type: 'narrative', target: 'mixed-shock-boundary', atTick: 0,
       severity: 'warning', message: 'Fixed echocardiography reports LVEF 25%, preserved right-ventricular size, no effusion, and no reported acute severe mitral regurgitation or ventricular-septal defect. A fixed pulmonary-artery-catheter teaching panel reports cardiac index 1.7 L/min/m², pulmonary-capillary wedge pressure 24 mmHg, central venous pressure 11 mmHg, and SVR 720 dyn·s/cm⁵. Bilateral B-lines and right-lower-lobe consolidation are reported. This combination supports a cardiac-vasodilatory mixed phenotype, but suggested ranges are not universal diagnostic cutoffs and current vasoactive treatment changes their interpretation. Activate shock, cardiac, and infection help; review rhythm, ischemia, mechanical complications, right-heart, obstruction, bleeding, medication, equipment, and infection alternatives. Record tone support plus expert output-support review without blind fluid loading, keep cardiac and pneumonia cause-control pathways active, and reassess the whole trajectory. Examination, monitoring, catheter or test acquisition, calculation, diagnosis, oxygen, fluid or drug delivery, access, dosing, imaging, procedures, revascularization, source treatment, mechanical support, transfer, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'mixed-shock-discordance-recognized', to: 'Discordance recognized', objectiveId: 'recognize-mixed-shock-discordance', teachingConvention: true },
+      { eventId: 'mixed-shock-hemodynamics-classified', to: 'Hemodynamics classified', objectiveId: 'classify-mixed-shock-hemodynamics', teachingConvention: true },
+      { eventId: 'mixed-shock-support-recorded', to: 'Support recorded', objectiveId: 'record-mixed-shock-support', teachingConvention: true },
+      { eventId: 'mixed-shock-causes-addressed', to: 'Causes addressed', objectiveId: 'address-mixed-shock-causes', teachingConvention: true },
+      { eventId: 'mixed-shock-trajectory-reassessed', to: 'Trajectory reassessed', objectiveId: 'reassess-mixed-shock-trajectory', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'mixed-shock-discordance', objectiveId: 'recognize-mixed-shock-discordance', question: 'Which conflicting findings and trends prompted mixed-shock escalation?' },
     { id: 'mixed-shock-hemodynamics', objectiveId: 'classify-mixed-shock-hemodynamics', question: 'How did output, filling pressure, tone, congestion, and treatment context support a mixed phenotype without creating universal cutoffs?' },

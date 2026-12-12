@@ -52,6 +52,17 @@ export const NONINVASIVE_VENTILATION_SELECTION: Scenario = {
     { id: 'noninvasive-ventilation-selection-boundary', type: 'narrative', target: 'noninvasive-ventilation-selection-boundary', atTick: 0, severity: 'advisory',
       message: 'Reconcile verified initial care against the persistent respiratory-acidosis trajectory, then review suitability and rescue readiness. Select the support goal: a closely monitored bilevel NIV trial fits this authored COPD ventilatory-failure pattern; CPAP alone and high-flow nasal oxygen alone do not provide the same ventilatory assistance. Qualified staff apply and individualize support off-screen. After elapsed time, review the fixed first-hour response, preserve continuation and failure guards, then complete another strictly elapsed handoff. The controls do not examine; acquire or interpret blood gas, imaging, oximetry, capnography, or another test; diagnose; select or deliver oxygen, medication, sedation, suction, mask ventilation, intubation, or treatment; choose a device, interface, fit, pressure, PEEP, backup rate, trigger, cycle, flow, FiO₂, or oxygen target; operate a ventilator, perform a procedure, decide a ceiling of care, determine disposition or prognosis, or predict outcome.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'noninvasive-ventilation-selection-trajectory-reconciled', to: 'Trajectory reconciled', objectiveId: 'reconcile-noninvasive-ventilation-selection-treatment-and-trajectory', teachingConvention: true },
+      { eventId: 'noninvasive-ventilation-selection-suitability-reviewed', to: 'Suitability reviewed', objectiveId: 'review-noninvasive-ventilation-selection-suitability-and-rescue-readiness', teachingConvention: true },
+      { eventId: 'noninvasive-ventilation-selection-bilevel-selected', to: 'Bilevel selected', objectiveId: 'select-bilevel-noninvasive-ventilation', teachingConvention: true },
+      { eventId: 'noninvasive-ventilation-selection-early-response-reviewed', to: 'Early response reviewed', objectiveId: 'review-noninvasive-ventilation-selection-early-response', teachingConvention: true },
+      { eventId: 'noninvasive-ventilation-selection-failure-guards-reviewed', to: 'Failure guards reviewed', objectiveId: 'review-noninvasive-ventilation-selection-failure-guards', teachingConvention: true },
+      { eventId: 'noninvasive-ventilation-selection-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-noninvasive-ventilation-selection-reassessment', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'noninvasive-ventilation-selection-trajectory', objectiveId: 'reconcile-noninvasive-ventilation-selection-treatment-and-trajectory', question: 'What changed from baseline through arrival and the first hour of experienced-team COPD care?' },
     { id: 'noninvasive-ventilation-selection-suitability', objectiveId: 'review-noninvasive-ventilation-selection-suitability-and-rescue-readiness', question: 'Which whole-patient suitability, goals, environment, and rescue facts supported a monitored trial without forming an absolute checklist?' },

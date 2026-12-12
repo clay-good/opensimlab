@@ -100,6 +100,17 @@ export const PEDIATRIC_SEPSIS: Scenario = {
       message: 'Reconcile the supplied infection and organ-dysfunction pattern, distinguish current sepsis from shock, confirm ongoing qualified ownership of the delivered evaluation and antimicrobial care, and review source, organs, alternatives, and deterioration triggers before a strictly later response and handoff. The controls do not examine, diagnose, screen, calculate Phoenix, PEWS, SIRS, or another score, acquire or interpret monitoring, a culture, specimen, lactate, gas, laboratory test, or image, identify a source or pathogen, choose or deliver an antimicrobial, drug, dose, concentration, route, interval, intravenous or intraosseous access, fluid, bolus, volume, rate, vasoactive, oxygen, device, flow, ventilation, airway maneuver, source-control procedure, or treatment, determine disposition or prognosis, or predict recovery or outcome.',
     },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'pediatric-sepsis-pattern-reconciled', to: 'Pattern reconciled', objectiveId: 'reconcile-pediatric-sepsis-infection-and-organ-dysfunction', teachingConvention: true },
+      { eventId: 'pediatric-sepsis-without-shock-distinguished', to: 'Sepsis without shock distinguished', objectiveId: 'distinguish-pediatric-sepsis-without-shock', teachingConvention: true },
+      { eventId: 'pediatric-sepsis-qualified-care-ownership-confirmed', to: 'Qualified care ownership confirmed', objectiveId: 'confirm-pediatric-sepsis-qualified-care-ownership', teachingConvention: true },
+      { eventId: 'pediatric-sepsis-source-organs-reviewed', to: 'Source organs reviewed', objectiveId: 'review-pediatric-sepsis-source-organs-and-alternatives', teachingConvention: true },
+      { eventId: 'pediatric-sepsis-later-response-reviewed', to: 'Later response reviewed', objectiveId: 'review-pediatric-sepsis-later-response', teachingConvention: true },
+      { eventId: 'pediatric-sepsis-handoff-recorded', to: 'Handoff recorded', objectiveId: 'handoff-pediatric-sepsis-active-risk', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pediatric-sepsis-pattern', objectiveId: 'reconcile-pediatric-sepsis-infection-and-organ-dysfunction', question: 'Which supplied infection, organ-dysfunction, whole-child, and qualified-care facts established the trajectory?' },
     { id: 'pediatric-sepsis-shock-boundary', objectiveId: 'distinguish-pediatric-sepsis-without-shock', question: 'Why was this authored sepsis without current shock, and why did preserved pressure and perfusion not establish low risk?' },

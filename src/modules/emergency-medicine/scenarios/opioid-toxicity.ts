@@ -49,6 +49,17 @@ export const OPIOID_TOXICITY: Scenario = {
     { id: 'opioid-toxicity-boundary', type: 'narrative', target: 'opioid-toxicity-boundary', atTick: 0,
       severity: 'warning', message: 'Confirm pulse and breathing, activate the emergency response, open and support the airway, provide oxygen and effective bag-mask ventilation, monitor, obtain access, and review glucose immediately. Record local-protocol naloxone intent without interrupting ventilation, aiming for normal spontaneous breathing rather than full arousal. Review the fixed initial response, then recognize a fixed recurrent respiratory-depression panel and record renewed ventilation, repeat-antagonist intent, co-exposure evaluation, monitored observation until recurrence risk is low, and naloxone plus use-instruction intent at eventual discharge. Examination, ventilation technique, access, drug or route selection, dose, delivery, pharmacology, co-exposure diagnosis, withdrawal, aspiration, pulmonary edema, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'opioid-toxicity-reviewed', to: 'Toxicity reviewed', trigger: 'Accepted step: review opioid toxicity pattern.', teachingConvention: true },
+      { eventId: 'opioid-ventilation', to: 'Ventilation step recorded', trigger: 'Accepted step: record opioid ventilation support.', teachingConvention: true },
+      { eventId: 'opioid-naloxone', to: 'Naloxone step recorded', trigger: 'Accepted step: record opioid naloxone intent.', teachingConvention: true },
+      { eventId: 'opioid-initial-reassessed', to: 'Initial reassessed', trigger: 'Accepted step: reassess opioid initial response.', teachingConvention: true },
+      { eventId: 'opioid-recurrence-reviewed', to: 'Recurrence reviewed', trigger: 'Accepted step: review opioid recurrence.', teachingConvention: true },
+      { eventId: 'opioid-recurrence-plan', to: 'Recurrence plan', trigger: 'Accepted step: record opioid recurrence and safety plan.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'opioid-recognition', objectiveId: 'recognize-opioid-respiratory-emergency', question: 'Which breathing, oxygenation, carbon-dioxide, pupil, pulse, glucose, and exposure findings supported the working diagnosis, and which did not prove it?' },
     { id: 'opioid-ventilation', objectiveId: 'ventilate-opioid-toxicity-first', question: 'Why did airway support and effective ventilation begin before waiting for naloxone?' },

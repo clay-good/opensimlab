@@ -430,6 +430,17 @@ describe('Requirement: Everything The Offline Claim Names Is Actually Precached'
     // labs are what this headroom now exists for; if one of them needs engine code, the
     // marginal cost will be higher than either of these and worth remeasuring rather
     // than extrapolating from here.
+    //
+    // December 12, 2026: raised from 2.000 to 2.125 MiB (2,048 to 2,176 KB) by the
+    // maintainer. Two hundred and fifty-six lessons and the knowledge layer had brought
+    // the precache to 2,044.7 KB, about 3 KB short of the next piece of work: a
+    // state-transition table for each of the 154 lessons the shared engine runs, about
+    // 18 KB. The other way to make room was domain packs, which would have ended the
+    // promise that one visit owns every module offline. The maintainer declined that
+    // and chose to raise the ceiling instead. The 128 KB added covers those tables, the
+    // blind-draw briefing and the facilitator pause points the open specs still need.
+    // It is a raise, not a removal: the ceiling still fires, and anything that needs
+    // more than this should be measured and argued for here again.
     const files = precache
       .filter((url) => url.startsWith('/assets/') || url.startsWith('/fonts/'))
       .map((url) => readFileSync(join(process.cwd(), 'dist', url)));

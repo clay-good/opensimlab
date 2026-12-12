@@ -59,11 +59,12 @@ export const BUDGETS = {
    * lives here so `npm run budget` reports it alongside the others rather than
    * leaving the binding constraint visible only inside a unit test.
    *
-   * The promise the number encodes is unchanged — a first visit downloads under
-   * 2 MiB and then owns every scenario offline. What changed is that it is now
-   * measured in the encoding the host serves.
+   * The promise it encodes: one first visit downloads every scenario for offline
+   * use, measured in the encoding the host serves. Raised from 2 MiB to 2.125 MiB
+   * by the maintainer on December 12, 2026, rather than splitting the catalogue
+   * into domain packs; the decision is recorded in tests/unit/offline.test.ts.
    */
-  precache: 2 * 1024 * 1024,
+  precache: 2.125 * 1024 * 1024,
   /**
    * The social preview images, raw.
    *

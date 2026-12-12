@@ -49,6 +49,17 @@ export const DIABETIC_KETOACIDOSIS: Scenario = {
     { id: 'dka-boundary', type: 'narrative', target: 'diabetic-ketoacidosis-boundary', atTick: 0,
       severity: 'warning', message: 'Recognize moderate DKA, record initial isotonic fluid and serial monitoring, replace potassium and delay insulin until the authored repeat is above 3.5 mmol/L, then record IV insulin intent. When a later fixed panel shows glucose 238 mg/dL with persistent ketoacidosis, add dextrose and continue insulin. Confirm resolution with plasma ketone below 0.6 mmol/L plus venous pH at least 7.3 or bicarbonate at least 18 mmol/L; do not use anion gap or urine ketones alone. Examination, specimens, fluid selection or delivery, electrolyte dosing, insulin delivery, laboratory kinetics, complications, disposition, and outcome are not simulated.' },
   ],
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'dka-reviewed', to: 'DKA reviewed', trigger: 'Accepted step: review DKA presentation.', teachingConvention: true },
+      { eventId: 'dka-fluids', to: 'Fluids step recorded', trigger: 'Accepted step: record DKA fluids and monitoring.', teachingConvention: true },
+      { eventId: 'dka-potassium', to: 'Potassium step recorded', trigger: 'Accepted step: record DKA potassium replacement.', teachingConvention: true },
+      { eventId: 'dka-insulin', to: 'Insulin step recorded', trigger: 'Accepted step: record DKA insulin intent.', teachingConvention: true },
+      { eventId: 'dka-dextrose', to: 'Dextrose step recorded', trigger: 'Accepted step: add dextrose and continue insulin.', teachingConvention: true },
+      { eventId: 'dka-transition', to: 'Transition step recorded', objectiveId: 'confirm-dka-resolution-and-transition', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'dka-recognition', objectiveId: 'recognize-moderate-dka', question: 'Which 3 biochemical domains established DKA, and what fixed findings shaped severity and cause?' },
     { id: 'dka-fluids', objectiveId: 'begin-dka-fluid-and-monitoring-path', question: 'Why did fluid and serial monitoring begin before insulin?' },
