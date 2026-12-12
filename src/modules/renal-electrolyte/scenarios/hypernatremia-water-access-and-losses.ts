@@ -50,6 +50,26 @@ export const RENAL_HYPERNATREMIA_WATER_ACCESS_AND_LOSSES: Scenario = {
   ],
   replayPoints: [{ id: 'renal-hypernatremia-first-response', label: 'Return to circulation and water balance', objectiveId: 'renal-hypernatremia-volume', atTick: 1,
     reason: 'Compare improved circulation with the separate need for individualized water replacement, continuing-loss care, and safe access.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'High sodium with little water access and ongoing gut losses', teachingConvention: true },
+    transitions: [
+      { eventId: 'clinical-deterioration', to: 'Circulation and breathing worse without volume',
+        trigger: 'No volume restoration had been recorded by 30 simulated minutes.', teachingConvention: true },
+      { eventId: 'volume-checkpoint', to: 'Pressure and pulse improved after volume',
+        trigger: '15 simulated minutes after volume restoration was recorded, the authored response arrived.', teachingConvention: true },
+      { eventId: 'water-checkpoint', to: 'Water-replacement checkpoint due',
+        trigger: 'Two simulated hours after water replacement was recorded, the authored checkpoint became due.', teachingConvention: true },
+      { eventId: 'losses-review-checkpoint', to: 'Continuing-loss assessment due',
+        trigger: 'Four simulated hours after water replacement was recorded, a continuing-loss assessment became due.', teachingConvention: true },
+      { eventId: 'combined-checkpoint', to: 'Combined water and loss-care assessment due',
+        trigger: 'Four simulated hours after water and continuing-loss care were both recorded, the authored assessment became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-hypernatremia-volume-review', objectiveId: 'renal-hypernatremia-volume', question: 'What did improved circulation establish, and what did it leave unresolved?' },
     { id: 'renal-hypernatremia-context-review', objectiveId: 'renal-hypernatremia-context', question: 'How did water access, diarrhea, and unknown sodium duration shape the assessment?' },

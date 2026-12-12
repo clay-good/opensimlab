@@ -52,6 +52,24 @@ export const RENAL_HYPOCALCEMIA_IONIZED_CALCIUM_AND_CKD: Scenario = {
   ],
   replayPoints: [{ id: 'renal-hypocalcemia-first-response', label: 'Return to calcium measurement and rescue', objectiveId: 'renal-hypocalcemia-rescue', atTick: 1,
     reason: 'Compare measured ionized calcium and symptoms with the supplied adjusted total, then distinguish emergency rescue from continuing care.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Low ionized calcium with symptoms, kidney disease and denosumab', teachingConvention: true },
+    transitions: [
+      { eventId: 'clinical-deterioration', to: 'Pulse and breathing worse without calcium rescue',
+        trigger: 'No calcium rescue had been recorded by 5 simulated minutes.', teachingConvention: true },
+      { eventId: 'rescue-checkpoint', to: 'Early calcium-rescue assessment due',
+        trigger: '15 simulated minutes after calcium rescue was recorded, the authored assessment became due.', teachingConvention: true },
+      { eventId: 'recurrence-review-checkpoint', to: 'Continuing-care assessment due',
+        trigger: '45 simulated minutes after calcium rescue was recorded, a continuing-care assessment became due.', teachingConvention: true },
+      { eventId: 'continuing-checkpoint', to: 'Continuing-calcium assessment due',
+        trigger: 'An hour after rescue and continuing calcium care were both recorded, the authored assessment became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-hypocalcemia-rescue-review', objectiveId: 'renal-hypocalcemia-rescue', question: 'What did monitored rescue improve, and which findings remained unresolved?' },
     { id: 'renal-hypocalcemia-measurement-review', objectiveId: 'renal-hypocalcemia-measurement', question: 'Why did the supplied adjusted total not overrule measured ionized calcium and symptoms?' },

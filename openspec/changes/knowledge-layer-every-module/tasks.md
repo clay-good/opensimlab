@@ -7,24 +7,29 @@
 - [ ] Require every `state_transition` scenario to declare a transition table with source
   locators and a teaching-convention flag; fail the catalog gate on a transition without a source
   or a flag.
-  In progress, 29 of 217. The contract is `Scenario.stateTransitions` (`initial` plus
+  In progress, 62 of 217. The contract is `Scenario.stateTransitions` (`initial` plus
   `transitions`, each row an engine event id, the state it enters, its trigger, and exactly one
   of `sourceLocator` or `teachingConvention: true`). `validateScenario` refuses a row or opening
   state with neither or both, a duplicated event, and over-long text. The state a transition
   left is not declared: the order depends on the learner, so the panel reads it from the run.
-  The Why panel shows the record (`src/modules/anesthesia/ui/transition-record.ts`). Surgery and
-  trauma's ten lessons, infectious disease's ten and nursing's nine declare tables. Authored states carry the
-  convention label, as each lesson's limitations say they are authored; three infectious-disease
-  rows cite a source because the change is a published rule (the NICE one-hour and Surviving
-  Sepsis three-hour antimicrobial ceilings, and the archived IDSA imaging criterion).
+  The Why panel shows the record (`src/modules/anesthesia/ui/transition-record.ts`). Every
+  lesson that runs in its own lesson class declares a table: surgery and trauma (10), infectious
+  disease (10), nursing (9), oncology (11), endocrine (10 of 12) and renal (12). Authored states
+  carry the convention label, as each lesson's limitations say they are authored; three
+  infectious-disease rows cite a source because the change is a published rule (the NICE one-hour
+  and Surviving Sepsis three-hour antimicrobial ceilings, and the archived IDSA imaging
+  criterion). Laboratory values that drift without being requested are not logged, so the panel
+  does not name them either, which keeps it inside the reveal rule.
   `tests/unit/state-transition-why.test.ts` checks each table names only events its lesson emits
-  and every state-changing one (timed, and actions that change state), that a cited source is
-  one the scenario declares, and follows one lesson through the real engine to the handoff and to
-  the instructor takeover. Still open: 188 lessons. Oncology, endocrine and renal have 33 on the
-  same lesson-class pattern; the other 155 (nine modules' lessons, plus endocrine's DKA
-  resolution and HHS osmolality lessons) change state inside the engine and need their own
-  route to the panel. Then the table becomes required for the
-  `state_transition` class.
+  and every state-changing one (timed, and every action that calls `change()`, failing if one is
+  not followed by its emit), that a cited source is one the scenario declares, and follows one
+  lesson through the real engine to the handoff and to the instructor takeover.
+  Still open: 155 lessons that change state inside the engine rather than in a lesson class
+  (cardiology, critical care, emergency medicine, neonatology, neurology, obstetrics, pediatrics,
+  respiratory medicine and toxicology, plus endocrine's DKA resolution and HHS osmolality). They
+  need their own route from engine events to the panel, and at about 1 KB of Brotli per ten
+  tables they would not fit the precache headroom that remains. Then the table becomes required
+  for the `state_transition` class.
 - [ ] Gate the panel behind reveal conditions: it names only observed evidence before reveal.
 - [ ] Test over the full catalog that every reachable state answers "why" with a source or a
   convention label, and that no hidden-diagnosis term appears before reveal.

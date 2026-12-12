@@ -51,6 +51,22 @@ export const RENAL_ESTIMATED_FILTRATION: Scenario = {
   ],
   replayPoints: [{ id: 'renal-estimate-first-response', label: 'Return to what the number claims', objectiveId: 'renal-estimate-precision', atTick: 1,
     reason: 'Separate reading the estimate as an estimate from asking what it was generated from.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A filtration estimate about to set a dose, in a patient it may not fit', teachingConvention: true },
+    transitions: [
+      { eventId: 'unreviewed-contrast', to: 'The estimate stands unexamined; the dose still follows it',
+        trigger: 'By 5 simulated minutes, its precision had not been recorded.', teachingConvention: true },
+      { eventId: 'medicine-owned', to: 'The medicine decision is placed with the qualified team',
+        trigger: 'The learner placed the renally eliminated medicine decision explicitly with the qualified team.', teachingConvention: true },
+      { eventId: 'second-marker-checkpoint', to: 'A second marker is back, and it disagrees',
+        trigger: 'An hour after the second marker was requested, it returned.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-estimate-precision-review', objectiveId: 'renal-estimate-precision', question: 'What range of true values is a single reported estimate compatible with, and how often is it outside even that?' },
     { id: 'renal-estimate-generation-review', objectiveId: 'renal-estimate-generation', question: 'What was the estimate generated from, and which of her features change that input without changing her kidney?' },

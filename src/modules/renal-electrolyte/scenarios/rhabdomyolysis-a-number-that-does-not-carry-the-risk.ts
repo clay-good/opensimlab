@@ -51,6 +51,24 @@ export const RENAL_RHABDOMYOLYSIS_NUMBER: Scenario = {
   ],
   replayPoints: [{ id: 'renal-rhabdomyolysis-first-response', label: 'Return to the cause and the bedside', objectiveId: 'renal-rhabdomyolysis-cause', atTick: 1,
     reason: 'Separate establishing the cause from examining the limbs, and both from what the creatine kinase decides.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Muscle breakdown after heavy exercise, with a very high CK', teachingConvention: true },
+    transitions: [
+      { eventId: 'unexamined-contrast', to: 'The limbs are still unexamined; the talk is still about CK',
+        trigger: 'By 5 simulated minutes, a compartment examination had not been recorded.', teachingConvention: true },
+      { eventId: 'compartment-examination', to: 'The compartments have been examined and recorded',
+        trigger: 'The learner examined the thigh and shoulder compartments and recorded the findings.', teachingConvention: true },
+      { eventId: 'fluid-ownership', to: 'Qualified fluid resuscitation is arranged and owned',
+        trigger: 'The learner arranged qualified individualized fluid resuscitation and recorded who owns it.', teachingConvention: true },
+      { eventId: 'serial-checkpoint', to: 'Serial results are ready',
+        trigger: '90 simulated minutes after fluids were arranged, the authored serial results arrived.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-rhabdomyolysis-cause-review', objectiveId: 'renal-rhabdomyolysis-cause', question: 'What was the cause, and what did the observed distribution by cause show without predicting this patient?' },
     { id: 'renal-rhabdomyolysis-compartment-review', objectiveId: 'renal-rhabdomyolysis-compartment', question: 'What did the compartment examination look for, and which laboratory result could have replaced it?' },

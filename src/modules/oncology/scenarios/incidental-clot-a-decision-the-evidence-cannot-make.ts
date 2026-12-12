@@ -52,6 +52,20 @@ export const INCIDENTAL_CLOT_A_DECISION_THE_EVIDENCE_CANNOT_MAKE: Scenario = {
     { id: 'incidental-clot-boundary', type: 'narrative', target: 'incidental-clot-boundary', atTick: 0,
       severity: 'warning', message: 'Record the finding with how it was found; record the strength and certainty of the recommendation alongside it; record the benefit and the harm together as figures rather than as a conclusion; record this patient’s own bleeding risk; contact the treating service asking for a decision rather than reporting one; record the decision as one to be made with him; and review the boundaries and their certainty. Filing it as incidental with no action, starting anticoagulation on the grounds that an embolus is an embolus, waiting for symptoms, and leaving it for the clinic letter are all refused. No drug, dose, route, fluid, investigation, or procedure is exposed, and the learner performs no examination and orders no test. After elapsed simulated time he asks the question himself and says what frightens him, unprompted. The treating service answers only if it was contacted, accepts the finding as a decision rather than an automatic action, takes ownership of whether to anticoagulate and with what, and asks that the bleeding history travel with the referral. He is well throughout and stays well, because a deteriorating patient would answer the question for the learner. No individualized effect, treatment causality, eligibility, disposition, prognosis, or outcome is reported, and no agreement is recorded because none is reached. Qualified teams retain prescribing and every treatment decision. After another elapsed interval, hand off the finding, the certainty, the figures in both directions, the bleeding history, the contact made, and the open decision. The controls do not take history; examine; acquire or interpret observations, imaging, laboratory, or another test; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A clot found by chance on a scan, in a patient who is bleeding', teachingConvention: true },
+    transitions: [
+      { eventId: 'patient-question', to: 'He has asked whether he must be treated if he feels well',
+        trigger: 'He asked the question himself: if he feels completely well, does he have to have this treatment.', teachingConvention: true },
+      { eventId: 'service-responded', to: 'The treating oncology service has answered',
+        trigger: '60 simulated minutes after the learner chose to escalate to the treating service, the treating oncology service answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'incidental-clot-finding', objectiveId: 'record-oncology-incidental-clot-how-the-finding-was-found', question: 'What does the word incidental actually tell you about this clot?' },
     { id: 'incidental-clot-certainty', objectiveId: 'recognize-oncology-incidental-clot-a-conditional-recommendation', question: 'What does a conditional recommendation on very low certainty ask you to do?' },

@@ -47,6 +47,26 @@ export const RENAL_HYPERKALEMIA_CARDIOPROTECTION_AND_REBOUND: Scenario = {
   ],
   replayPoints: [{ id: 'renal-hyperkalemia-first-response', label: 'Return to cardiac protection and shifting', objectiveId: 'renal-hyperkalemia-protection', atTick: 1,
     reason: 'Compare transient ECG improvement with fresh potassium results and accountable elimination care.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Severe high potassium with ECG changes in kidney disease', teachingConvention: true },
+    transitions: [
+      { eventId: 'calcium-review-checkpoint', to: 'The calcium protection interval has run out',
+        trigger: '45 simulated minutes after the latest calcium, the authored protection interval elapsed.', teachingConvention: true },
+      { eventId: 'clinical-deterioration', to: 'Perfusion and pulse worse without shifting or removal',
+        trigger: 'Neither potassium shifting nor removal had been recorded by an hour.', teachingConvention: true },
+      { eventId: 'shift-checkpoint', to: 'Shifting reassessment due',
+        trigger: '30 simulated minutes after potassium shifting was recorded, the authored reassessment became due.', teachingConvention: true },
+      { eventId: 'removal-checkpoint', to: 'Removal reassessment due',
+        trigger: 'An hour after potassium removal was recorded, the authored reassessment became due.', teachingConvention: true },
+      { eventId: 'rebound-review-checkpoint', to: 'Later potassium and glucose review due for rebound',
+        trigger: '150 simulated minutes after shifting was recorded, a later review became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-hyperkalemia-protection-review', objectiveId: 'renal-hyperkalemia-protection', question: 'What did cardiac protection change, and what could it not establish?' },
     { id: 'renal-hyperkalemia-shift-review', objectiveId: 'renal-hyperkalemia-shift', question: 'How did temporary shifting differ from removal and durable safety?' },

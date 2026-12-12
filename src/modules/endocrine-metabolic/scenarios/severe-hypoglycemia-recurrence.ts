@@ -39,6 +39,25 @@ export const SEVERE_HYPOGLYCEMIA_RECURRENCE: Scenario = {
     { id: 'severe-hypoglycemia-boundary', type: 'narrative', target: 'severe-hypoglycemia-recurrence-boundary', atTick: 0, severity: 'warning', message: 'This is a dose-free state-transition simulation, not a glucose kinetics or treatment calculator. The fixed IV rescue action represents a qualified team pathway, not learner access placement or drug administration. Recheck after 10 simulated minutes; the 60× speed control lets a minute pass in a second. Monitor clinical change and repeat glucose, uncover medication and intake risks, and revise the plan as needed. Oral treatment is refused in the unsafe-swallow branch. A handoff or instructor takeover ends the modeled branch; neither determines real disposition, neurologic outcome, or competence.' },
   ],
   replayPoints: [{ id: 'hypoglycemia-first-decision', label: 'Return to the first rescue decision', objectiveId: 'hypoglycemia-safe-rescue', atTick: 1, reason: 'Compare assessment and safe rescue with delayed or unsafe choices using the same fictional patient.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  // Laboratory values that drift unrequested are not logged, so the Why panel does not name them either.
+  stateTransitions: {
+    initial: { state: 'A drowsy, sweaty adult with diabetes', teachingConvention: true },
+    transitions: [
+      { eventId: 'untreated-deterioration', to: 'Harder to rouse without rescue',
+        trigger: 'No rescue had been recorded by 10 simulated minutes.', teachingConvention: true },
+      { eventId: 'first-response', to: 'More alert after the first rescue',
+        trigger: '10 simulated minutes after the first qualified rescue was recorded, the authored response arrived.', teachingConvention: true },
+      { eventId: 'recurrence', to: 'Sweaty and drowsy again',
+        trigger: '30 simulated minutes after the first rescue, the authored recurrence arrived.', teachingConvention: true },
+      { eventId: 'second-response', to: 'More alert after repeat rescue',
+        trigger: '10 simulated minutes after the repeat rescue was recorded, the authored response arrived.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'hypoglycemia-observation', objectiveId: 'hypoglycemia-recognize', question: 'What connected the glucose result with impaired alertness and the need for assistance?' },
     { id: 'hypoglycemia-rescue', objectiveId: 'hypoglycemia-safe-rescue', question: 'How did swallowing safety change the rescue route you chose?' },

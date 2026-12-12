@@ -52,6 +52,22 @@ export const RENAL_CONTRAST_ATTRIBUTION_LABEL: Scenario = {
   ],
   replayPoints: [{ id: 'renal-contrast-first-response', label: 'Return to the label and what it excluded', objectiveId: 'renal-contrast-attribution', atTick: 1,
     reason: 'Separate reading the written attribution from reviewing the explanations it left untouched.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Kidney injury after a contrast scan, labelled as caused by it', teachingConvention: true },
+    transitions: [
+      { eventId: 'unexamined-contrast', to: 'The label stands unexamined; the harmful drugs still run',
+        trigger: 'By 5 simulated minutes, the alternative causes had not been recorded.', teachingConvention: true },
+      { eventId: 'exposures-withdrawn', to: 'The continuing kidney-harming medicines are stopped for now',
+        trigger: 'The learner had the continuing anti-inflammatory and renin-angiotensin blocker reviewed with the responsible team and stopped.', teachingConvention: true },
+      { eventId: 'record-checkpoint', to: 'The full observation and drug charts are to hand',
+        trigger: 'An hour after the alternative causes were recorded, the full ward charts arrived.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-contrast-attribution-review', objectiveId: 'renal-contrast-attribution', question: 'What was the label in the notes, and what result reported it?' },
     { id: 'renal-contrast-alternatives-review', objectiveId: 'renal-contrast-alternatives', question: 'Which competing explanations did the label leave untouched, and which of them did this rehearsal establish?' },

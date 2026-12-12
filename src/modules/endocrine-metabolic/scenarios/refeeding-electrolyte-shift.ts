@@ -47,6 +47,27 @@ export const REFEEDING_ELECTROLYTE_SHIFT: Scenario = {
   ],
   replayPoints: [{ id: 'refeeding-first-response', label: 'Return to coordinated electrolyte care', objectiveId: 'refeeding-electrolytes', atTick: 1,
     reason: 'Compare partial replacement with complete electrolyte and nutrition care while preserving observed history.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  // Laboratory values that drift unrequested are not logged, so the Why panel does not name them either.
+  stateTransitions: {
+    initial: { state: 'Electrolytes falling after feeding was started', teachingConvention: true },
+    transitions: [
+      { eventId: 'clinical-deterioration', to: 'Circulation and breathing worse without electrolyte care',
+        trigger: 'Neither phosphate nor complete electrolyte care had been recorded by 30 simulated minutes.', teachingConvention: true },
+      { eventId: 'phosphate-checkpoint', to: 'Phosphate-only checkpoint due',
+        trigger: '30 simulated minutes after phosphate-only care was recorded, the authored checkpoint became due.', teachingConvention: true },
+      { eventId: 'electrolyte-checkpoint', to: 'Complete-electrolyte checkpoint due',
+        trigger: '30 simulated minutes after complete electrolyte care was recorded, the authored checkpoint became due.', teachingConvention: true },
+      { eventId: 'nutrition-reassessment-checkpoint', to: 'Nutrition and electrolyte reassessment due',
+        trigger: 'An hour after complete electrolyte care was recorded, a scheduled reassessment became due.', teachingConvention: true },
+      { eventId: 'response-checkpoint', to: 'Combined-care checkpoint due',
+        trigger: 'An hour after complete electrolyte care and the nutrition plan were both recorded, the authored checkpoint became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'refeeding-context-review', objectiveId: 'refeeding-context', question: 'What did the feeding and electrolyte timeline suggest, and what other causes still need review?' },
     { id: 'refeeding-electrolytes-review', objectiveId: 'refeeding-electrolytes', question: 'What could phosphate-only care address, and what did it leave unresolved?' },

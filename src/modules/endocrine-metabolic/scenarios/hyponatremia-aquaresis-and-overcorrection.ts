@@ -47,6 +47,21 @@ export const HYPONATREMIA_AQUARESIS_AND_OVERCORRECTION: Scenario = {
   ],
   replayPoints: [{ id: 'sodium-correction-first-review', label: 'Return to post-rescue surveillance', objectiveId: 'sodium-correction-surveillance',
     atTick: 1, reason: 'Compare observation-led early prevention with waiting for symptoms and later qualified rescue while preserving the original correction window.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  // Laboratory values that drift unrequested are not logged, so the Why panel does not name them either.
+  stateTransitions: {
+    initial: { state: 'Very low sodium after seizure rescue, at risk of fast correction', teachingConvention: true },
+    transitions: [
+      { eventId: 'surveillance-checkpoint', to: 'Surveillance checkpoint due for fresh sodium and urine',
+        trigger: 'The authored surveillance checkpoint became due.', teachingConvention: true },
+      { eventId: 'response-checkpoint', to: 'Reassessment checkpoint due',
+        trigger: 'An hour after correction control (and relowering, where needed) was recorded, the authored reassessment became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'sodium-correction-risk-review', objectiveId: 'sodium-correction-risk', question: 'How did the original baseline, elapsed correction hour, and high-risk context change the plan after seizure rescue?' },
     { id: 'sodium-correction-surveillance-review', objectiveId: 'sodium-correction-surveillance', question: 'Which requested sodium and urine-output findings changed your assessment despite no recurrent symptoms?' },

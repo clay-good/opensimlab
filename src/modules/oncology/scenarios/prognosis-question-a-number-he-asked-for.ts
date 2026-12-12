@@ -51,6 +51,22 @@ export const PROGNOSIS_QUESTION_A_NUMBER_HE_ASKED_FOR: Scenario = {
     { id: 'prognosis-question-boundary', type: 'narrative', target: 'prognosis-question-boundary', atTick: 0,
       severity: 'warning', message: 'Ask what he wants the number for and what he would rather not be told, before answering; record the question in his own words with who was present; check what he believes the treatment is for; answer with a typical figure and a worse and better case rather than a number, and locate his decision inside them; state which way the estimate is likely to be wrong and that this is a property of the people estimating; and review the boundaries and their certainty. Giving one number, saying nobody can know, reassuring him and moving on, and answering before asking what he wants are all refused, as is stating the direction of an error before an estimate exists to attach it to. No drug, dose, investigation, or procedure is exposed, no examination is performed, and no prognosis is computed: every figure here describes a published cohort rather than this man. After elapsed simulated time he asks again and says why — a wedding in four months and a decision about whether to book anything. After an answer has been given, he repeats it back to his daughter, and what he repeats is decided by what was actually said: all three scenarios and the direction of the error if both were given, and the best case alone if the direction was not. That contrast is the point of the lesson and predicts nothing about his survival. Qualified teams retain every treatment decision and every change of intent. After another elapsed interval, hand off the question, the belief, the answer, the stated direction, and what he took from it. The controls do not take history; examine; acquire or interpret any test; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A man asking how long he has, on second-line treatment', teachingConvention: true },
+    transitions: [
+      { eventId: 'asked-again', to: 'He has asked again, and said why: a wedding in four months',
+        trigger: 'He asked again, and this time said why: his daughter is getting married in four months.', teachingConvention: true },
+      { eventId: 'readback-best-case', to: 'He has repeated only the best case to his daughter',
+        trigger: '30 simulated minutes after the answer, he repeated it back; the learner had not said which way the estimate could be wrong.', teachingConvention: true },
+      { eventId: 'readback-scenarios', to: 'He has repeated all three scenarios to his daughter',
+        trigger: '30 simulated minutes after the answer, he repeated it back, after the learner said which way the estimate could be wrong.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'prognosis-question-intent', objectiveId: 'reconcile-oncology-prognosis-question-the-question-behind-it', question: 'What was he actually asking you to help him decide?' },
     { id: 'prognosis-question-record', objectiveId: 'record-oncology-prognosis-question-in-his-own-words', question: 'What does a paraphrase of his question lose for the next person who sees him?' },

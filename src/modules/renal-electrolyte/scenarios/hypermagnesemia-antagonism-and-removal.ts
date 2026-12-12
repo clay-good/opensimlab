@@ -51,6 +51,26 @@ export const RENAL_HYPERMAGNESEMIA_ANTAGONISM_AND_REMOVAL: Scenario = {
   ],
   replayPoints: [{ id: 'renal-hypermagnesemia-first-response', label: 'Return to support, antagonism, and removal', objectiveId: 'renal-hypermagnesemia-support', atTick: 1,
     reason: 'Separate breathing and circulation support from stopping magnesium exposure and arranging qualified removal.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'High magnesium with weak breathing and stage 4 kidney disease', teachingConvention: true },
+    transitions: [
+      { eventId: 'clinical-deterioration', to: 'Circulation and breathing worse without antagonism or removal',
+        trigger: 'Neither calcium antagonism nor magnesium removal had been recorded by 5 simulated minutes.', teachingConvention: true },
+      { eventId: 'breathing-support', to: 'Qualified breathing support has begun',
+        trigger: 'The learner started qualified respiratory support.', teachingConvention: true },
+      { eventId: 'calcium-antagonism', to: 'Calcium antagonism delivered; magnesium not removed',
+        trigger: 'The learner delivered qualified calcium antagonism after clinical review.', teachingConvention: true },
+      { eventId: 'calcium-review-checkpoint', to: 'The temporary antagonism review is due',
+        trigger: '30 simulated minutes after the latest calcium, the authored review became due.', teachingConvention: true },
+      { eventId: 'removal-checkpoint', to: 'Removal assessment due',
+        trigger: 'An hour after magnesium removal was recorded, the authored assessment became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-hypermagnesemia-support-review', objectiveId: 'renal-hypermagnesemia-support', question: 'What did breathing support and calcium improve, and what did neither prove?' },
     { id: 'renal-hypermagnesemia-context-review', objectiveId: 'renal-hypermagnesemia-context', question: 'How did magnesium exposure, kidney disease, reduced urine, and constipation inform qualified review?' },

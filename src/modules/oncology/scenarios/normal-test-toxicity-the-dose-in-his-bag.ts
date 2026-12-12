@@ -50,6 +50,22 @@ export const NORMAL_TEST_TOXICITY_THE_DOSE_IN_HIS_BAG: Scenario = {
     { id: 'normal-test-toxicity-boundary', type: 'narrative', target: 'normal-test-toxicity-boundary', atTick: 0,
       severity: 'warning', message: 'Withhold the drug now, physically and explicitly, telling him not to take the next dose and why; record what the normal pre-treatment panel does and does not exclude; record the toxicity with its severity against the cycle and the day; contact acute oncology for grading, further treatment, and any restart; record bounded qualified-team supportive intent; and review the boundaries and their certainty. Excluding the drug because the test was normal, waiting for acute oncology to call back before stopping, advising a halved dose, and treating the symptoms with review tomorrow are all refused. No drug, dose, route, fluid, investigation, or procedure is exposed, and the learner performs no examination and orders no test. After elapsed simulated time the evening dose falls due: if it has been withheld he does not take it, and if it has not he takes it, because he has been correctly instructed to take it every day for nine days. That is recorded as a fact rather than as a predicted harm, and it is the only consequence in this module’s lessons that follows from doing nothing. Acute oncology answers only if it was contacted, confirms the drug stays stopped, and takes ownership of grading, further treatment, and any restart. No enzyme deficiency is diagnosed, and no individualized effect, treatment causality, grade, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain grading, dose modification, prescribing, and every treatment decision. After another elapsed interval, hand off the stopped drug, what the panel does not exclude, the toxicity, whether a further dose was taken, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, genetic, or another test; diagnose; grade; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Severe side effects despite a normal pre-treatment gene test', teachingConvention: true },
+    transitions: [
+      { eventId: 'next-dose-withheld', to: 'The evening dose was due and was not taken',
+        trigger: 'The evening dose fell due after the learner had told him to withhold the drug.', teachingConvention: true },
+      { eventId: 'next-dose-taken', to: 'The evening dose was due and was taken',
+        trigger: 'The evening dose fell due and nobody had told him to withhold the drug.', teachingConvention: true },
+      { eventId: 'service-responded', to: 'The acute oncology service has answered',
+        trigger: '60 simulated minutes after the learner chose to escalate to acute oncology, the acute oncology service answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'normal-test-toxicity-withholding', objectiveId: 'activate-oncology-normal-test-toxicity-the-action-that-is-yours', question: 'Which action here needed nobody’s permission, and what made it urgent?' },
     { id: 'normal-test-toxicity-exclusions', objectiveId: 'recognize-oncology-normal-test-toxicity-a-panel-is-not-a-clearance', question: 'What did the normal pre-treatment result actually license you to conclude?' },

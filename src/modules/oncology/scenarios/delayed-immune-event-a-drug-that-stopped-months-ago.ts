@@ -51,6 +51,20 @@ export const DELAYED_IMMUNE_EVENT_A_DRUG_THAT_STOPPED_MONTHS_AGO: Scenario = {
     { id: 'delayed-immune-event-boundary', type: 'narrative', target: 'delayed-immune-event-boundary', atTick: 0,
       severity: 'warning', message: 'Record the completed exposure as current history rather than past history; record the symptom course against this patient’s own baseline with its duration; record infection evaluation as running alongside rather than ahead; contact the service that gave the drug; record bounded qualified-team treatment intent without selecting treatment; and review the boundaries and their certainty. Excluding the drug because it stopped months ago, slowing the gut and reviewing tomorrow, waiting for stool results before telling anyone, and discharging with oral fluids are all refused. No drug, dose, route, fluid, investigation, or procedure is exposed, and the learner performs no examination and orders no test. After elapsed simulated time an eighth stool is counted with the observations barely moved. The treating service answers only if it was contacted, confirms the four cycles and the 22-week interval from its own records, takes ownership of grading, investigation, and treatment, and records that the interval does not exclude an immune-related cause. The observations deliberately stay unremarkable, because a deteriorating patient would turn this into an ordinary sepsis drill rather than a lesson about an exposure nobody is reading. No individualized effect, treatment causality, grade, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain grading, investigation, prescribing, and every treatment decision. After another elapsed interval, hand off the exposure, the course, the concurrent infection evaluation, the contact made, the bounded intent, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, endoscopic, imaging, or another test; diagnose; grade; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Diarrhoea months after an immune therapy course ended', teachingConvention: true },
+    transitions: [
+      { eventId: 'course-progressed', to: 'The eighth loose stool today, with cramping',
+        trigger: 'Another loose stool, the eighth counted today, with cramping across the lower abdomen.', teachingConvention: true },
+      { eventId: 'service-responded', to: 'The treating oncology service has answered',
+        trigger: '60 simulated minutes after the learner chose to escalate to the treating service, the treating oncology service answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'delayed-immune-event-exposure', objectiveId: 'record-oncology-delayed-immune-event-an-exposure-that-ended', question: 'Which part of this history had already fallen off every list you read first?' },
     { id: 'delayed-immune-event-interval', objectiveId: 'recognize-oncology-delayed-immune-event-an-interval-is-not-a-defence', question: 'What does 22 weeks since the last dose actually let you rule out?' },

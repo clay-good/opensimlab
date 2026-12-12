@@ -50,6 +50,20 @@ export const INHERITED_URGENCY_AN_EMERGENCY_THAT_MOSTLY_IS_NOT_ONE: Scenario = {
     { id: 'inherited-urgency-boundary', type: 'narrative', target: 'inherited-urgency-boundary', atTick: 0,
       severity: 'warning', message: 'Record the findings that would make this the grade that cannot wait, and whether each is present; record that the tissue decides the treatment; secure the diagnostic pathway with acute oncology; record bounded qualified-team treatment intent; and review the boundaries and their certainty in both directions. Starting radiotherapy tonight ahead of the biopsy, treating the swelling itself as what grades this, sending him home to await the biopsy, and giving a diuretic for the distended veins are all refused. No drug, dose, route, product, fluid, investigation, or procedure is exposed, the learner acquires and interprets no test, and every result is supplied. After elapsed simulated time a treatment slot is offered for tonight while the patient is unchanged, because what arrives is an offer rather than a deterioration and the two are easy to confuse. Acute oncology answers only if it was called, accepts him, books and flags the biopsy for the morning, tells the ward which findings to call about, takes ownership of radiotherapy and its timing, stenting, systemic therapy, steroid and anticoagulation decisions, and states that the histology determines which of those he gets. No diagnosis, individualized risk, treatment causality, eligibility, disposition, prognosis, or outcome is reported, and the rehearsal ends whatever his trajectory. After another elapsed interval, hand off the imaging finding, the grading findings and when they were last checked, the state of the biopsy booking, and what to call about overnight. The controls do not take history; examine; acquire or interpret imaging, a biopsy, or another test; diagnose; select or deliver a drug, dose, route, product, fluid, oxygen, radiotherapy, or device; perform stenting or another procedure; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A blocked great vein from an undiagnosed mass, but stable', teachingConvention: true },
+    transitions: [
+      { eventId: 'treatment-offered', to: 'Radiotherapy has been offered before a diagnosis',
+        trigger: 'The radiation oncology registrar rang back.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'Acute oncology has answered and accepted him',
+        trigger: '40 simulated minutes after the learner chose to secure the diagnostic pathway, acute oncology answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'inherited-urgency-findings', objectiveId: 'recognize-oncology-inherited-urgency-the-findings-that-grade-it', question: 'What would have made this the emergency it is taught as, and was it there?' },
     { id: 'inherited-urgency-tissue', objectiveId: 'record-oncology-inherited-urgency-the-tissue-decides', question: 'What is the biopsy delaying, and what is it deciding?' },

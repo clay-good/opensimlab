@@ -48,6 +48,22 @@ export const RENAL_HYPONATREMIA_SYMPTOMS_AND_REASSESSMENT: Scenario = {
   ],
   replayPoints: [{ id: 'renal-hyponatremia-first-response', label: 'Return to symptom-led treatment', objectiveId: 'renal-hyponatremia-rescue', atTick: 1,
     reason: 'Compare a sodium-only conclusion with paired reassessment and ongoing care for persistent symptoms.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Low sodium with headache, nausea and confusion', teachingConvention: true },
+    transitions: [
+      { eventId: 'clinical-deterioration', to: 'Pulse, pressure and breathing worse without rescue',
+        trigger: 'No rescue had been recorded by 30 simulated minutes.', teachingConvention: true },
+      { eventId: 'rescue-checkpoint', to: 'Post-rescue assessment due',
+        trigger: 'An hour after rescue was recorded, the authored assessment became due.', teachingConvention: true },
+      { eventId: 'additional-rescue-checkpoint', to: 'Assessment after the additional rescue due',
+        trigger: '30 simulated minutes after the limited additional rescue was recorded, the authored assessment became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-hyponatremia-rescue-review', objectiveId: 'renal-hyponatremia-rescue', question: 'What justified symptom-led treatment before the cause was settled?' },
     { id: 'renal-hyponatremia-context-review', objectiveId: 'renal-hyponatremia-context', question: 'Why did the pretreatment urine findings and thiazide exposure not establish SIADH?' },

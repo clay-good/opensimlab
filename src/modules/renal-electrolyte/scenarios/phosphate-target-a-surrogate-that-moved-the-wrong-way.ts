@@ -52,6 +52,22 @@ export const RENAL_PHOSPHATE_TARGET: Scenario = {
   ],
   replayPoints: [{ id: 'renal-phosphate-first-response', label: 'Return to what the target stands for', objectiveId: 'renal-phosphate-surrogate', atTick: 1,
     reason: 'Separate naming the target as a surrogate from reading the trial that measured both the surrogate and the thing it stands for.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A phosphate above range, with a plan to treat it into range', teachingConvention: true },
+    transitions: [
+      { eventId: 'unexamined-contrast', to: 'The target stands unexamined; the plan is still to treat the number',
+        trigger: 'By 5 simulated minutes, what the surrogate target does and does not show had not been recorded.', teachingConvention: true },
+      { eventId: 'decision-owned', to: 'The binder decision is placed with the qualified team',
+        trigger: 'The learner placed the binder decision explicitly with the qualified team.', teachingConvention: true },
+      { eventId: 'records-checkpoint', to: 'The previous clinic letters are to hand',
+        trigger: 'An hour after the intake review was recorded, the previous clinic letters arrived.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-phosphate-surrogate-review', objectiveId: 'renal-phosphate-surrogate', question: 'What is the clinic target standing in for, and who in the room can see that thing?' },
     { id: 'renal-phosphate-trial-review', objectiveId: 'renal-phosphate-trial', question: 'In the randomised comparison, what moved the desired way and what moved the other way?' },

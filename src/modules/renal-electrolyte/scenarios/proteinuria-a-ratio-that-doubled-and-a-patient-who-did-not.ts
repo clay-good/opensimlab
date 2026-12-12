@@ -52,6 +52,22 @@ export const RENAL_PROTEINURIA_RATIO: Scenario = {
   ],
   replayPoints: [{ id: 'renal-proteinuria-first-response', label: 'Return to the comparison', objectiveId: 'renal-proteinuria-variation', atTick: 1,
     reason: 'Separate comparing the change against measurement variation from reviewing how the samples were taken.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A doubled urine albumin ratio, read as progression', teachingConvention: true },
+    transitions: [
+      { eventId: 'uncompared-contrast', to: 'The change stands uncompared; treatment still set to change today',
+        trigger: 'By 5 simulated minutes, a comparison against measurement variation had not been recorded.', teachingConvention: true },
+      { eventId: 'decision-owned', to: 'The treatment decision is placed with the qualified team',
+        trigger: 'The learner placed the treatment decision explicitly with the qualified team.', teachingConvention: true },
+      { eventId: 'repeat-checkpoint', to: 'The matched first-morning sample is back',
+        trigger: 'An hour after the matched repeat sample was requested, it returned.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-proteinuria-variation-review', objectiveId: 'renal-proteinuria-variation', question: 'How large was the rise against the variation the measurement carries, and what did that comparison settle?' },
     { id: 'renal-proteinuria-sampling-review', objectiveId: 'renal-proteinuria-sampling', question: 'What did the timing of the two samples add, and what did it not make wrong?' },

@@ -45,6 +45,25 @@ export const MYXEDEMA_COMA_VENTILATION_AND_STEROID_SEQUENCE: Scenario = {
   ],
   replayPoints: [{ id: 'myxedema-first-response', label: 'Return to breathing support and steroid sequencing',
     objectiveId: 'myxedema-ventilation', atTick: 1, reason: 'Compare oxygen-only reassurance with qualified ventilation and parallel endocrine treatment.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  // Laboratory values that drift unrequested are not logged, so the Why panel does not name them either.
+  stateTransitions: {
+    initial: { state: 'Severe hypothyroidism with underbreathing and possible infection', teachingConvention: true },
+    transitions: [
+      { eventId: 'respiratory-delay', to: 'Breathing and responsiveness worse without ventilatory support',
+        trigger: 'No ventilatory support had been recorded by 5 simulated minutes.', teachingConvention: true },
+      { eventId: 'endocrine-delay', to: 'Circulation worse while the steroid-first pathway is incomplete',
+        trigger: 'Hydrocortisone and levothyroxine had not both been recorded by 15 simulated minutes.', teachingConvention: true },
+      { eventId: 'ventilation-response', to: 'Breathing numbers improved with ventilatory support',
+        trigger: '5 simulated minutes after ventilatory support was recorded, the authored checkpoint arrived.', teachingConvention: true },
+      { eventId: 'response', to: 'Partial stabilization under continuing support',
+        trigger: 'An hour after the complete care package was recorded, the authored checkpoint arrived.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'myxedema-breathing', objectiveId: 'myxedema-ventilation', question: 'What did a better oxygen saturation fail to establish about ventilation?' },
     { id: 'myxedema-coverage', objectiveId: 'myxedema-steroid-sequence', question: 'Why did empiric glucocorticoid coverage precede levothyroxine?' },

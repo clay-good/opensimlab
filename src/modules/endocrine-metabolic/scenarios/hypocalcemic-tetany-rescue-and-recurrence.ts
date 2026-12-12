@@ -48,6 +48,25 @@ export const HYPOCALCEMIC_TETANY_RESCUE_AND_RECURRENCE: Scenario = {
   ],
   replayPoints: [{ id: 'hypocalcemia-first-response', label: 'Return to monitored calcium rescue',
     objectiveId: 'hypocalcemia-rescue', atTick: 1, reason: 'Compare prompt rescue and ongoing cause-directed care with diagnostic delay or stopping after initial relief.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  // Laboratory values that drift unrequested are not logged, so the Why panel does not name them either.
+  stateTransitions: {
+    initial: { state: 'Tetany from low calcium after a total thyroidectomy', teachingConvention: true },
+    transitions: [
+      { eventId: 'urgent-treatment-delay', to: 'Spasm and distress worse without calcium rescue',
+        trigger: 'No monitored calcium rescue had been recorded by 5 simulated minutes.', teachingConvention: true },
+      { eventId: 'calcium-response', to: 'Calcium-rescue checkpoint due for reassessment',
+        trigger: '15 simulated minutes after calcium rescue was recorded, the authored checkpoint became due.', teachingConvention: true },
+      { eventId: 'recurrence', to: 'Spasm has recurred',
+        trigger: '45 simulated minutes after calcium rescue, magnesium or continuing calcium and cause care was still missing.', teachingConvention: true },
+      { eventId: 'response', to: 'Partial symptom support with calcium still low',
+        trigger: 'An hour after the complete care package was recorded, the authored checkpoint arrived.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'hypocalcemia-rescue-review', objectiveId: 'hypocalcemia-rescue', question: 'What justified urgent monitored calcium rescue, and which information could be gathered alongside it?' },
     { id: 'hypocalcemia-risk-review', objectiveId: 'hypocalcemia-risk', question: 'How did the supplied QTc, tetany, and postoperative context shape airway and cardiac reassessment?' },

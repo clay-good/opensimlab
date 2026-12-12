@@ -47,6 +47,23 @@ export const HYPERNATREMIC_DEHYDRATION_AVP_DEFICIENCY: Scenario = {
   ],
   replayPoints: [{ id: 'avp-deficiency-first-response', label: 'Return to circulation and water access', objectiveId: 'avp-circulation',
     atTick: 1, reason: 'Compare early circulation support and coordinated water-loss management with delayed or incomplete care.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  // Laboratory values that drift unrequested are not logged, so the Why panel does not name them either.
+  stateTransitions: {
+    initial: { state: 'High sodium with dehydration and established AVP deficiency', teachingConvention: true },
+    transitions: [
+      { eventId: 'volume-delay', to: 'Circulation worse with no volume support',
+        trigger: 'No volume support had been recorded by 30 simulated minutes.', teachingConvention: true },
+      { eventId: 'volume-checkpoint', to: 'Pressure and pulse improved after volume support',
+        trigger: '15 simulated minutes after volume support was recorded, the authored circulation checkpoint arrived.', teachingConvention: true },
+      { eventId: 'response-checkpoint', to: 'Combined-care checkpoint due for fresh sodium and urine',
+        trigger: 'Two simulated hours after both water replacement and desmopressin were recorded, the authored checkpoint became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'avp-context-review', objectiveId: 'avp-context', question: 'How did medication and water access explain the risk despite low initial urine output?' },
     { id: 'avp-circulation-review', objectiveId: 'avp-circulation', question: 'What changed after circulation support, and which requested findings showed it?' },

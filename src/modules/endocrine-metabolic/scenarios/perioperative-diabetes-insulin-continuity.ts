@@ -47,6 +47,25 @@ export const PERIOPERATIVE_DIABETES_INSULIN_CONTINUITY: Scenario = {
   ],
   replayPoints: [{ id: 'perioperative-diabetes-first-response', label: 'Return to reliable insulin coverage', objectiveId: 'perioperative-diabetes-insulin', atTick: 1,
     reason: 'Compare verified delivery and fresh full assessment with relying on fasting status or glucose alone.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  // Laboratory values that drift unrequested are not logged, so the Why panel does not name them either.
+  stateTransitions: {
+    initial: { state: 'Type 1 diabetes with pump insulin interrupted before surgery', teachingConvention: true },
+    transitions: [
+      { eventId: 'clinical-deterioration', to: 'Pulse and breathing rising with insulin interrupted',
+        trigger: 'No insulin continuity had been recorded by 30 simulated minutes.', teachingConvention: true },
+      { eventId: 'clinical-worsening', to: 'Pulse and breathing changes persisting',
+        trigger: 'Still no insulin continuity had been recorded by an hour.', teachingConvention: true },
+      { eventId: 'early-checkpoint', to: 'First observation checkpoint due',
+        trigger: '30 simulated minutes after insulin continuity was recorded, the first authored checkpoint became due.', teachingConvention: true },
+      { eventId: 'response-checkpoint', to: 'Later reassessment checkpoint due',
+        trigger: 'An hour after insulin continuity was recorded, the later authored checkpoint became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'perioperative-diabetes-context-review', objectiveId: 'perioperative-diabetes-context', question: 'How did pump interruption and the delayed procedure change the care plan?' },
     { id: 'perioperative-diabetes-insulin-review', objectiveId: 'perioperative-diabetes-insulin', question: 'What established reliable insulin delivery, and what could not replace it?' },

@@ -51,6 +51,20 @@ export const LABORATORY_TLS_A_SYNDROME_HE_DOES_NOT_HAVE_YET: Scenario = {
     { id: 'laboratory-tls-boundary', type: 'narrative', target: 'laboratory-tls-boundary', atTick: 0,
       severity: 'warning', message: 'Record which definition is met and which is not; record what crossed and how long after treatment; record what raises the risk of crossing over, including his normal pre-treatment renal function; contact the treating haematology team with both halves stated together; record bounded qualified-team monitoring and treatment intent; and review the boundaries and their certainty. Filing it as numbers in a well patient, calling it tumour lysis syndrome and moving him to intensive care, waiting for the next set before telling anyone, and correcting the potassium and standing down are all refused. No drug, dose, route, fluid rate, investigation, or procedure is exposed, and the learner performs no examination and orders no test. After elapsed simulated time the repeat set returns with the phosphate risen again and the corrected calcium fallen further, while the creatinine is unchanged, the rhythm is sinus, and he is unchanged: the laboratory picture moves and the patient does not. The treating team answers only if it was contacted, accepts the laboratory definition as met and the clinical one as not, takes ownership of hydration, hypouricaemic treatment, monitoring frequency and any renal referral, and asks to be told if the creatinine moves or the rhythm changes rather than when the next number crosses a line. He stays well throughout, because a deterioration would settle the definition and end the lesson. No clinical tumour lysis, individualized risk, treatment causality, eligibility, disposition, prognosis, or outcome is reported. After another elapsed interval, hand off the definition, the timing, the crossing risk, the bounded intent, and what the team asked to be told. The controls do not take history; examine; acquire or interpret bloods, imaging, or another test; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Abnormal salts after a first cycle, with no clinical signs yet', teachingConvention: true },
+    transitions: [
+      { eventId: 'repeat-returned', to: 'The repeat blood set is back',
+        trigger: 'The repeat set of bloods came back.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The treating haematology team has answered',
+        trigger: '60 simulated minutes after the learner chose to escalate to the treating team, the treating haematology team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'laboratory-tls-definition', objectiveId: 'recognize-oncology-laboratory-tls-which-definition-is-met', question: 'Which definition does he meet, and what does the other one require?' },
     { id: 'laboratory-tls-timing', objectiveId: 'record-oncology-laboratory-tls-what-crossed-and-when', question: 'Why does the number of hours since treatment belong in the record?' },

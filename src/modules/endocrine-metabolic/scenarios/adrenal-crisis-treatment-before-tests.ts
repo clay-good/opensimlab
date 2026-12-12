@@ -39,6 +39,21 @@ export const ADRENAL_CRISIS_TREATMENT_BEFORE_TESTS: Scenario = {
     { id: 'adrenal-boundary', type: 'narrative', target: 'adrenal-crisis-boundary', atTick: 0, severity: 'warning', message: 'This dose-free lesson rehearses immediate qualified parenteral hydrocortisone, isotonic saline, support, repeated bedside assessment, and continuity. No diagnostic test or full history is required before steroid treatment. The 5-minute incomplete-rescue branch, 10-minute combined-response checkpoint, and 30-minute instructor takeover are authored teaching clocks, never safe waiting periods or response predictions. Use 60× speed for observation periods and pause to think. Improvement does not establish a diagnosis, recovery, or discharge readiness.' },
   ],
   replayPoints: [{ id: 'adrenal-first-decision', label: 'Return to the urgent steroid decision', objectiveId: 'adrenal-urgent-steroid', atTick: 1, reason: 'Compare timely combined rescue with waiting for a diagnostic result or relying on only one treatment.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  // Laboratory values that drift unrequested are not logged, so the Why panel does not name them either.
+  stateTransitions: {
+    initial: { state: 'Known adrenal insufficiency with vomiting, weakness and shock', teachingConvention: true },
+    transitions: [
+      { eventId: 'incomplete-rescue', to: 'Shock persists while the emergency pathway is incomplete',
+        trigger: 'Steroid and saline rescue had not both been recorded by 5 simulated minutes.', teachingConvention: true },
+      { eventId: 'response', to: 'Circulation and alertness improving after combined rescue',
+        trigger: '10 simulated minutes after steroid and saline rescue were both recorded, the authored response arrived.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'adrenal-urgency', objectiveId: 'adrenal-urgent-steroid', question: 'Which information was useful, and which information could not be allowed to delay rescue?' },
     { id: 'adrenal-parallel-care', objectiveId: 'adrenal-combined-rescue', question: 'Why were steroid replacement, volume support, and qualified help complementary rather than alternatives?' },

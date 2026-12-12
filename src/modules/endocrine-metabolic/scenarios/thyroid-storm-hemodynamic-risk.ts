@@ -46,6 +46,21 @@ export const THYROID_STORM_HEMODYNAMIC_RISK: Scenario = {
   ],
   replayPoints: [{ id: 'thyroid-first-treatment', label: 'Return to urgent treatment and circulation assessment',
     objectiveId: 'thyroid-urgent-treatment', atTick: 1, reason: 'Compare parallel qualified care with waiting for a laboratory result or choosing rate control from the pulse alone.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  // Laboratory values that drift unrequested are not logged, so the Why panel does not name them either.
+  stateTransitions: {
+    initial: { state: 'Known Graves disease with fever, agitation and unstable circulation', teachingConvention: true },
+    transitions: [
+      { eventId: 'incomplete-urgent-coverage', to: 'More confused and poorly perfused while urgent care is missing',
+        trigger: 'Synthesis blockade and supportive care had not both been recorded by 5 simulated minutes.', teachingConvention: true },
+      { eventId: 'response', to: 'Early partial stabilization under supportive care',
+        trigger: 'Two simulated hours after the complete care package was recorded, the authored checkpoint arrived.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'thyroid-urgency', objectiveId: 'thyroid-urgent-treatment', question: 'What justified treatment while confirmation and alternative-cause work continued?' },
     { id: 'thyroid-cardiac-risk', objectiveId: 'thyroid-circulation', question: 'How did perfusion and congestion change the rate-control decision?' },

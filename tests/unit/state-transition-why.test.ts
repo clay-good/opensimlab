@@ -16,6 +16,9 @@ import { transitionRecord } from '@anesthesia/ui/transition-record';
 import { SURGERY_TRAUMA_SCENARIOS } from '../../src/modules/surgery-trauma/scenarios';
 import { INFECTIOUS_DISEASE_SCENARIOS } from '../../src/modules/infectious-disease/scenarios';
 import { MEDICAL_SURGICAL_NURSING_SCENARIOS } from '../../src/modules/medical-surgical-nursing/scenarios';
+import { ONCOLOGY_SCENARIOS } from '../../src/modules/oncology/scenarios';
+import { RENAL_ELECTROLYTE_SCENARIOS } from '../../src/modules/renal-electrolyte/scenarios';
+import { ENDOCRINE_METABOLIC_SCENARIOS } from '../../src/modules/endocrine-metabolic/scenarios';
 import { UNSPOKEN_DOUBT_FIXTURES } from '../../src/modules/surgery-trauma/unspoken-doubt-fixtures';
 import { UNSPOKEN_DOUBT_TAKEOVER_TICKS } from '../../src/modules/surgery-trauma/unspoken-doubt';
 
@@ -23,7 +26,12 @@ import { UNSPOKEN_DOUBT_TAKEOVER_TICKS } from '../../src/modules/surgery-trauma/
 const COVERED: Record<string, readonly Scenario[]> = {
   'surgery-trauma': SURGERY_TRAUMA_SCENARIOS,
   'medical-surgical-nursing': MEDICAL_SURGICAL_NURSING_SCENARIOS,
+  oncology: ONCOLOGY_SCENARIOS,
   'infectious-disease': INFECTIOUS_DISEASE_SCENARIOS,
+  'renal-electrolyte': RENAL_ELECTROLYTE_SCENARIOS,
+  // DKA resolution and HHS osmolality change state inside the engine, not in a lesson class.
+  'endocrine-metabolic': ENDOCRINE_METABOLIC_SCENARIOS.filter((scenario) =>
+    !['dka-resolution-transition', 'hhs-osmolality-trajectory'].includes(scenario.metadata.id)),
 };
 const DECLARING = Object.entries(COVERED).flatMap(([module, scenarios]) =>
   scenarios.map((scenario) => [module, scenario] as const));
@@ -45,10 +53,11 @@ function lessonSource(module: string, scenario: Scenario) {
 function stateChangingEvents(source: string) {
   const advance = source.slice(source.indexOf('\n  advance(tick'), source.indexOf('\n  apply(action'));
   const apply = source.slice(source.indexOf('\n  apply(action'));
-  return [
-    ...[...advance.matchAll(/id: '([a-z-]+)'/g)].map((match) => match[1]!),
-    ...[...apply.matchAll(/this\.change\([^;]*;\s*\}\);\s*return emit\('([a-z-]+)'/g)].map((match) => match[1]!),
-  ];
+  const actions = [...apply.matchAll(/this\.change\(\(\) => \{[\s\S]*?\}\);\s*return emit\('([a-z-]+)'/g)]
+    .map((match) => match[1]!);
+  // Every change() an action makes must be read: one this pattern misses would pass silently.
+  expect(actions.length, 'an apply() change() not followed by its emit').toBe((apply.match(/this\.change\(/g) ?? []).length);
+  return [...[...advance.matchAll(/id: '([a-z-]+)'/g)].map((match) => match[1]!), ...actions];
 }
 
 function withTable(table: unknown): Scenario {
@@ -145,7 +154,7 @@ describe('the declared tables', () => {
   // opening state; a source is for a published rule, such as a guideline's time ceiling.
   it('labels every authored opening state a teaching convention', () => {
     for (const [, scenario] of DECLARING) {
-      expect((scenario.metadata.limitations ?? []).some((id) => id.includes('are-authored')), scenario.metadata.id).toBe(true);
+      expect((scenario.metadata.limitations ?? []).some((id) => id.includes('authored')), scenario.metadata.id).toBe(true);
       expect(scenario.stateTransitions!.initial.teachingConvention, scenario.metadata.id).toBe(true);
     }
   });

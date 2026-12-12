@@ -50,6 +50,20 @@ export const EASY_LABEL_A_LABEL_THAT_FITS_TOO_EASILY: Scenario = {
     { id: 'easy-label-boundary', type: 'narrative', target: 'easy-label-boundary', atTick: 0,
       severity: 'warning', message: 'Record that the label is a diagnosis of exclusion; record what has not been excluded; escalate so the samples and the treatment decision start together; record bounded qualified-team treatment intent; and review the boundaries and their certainty in both directions. Starting immunosuppression now on the obvious label, waiting for every result before telling anyone, excluding infection because he has no fever, and concluding that four cycles make this the drug are all refused. No drug, dose, route, grade threshold, product, or escalation agent is exposed, the learner acquires and interprets no test, and every result and record is supplied. After elapsed simulated time the discharge summary already in his record surfaces an admission and a course of antibiotics three weeks ago, while nothing about him changes, because what moves is the strength of the competing cause rather than the patient. The treating team answers only if it was called, with gastroenterology present, takes ownership of the samples and the treatment decision together rather than in a queue, and states that which of the two matters is decided by results that do not exist yet. No diagnosis, individualized risk, treatment causality, eligibility, disposition, prognosis, or outcome is reported, and the rehearsal ends whatever his trajectory. After another elapsed interval, hand off the open question rather than a settled label. The controls do not take history; examine; acquire or interpret microbiology, endoscopy, imaging, or another test; diagnose; select or deliver any drug, dose, route, product, or immunosuppressant; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Diarrhoea on immune therapy, with other causes not yet excluded', teachingConvention: true },
+    transitions: [
+      { eventId: 'history-surfaces', to: 'An unopened discharge summary shows a recent antibiotic course',
+        trigger: 'The discharge summary in his own record, never opened in this clinic, surfaced: a chest infection treated with antibiotics.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'Oncology and gastroenterology have answered together',
+        trigger: '40 simulated minutes after the learner chose to escalate so both can start together, the treating oncology team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'easy-label-exclusion', objectiveId: 'recognize-oncology-easy-label-a-diagnosis-of-exclusion', question: 'The label was probably right. What had still not been done to it?' },
     { id: 'easy-label-open', objectiveId: 'record-oncology-easy-label-what-remains-open', question: 'What did you write down that was still an open question?' },

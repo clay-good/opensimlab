@@ -51,6 +51,20 @@ export const RENAL_HYPOMAGNESEMIA_REFRACTORY_POTASSIUM: Scenario = {
   ],
   replayPoints: [{ id: 'renal-hypomagnesemia-first-response', label: 'Return to monitoring, exposure, and the number', objectiveId: 'renal-hypomagnesemia-support', atTick: 1,
     reason: 'Separate protecting the patient from stopping the exposure, and both from deciding what the in-range magnesium excludes.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Low magnesium with stubborn low potassium and a long QT', teachingConvention: true },
+    transitions: [
+      { eventId: 'untreated-contrast', to: 'More cramping and a longer QT without repletion',
+        trigger: 'No magnesium repletion had been recorded by 5 simulated minutes.', teachingConvention: true },
+      { eventId: 'repletion-checkpoint', to: 'Repletion assessment due',
+        trigger: '90 simulated minutes after magnesium repletion was recorded, the authored assessment became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-hypomagnesemia-support-review', objectiveId: 'renal-hypomagnesemia-support', question: 'What did monitoring and stopping the exposure each protect against, and what did neither treat?' },
     { id: 'renal-hypomagnesemia-context-review', objectiveId: 'renal-hypomagnesemia-context', question: 'How did the acid suppression, the months of loose stool, and the two potassium replacements inform qualified review without becoming a cause?' },

@@ -52,7 +52,7 @@
       },
       {
         "path": "src/modules/endocrine-metabolic/scenarios/hypocalcemic-tetany-rescue-and-recurrence.ts",
-        "sha256": "d0ccbe2dabf9ea277a7a3c4bb0dd92ba05145e03131b21f9564722fbe23e3fe0"
+        "sha256": "6160221cbb2e948700bc1fc5d6ee9ccf020137dc89a3a9b9cf7396cecc4ffe65"
       },
       {
         "path": "src/modules/endocrine-metabolic/tutor/hypocalcemia-guidance.ts",
@@ -297,7 +297,7 @@
       },
       {
         "path": "src/modules/endocrine-metabolic/scenarios/hyponatremia-aquaresis-and-overcorrection.ts",
-        "sha256": "b95421782a0e044295e011791c600afb7c1c68322a28c43594bf18c770d582e7"
+        "sha256": "d33a0184dd2e7529f2cfdaa06802393a144da079689b73ff9de85c7d8c42c465"
       },
       {
         "path": "src/platform/catalog/maturity.ts",
@@ -574,7 +574,7 @@
       },
       {
         "path": "src/modules/endocrine-metabolic/scenarios/hypernatremic-dehydration-avp-deficiency.ts",
-        "sha256": "12bee606a7501236482326b862b6b282560123cfcce4be23f8b9406cdd4d008c"
+        "sha256": "64108dbd53ec61a9361676d25e18407d844471e084abb056fe1e93992df4430f"
       },
       {
         "path": "src/platform/catalog/maturity.ts",

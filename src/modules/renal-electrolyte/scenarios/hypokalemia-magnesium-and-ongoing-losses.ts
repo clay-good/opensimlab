@@ -49,6 +49,28 @@ export const RENAL_HYPOKALEMIA_MAGNESIUM_AND_ONGOING_LOSSES: Scenario = {
   ],
   replayPoints: [{ id: 'renal-hypokalemia-first-response', label: 'Return to paired electrolyte care', objectiveId: 'renal-hypokalemia-replacement', atTick: 1,
     reason: 'Compare partial replacement with paired care and delivered management of continuing losses.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Severe low potassium with low magnesium and ongoing losses', teachingConvention: true },
+    transitions: [
+      { eventId: 'clinical-deterioration', to: 'Pulse, pressure and breathing worse without potassium',
+        trigger: 'No potassium replacement had been recorded by an hour.', teachingConvention: true },
+      { eventId: 'potassium-checkpoint', to: 'Potassium reassessment due',
+        trigger: '30 simulated minutes after potassium replacement was recorded, the authored reassessment became due.', teachingConvention: true },
+      { eventId: 'magnesium-checkpoint', to: 'Magnesium reassessment due',
+        trigger: '30 simulated minutes after magnesium replacement was recorded, the authored reassessment became due.', teachingConvention: true },
+      { eventId: 'combined-checkpoint', to: 'Combined-replacement reassessment due',
+        trigger: 'An hour after potassium and magnesium were both recorded, the combined reassessment became due.', teachingConvention: true },
+      { eventId: 'losses-review-checkpoint', to: 'Ongoing-loss reassessment due',
+        trigger: 'Two simulated hours after potassium replacement was recorded, an ongoing-loss reassessment became due.', teachingConvention: true },
+      { eventId: 'recovery-checkpoint', to: 'Reassessment after replacement and loss care due',
+        trigger: 'An hour after combined replacement and the ongoing-loss care were recorded, the authored reassessment became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'renal-hypokalemia-replacement-review', objectiveId: 'renal-hypokalemia-replacement', question: 'What established the urgent need for qualified potassium care?' },
     { id: 'renal-hypokalemia-magnesium-review', objectiveId: 'renal-hypokalemia-magnesium', question: 'What did a potassium-only result leave unresolved about magnesium?' },

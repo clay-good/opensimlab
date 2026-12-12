@@ -50,6 +50,20 @@ export const LOWERING_THE_COUNT_A_NUMBER_THAT_CAN_BE_MOVED: Scenario = {
     { id: 'lowering-the-count-boundary', type: 'narrative', target: 'lowering-the-count-boundary', atTick: 0,
       severity: 'warning', message: 'Record the clinical picture rather than the count alone, naming the breathlessness and the confusion as what make this leukostasis; record what the count licenses and what it does not; call haematology immediately; record bounded qualified-team cytoreduction intent; and review the boundaries and their certainty in both directions. Sending him for apheresis and standing down, making the diagnosis on the count alone, waiting for the marrow before calling, and treating the confusion as delirium are all refused. No drug, dose, route, product, fluid, investigation, or procedure is exposed, the learner acquires and interprets no test, and every result is supplied. After elapsed simulated time he becomes more breathless and harder to rouse while the supplied count is unchanged, because it is the same sample: what deteriorates is the patient, in the two findings that were already abnormal. Haematology answers only if it was called, accepts clinical leukostasis as the working problem, takes ownership of the cytoreduction strategy, transfusion, tumour-lysis prophylaxis and definitive treatment, and states that what changes his outcome is treating the leukaemia rather than any single manoeuvre on the count. No diagnosis, individualized risk, treatment causality, eligibility, disposition, prognosis, or outcome is reported, and the rehearsal ends whatever his trajectory. After another elapsed interval, hand off the count with the findings that make it an emergency, their timing, any deterioration, and the bounded intent. The controls do not take history; examine; acquire or interpret a film, marrow, imaging, or another test; diagnose; select or deliver a drug, dose, route, product, fluid, oxygen, or device; perform apheresis or another procedure; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Breathless and drowsy, with a very high white cell count', teachingConvention: true },
+    transitions: [
+      { eventId: 'clinically-worse', to: 'More breathless and harder to rouse than before',
+        trigger: 'He became more breathless and harder to rouse than he was twenty minutes earlier.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'Haematology has answered and is coming',
+        trigger: '40 simulated minutes after the learner chose to escalate to haematology now, haematology answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'lowering-the-count-picture', objectiveId: 'recognize-oncology-lowering-the-count-a-clinical-designation', question: 'What makes this leukostasis rather than a high white cell count?' },
     { id: 'lowering-the-count-licence', objectiveId: 'record-oncology-lowering-the-count-urgency-without-a-manoeuvre', question: 'The count tells you to hurry. What does it not tell you?' },

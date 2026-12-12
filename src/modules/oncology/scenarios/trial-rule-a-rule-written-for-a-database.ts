@@ -50,6 +50,20 @@ export const TRIAL_RULE_A_RULE_WRITTEN_FOR_A_DATABASE: Scenario = {
     { id: 'trial-rule-boundary', type: 'narrative', target: 'trial-rule-boundary', atTick: 0,
       severity: 'warning', message: 'Record the clinical trajectory and its rate rather than the scan alone; record what the criteria do and do not govern; call the treating oncology team; record bounded qualified-team treatment intent; and review the boundaries and their certainty in both directions. Calling it pseudoprogression and continuing, stopping the immunotherapy and telling her it has failed, letting the scan alone decide, and booking a scan in eight weeks are all refused. No drug, dose, route, cycle, interval, product, or line of therapy is exposed, the learner acquires and interprets no test, and every result is supplied. After elapsed simulated time the cited criteria themselves arrive and are narrower than they were quoted as being, while nothing about her changes, because the thing that moved was the rule rather than the patient. The treating team answers only if it was called, takes ownership of whether treatment continues, whether a further line is offered, and what she is told, reviews her within days rather than at the eight-week scan, and states that both errors are real. No diagnosis, individualized risk, treatment causality, eligibility, disposition, prognosis, or outcome is reported, and the rehearsal ends whatever her trajectory. After another elapsed interval, hand off the direction and its rate, the supplied report, and what the cited criterion actually governs. The controls do not take history; examine; acquire or interpret imaging, biopsy, or another test; diagnose; select, deliver, continue, or withdraw any drug, dose, route, cycle, or line of therapy; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Scan progression at nine weeks in a patient who is declining', teachingConvention: true },
+    transitions: [
+      { eventId: 'document-arrives', to: 'The cited criteria are on screen, and say something narrower',
+        trigger: 'The criteria a colleague cited arrived on screen, and they say something narrower than quoted.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'Her treating oncology team has answered',
+        trigger: '40 simulated minutes after the learner chose to escalate to the treating team now, her treating oncology team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'trial-rule-trajectory', objectiveId: 'recognize-oncology-trial-rule-the-slope-not-the-moment', question: 'The report describes a moment. What were you actually being asked about?' },
     { id: 'trial-rule-governance', objectiveId: 'record-oncology-trial-rule-what-the-criteria-govern', question: 'The criterion was quoted at you as permission. What was it written to do?' },

@@ -50,6 +50,20 @@ export const RARE_EARLY_MYOCARDITIS_A_BASE_RATE_IS_NOT_A_THRESHOLD: Scenario = {
     { id: 'rare-early-myocarditis-boundary', type: 'narrative', target: 'rare-early-myocarditis-boundary', atTick: 0,
       severity: 'warning', message: 'Record the exposure interval against the described onset; record what is present that does not sound cardiac, including the shoulders; arrange continuous rhythm monitoring and record why; contact cardiology and the treating oncology service together; record bounded qualified-team treatment intent; and review the boundaries and their certainty. Setting it aside as too rare, discounting the troponin because it rises in many conditions, sending him home to repeat it in a week, and running the coronary pathway and stopping there are all refused. No drug, dose, route, fluid, investigation, or procedure is exposed, the learner acquires and interprets no test, and every result is supplied. After elapsed simulated time the conduction progresses to intermittent Mobitz type I without symptoms — and only where monitoring was arranged, because that is the honest consequence of arranging it or not. Both teams answer only if both were contacted, and take joint ownership of imaging, further testing, immunosuppressive treatment, rhythm management, and any restart. He looks well throughout, because a collapsing patient would answer the question this lesson asks. No diagnosis, individualized risk, treatment causality, eligibility, disposition, prognosis, or outcome is reported. After another elapsed interval, hand off the interval, the results together, the monitoring and its reason, any conduction change, and the bounded intent. The controls do not take history; examine; acquire or interpret an electrocardiogram, troponin, imaging, or another test; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A suspected immune heart inflammation four weeks into therapy', teachingConvention: true },
+    transitions: [
+      { eventId: 'conduction-progressed', to: 'The monitor shows the heart block has progressed',
+        trigger: '25 simulated minutes after the learner arranged continuous rhythm monitoring, the monitor recorded intermittent Mobitz type I.', teachingConvention: true },
+      { eventId: 'teams-responded', to: 'Cardiology and oncology have answered together',
+        trigger: '60 simulated minutes after the learner chose to escalate to both teams, cardiology and the treating oncology service answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'rare-early-myocarditis-interval', objectiveId: 'record-oncology-rare-early-myocarditis-the-exposure-interval', question: 'Where does he sit in the described window, and how would you have known?' },
     { id: 'rare-early-myocarditis-non-cardiac', objectiveId: 'recognize-oncology-rare-early-myocarditis-what-does-not-sound-cardiac', question: 'Which symptom would you have been most likely to leave out of the referral?' },

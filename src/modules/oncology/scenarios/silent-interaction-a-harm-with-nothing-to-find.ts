@@ -50,6 +50,20 @@ export const SILENT_INTERACTION_A_HARM_WITH_NOTHING_TO_FIND: Scenario = {
     { id: 'silent-interaction-boundary', type: 'narrative', target: 'silent-interaction-boundary', atTick: 0,
       severity: 'warning', message: 'Reconcile what she is actually taking against all the supplied lists rather than any one of them; record the interaction and the direction its harm runs; call the treating oncology team; record bounded qualified-team treatment intent; and review the boundaries and their certainty in both directions. Telling her to stop the acid tablets today, concluding that nothing is wrong so there is nothing to do, dismissing the interaction as theoretical, and writing it in the notes and moving on are all refused. No drug, dose, route, timing separation, substitution, investigation, or procedure is exposed, the learner acquires and interprets no test, and every record and result is supplied. After elapsed simulated time the community pharmacy list arrives and holds an item neither other list did, bought rather than prescribed, because a reconciliation done before it and one done after it are not the same reconciliation. The treating team answers only if it was called, takes ownership of whether acid suppression continues, whether an alternative replaces it, what happens to the targeted treatment and what she is told, and asks for the dates of the overlap. No diagnosis, individualized risk, treatment causality, eligibility, disposition, prognosis, or outcome is reported, and the rehearsal ends whatever her trajectory. After another elapsed interval, hand off the three lists and how they differ, the item bought rather than prescribed, the weeks of overlap, and the direction of harm. The controls do not take history; examine; acquire or interpret any test; diagnose; prescribe, substitute, stop, separate, or alter any drug, dose, route, or timing; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'An interaction between two tablets, with nothing to find', teachingConvention: true },
+    transitions: [
+      { eventId: 'pharmacy-record-arrives', to: 'A third medicines list has arrived, and it disagrees',
+        trigger: 'The community pharmacy list arrived, and it is not the same as either of the other two.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'Her treating oncology team has answered and taken it',
+        trigger: '40 simulated minutes after the learner chose to escalate to the treating team now, her treating oncology team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'silent-interaction-reconciliation', objectiveId: 'recognize-oncology-silent-interaction-what-she-swallows', question: 'Three lists, all true, all different. Which question finds the item that is on none of them?' },
     { id: 'silent-interaction-direction', objectiveId: 'record-oncology-silent-interaction-the-direction-of-harm', question: 'You examined her and everything was normal. Why was that never going to help?' },

@@ -46,6 +46,23 @@ export const HYPERCALCEMIC_CRISIS_VOLUME_AND_BRIDGE: Scenario = {
   ],
   replayPoints: [{ id: 'hypercalcemia-first-response', label: 'Return to tailored volume support and bridge treatment',
     objectiveId: 'hypercalcemia-volume', atTick: 1, reason: 'Compare prompt individualized treatment with unbounded fluids, premature routine diuresis, or waiting for the cause.' }],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  // Laboratory values that drift unrequested are not logged, so the Why panel does not name them either.
+  stateTransitions: {
+    initial: { state: 'Severe high calcium with dehydration and kidney dysfunction', teachingConvention: true },
+    transitions: [
+      { eventId: 'urgent-treatment-delay', to: 'Hydration or the calcium-lowering bridge still missing',
+        trigger: 'Tailored hydration and the short-term calcium-lowering bridge had not both been recorded by 15 simulated minutes.', teachingConvention: true },
+      { eventId: 'fluid-response', to: 'Circulation improved under monitored hydration',
+        trigger: '15 simulated minutes after hydration was recorded, the authored hydration checkpoint arrived.', teachingConvention: true },
+      { eventId: 'bridge-response', to: 'Bridge checkpoint due for a fresh calcium assessment',
+        trigger: 'Four simulated hours after the calcitonin bridge was recorded, the authored checkpoint became due.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'hypercalcemia-volume-review', objectiveId: 'hypercalcemia-volume', question: 'How did dehydration and cardiorenal risk change the hydration decision?' },
     { id: 'hypercalcemia-bridge-review', objectiveId: 'hypercalcemia-bridge', question: 'What does a calcitonin bridge provide while an antiresorptive is arranged, and what does it not establish?' },
