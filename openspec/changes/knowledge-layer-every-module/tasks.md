@@ -7,7 +7,7 @@
 - [ ] Require every `state_transition` scenario to declare a transition table with source
   locators and a teaching-convention flag; fail the catalog gate on a transition without a source
   or a flag.
-  In progress, 62 of 217. The contract is `Scenario.stateTransitions` (`initial` plus
+  In progress, 63 of 217. The contract is `Scenario.stateTransitions` (`initial` plus
   `transitions`, each row an engine event id, the state it enters, its trigger, and exactly one
   of `sourceLocator` or `teachingConvention: true`). `validateScenario` refuses a row or opening
   state with neither or both, a duplicated event, and over-long text. The state a transition
@@ -24,12 +24,16 @@
   and every state-changing one (timed, and every action that calls `change()`, failing if one is
   not followed by its emit), that a cited source is one the scenario declares, and follows one
   lesson through the real engine to the handoff and to the instructor takeover.
-  Still open: 155 lessons that change state inside the engine rather than in a lesson class
-  (cardiology, critical care, emergency medicine, neonatology, neurology, obstetrics, pediatrics,
-  respiratory medicine and toxicology, plus endocrine's DKA resolution and HHS osmolality). They
-  need their own route from engine events to the panel, and at about 1 KB of Brotli per ten
-  tables they would not fit the precache headroom that remains. Then the table becomes required
-  for the `state_transition` class.
+  Lessons the shared engine runs itself log their steps in the same `<lesson>-<event>-<tick>`
+  shape, so the panel already reads them; cardiology's AF with rapid response is the proof
+  (the test requires its table to match every non-refusal id the engine logs for it, and runs
+  its expert path through the real engine).
+  Still open: 154 engine-run lessons (cardiology's other 16, critical care, emergency medicine,
+  neonatology, neurology, obstetrics, pediatrics, respiratory medicine and toxicology, plus
+  endocrine's DKA resolution and HHS osmolality). They need only their tables, but at about
+  120 bytes of Brotli per lesson they need roughly 18 KB, and the precache has about 3 KB left:
+  raising the ceiling or cutting bytes elsewhere is the maintainer's call. Then the table becomes
+  required for the `state_transition` class.
 - [ ] Gate the panel behind reveal conditions: it names only observed evidence before reveal.
 - [ ] Test over the full catalog that every reachable state answers "why" with a source or a
   convention label, and that no hidden-diagnosis term appears before reveal.

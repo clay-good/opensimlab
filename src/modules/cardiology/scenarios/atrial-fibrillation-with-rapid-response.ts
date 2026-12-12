@@ -48,6 +48,23 @@ export const ATRIAL_FIBRILLATION_WITH_RAPID_RESPONSE: Scenario = {
     { id: 'af-rvr-boundary', type: 'narrative', target: 'atrial-fibrillation-with-rapid-response-boundary',
       atTick: 0, severity: 'advisory', message: 'Reconcile rhythm and stability before acting on rate. Review symptom and rhythm duration, prior AF, medications and adherence, ventricular function, comorbidities, and acute contributors. Record patient-specific rate-control intent using hemodynamics, ventricular function, contraindications, and symptoms without selecting an agent, dose, or universal target. Review validated thromboembolic risk, bleeding context, preferences, and cardioversion implications on a separate lane; rate improvement does not remove AF or stroke-prevention questions. Then reassess the fixed lower-rate response and record monitoring, change triggers, ownership, and follow-up. The screen does not acquire or interpret an ECG or test, calculate a score, diagnose, prescribe or deliver medication, select a rate or rhythm agent, perform cardioversion, determine anticoagulation or cardioversion eligibility, disposition, prognosis, or outcome.' },
   ],
+  // The engine runs this lesson; it logs each step as `af-rvr-<event>-<tick>`, which the Why panel reads.
+  // Every state is an Open Sim Lab teaching convention, as the lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Stable atrial fibrillation with a fast ventricular rate', teachingConvention: true },
+    transitions: [
+      { eventId: 'stability-reconciled', to: 'Rhythm and current stability reconciled',
+        trigger: 'The learner reconciled the reported rhythm with the patient’s current stability.', teachingConvention: true },
+      { eventId: 'context-reviewed', to: 'Duration, history and triggers reviewed; duration uncertain',
+        trigger: 'The learner reviewed how long it has lasted, the history, ventricular function and triggers.', teachingConvention: true },
+      { eventId: 'rate-intent-recorded', to: 'Patient-specific rate-control intent recorded',
+        trigger: 'The learner recorded bounded acute rate-control intent for the qualified team.', teachingConvention: true },
+      { eventId: 'stroke-prevention-recorded', to: 'Stroke prevention and cardioversion context reviewed',
+        trigger: 'The learner reviewed thromboembolic risk, bleeding, preference and cardioversion context.', teachingConvention: true },
+      { eventId: 'trajectory-reassessed', to: 'Reassessed: rate slower, follow-up owned',
+        trigger: 'The learner reassessed the trajectory and recorded who owns follow-up.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'af-rvr-stability', objectiveId: 'reconcile-af-rvr-rhythm-and-stability', question: 'Which authored findings support stable rapid AF, and which changes would make it unstable?' },
     { id: 'af-rvr-context', objectiveId: 'review-af-rvr-context-and-triggers', question: 'How did uncertain duration, prior history, ventricular function, and contributor review shape the plan?' },

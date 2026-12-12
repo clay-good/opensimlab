@@ -18,6 +18,8 @@ import { INFECTIOUS_DISEASE_SCENARIOS } from '../../src/modules/infectious-disea
 import { MEDICAL_SURGICAL_NURSING_SCENARIOS } from '../../src/modules/medical-surgical-nursing/scenarios';
 import { ONCOLOGY_SCENARIOS } from '../../src/modules/oncology/scenarios';
 import { RENAL_ELECTROLYTE_SCENARIOS } from '../../src/modules/renal-electrolyte/scenarios';
+import { CARDIOLOGY_SCENARIOS } from '../../src/modules/cardiology/scenarios';
+import { AF_RVR_FIXTURES } from '../../src/modules/cardiology/af-rvr-fixtures';
 import { ENDOCRINE_METABOLIC_SCENARIOS } from '../../src/modules/endocrine-metabolic/scenarios';
 import { UNSPOKEN_DOUBT_FIXTURES } from '../../src/modules/surgery-trauma/unspoken-doubt-fixtures';
 import { UNSPOKEN_DOUBT_TAKEOVER_TICKS } from '../../src/modules/surgery-trauma/unspoken-doubt';
@@ -167,6 +169,45 @@ describe('the declared tables', () => {
         expect(sources, `${scenario.metadata.id}/${row.eventId}`).toContain(cited);
       }
     }
+  });
+});
+
+/**
+ * Lessons the shared engine runs itself, with no lesson class. The engine logs their steps as
+ * `<prefix>-<event>-<tick>`, the same shape the panel reads, so a table is all they need.
+ */
+const ENGINE_DRIVEN = [
+  { scenario: CARDIOLOGY_SCENARIOS.find((entry) => entry.metadata.id === AF_RVR_FIXTURES.scenarioId)!, prefix: 'af-rvr' },
+];
+
+describe('engine-driven lessons', () => {
+  const engine = readFileSync('src/modules/anesthesia/engine.ts', 'utf8');
+
+  it.each(ENGINE_DRIVEN.map((entry) => [entry.scenario.metadata.id, entry] as const))(
+    '%s declares every step the engine logs for it, and nothing else', (_, { scenario, prefix }) => {
+      expect(validateScenario(scenario).filter((error) => error.pointer.startsWith('/stateTransitions'))).toEqual([]);
+      const logged = [...engine.matchAll(new RegExp(`\`${prefix}-([a-z-]+)-\\$\\{this\\.currentTick\\}\``, 'g'))]
+        .map((match) => match[1]!).filter((id) => !id.endsWith('refused'));
+      expect(logged.length).toBeGreaterThan(0);
+      expect(scenario.stateTransitions!.transitions.map((row) => row.eventId).sort()).toEqual([...new Set(logged)].sort());
+    });
+
+  it('follows the af-rvr expert run through the real engine to its last step', () => {
+    const scenario = ENGINE_DRIVEN[0]!.scenario;
+    const engine = new AnesthesiaEngine({ scenario, seed: AF_RVR_FIXTURES.seed, practiceRegion: 'US' });
+    const log: EngineEvent[] = [];
+    const actions = AF_RVR_FIXTURES.expert;
+    let next = 0;
+    for (let tick = 0; tick <= 10; tick += 1) {
+      while (actions[next]?.[0] === tick) {
+        engine.apply({ type: 'af-rvr-response', payload: { action: actions[next]![1] }, tick } as never);
+        next += 1;
+      }
+      log.push(...engine.step().events);
+    }
+    const record = transitionRecord(scenario.stateTransitions!, log);
+    expect(record.state).toBe('Reassessed: rate slower, follow-up owned');
+    expect(record.previous).toBe('Stroke prevention and cardioversion context reviewed');
   });
 });
 
