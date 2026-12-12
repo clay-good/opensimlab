@@ -44,8 +44,17 @@ export function rapidCycleStatus(
   tick: number,
 ): RapidCycleStatus {
   const closes = point.atTick + point.windowTicks;
-  const steps = actions.filter((action) => isTheStep(point, action)
-    && action.tick >= point.atTick && action.tick <= closes);
+  const inWindow = actions.filter((action) => action.tick >= point.atTick && action.tick <= closes);
+  if (point.cumulativeSettings) {
+    let settings: Readonly<Record<string, unknown>> = {};
+    for (const action of inWindow.filter((entry) => entry.type === point.actionType)
+      .sort((a, b) => a.tick - b.tick)) {
+      settings = { ...settings, ...action.payload };
+      if (isTheStep(point, { type: action.type, payload: settings })) return 'landed';
+    }
+    return tick > closes ? 'missed' : 'waiting';
+  }
+  const steps = inWindow.filter((action) => isTheStep(point, action));
   const totalled = Object.entries(point.windowSumAtLeast ?? {}).every(([field, minimum]) =>
     steps.reduce((sum, action) => {
       const value = action.payload?.[field];

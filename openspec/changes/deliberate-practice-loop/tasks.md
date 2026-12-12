@@ -234,7 +234,10 @@ its own, none changes the engine, and none produces a score.
   exactly and as a minimum. The high-spinal lesson's breathing objective, "at least 95% inspired
   oxygen with active breath delivery within 60 seconds", is now rehearsed with
   `actionPayload: { delivering: true }` and `actionAtLeast: { fio2: 0.95 }`, so a learner on 100%
-  lands it and one on 90% does not. A cumulative measure was the same kind of gap: a point may
+  lands it and one on 90% does not. It also declares `cumulativeSettings: true`, because a
+  ventilator action may carry only some fields: a learner who starts delivery and then raises the
+  oxygen meets the objective, which reads the settings in effect, and the first version of this
+  point would have told them they missed it. A cumulative measure was the same kind of gap: a point may
   also declare `windowSumAtLeast`, a total over the matching actions inside the window, so
   anaphylaxis's "at least 1,000 mL of balanced crystalloid within 120 seconds" is rehearsed and two
   500 mL boluses land it as the objective does. Four measures remain, each still named with its

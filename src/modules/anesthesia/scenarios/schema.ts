@@ -286,6 +286,8 @@ export const SCENARIO_SCHEMA: SchemaNode = {
             description: 'Payload fields the landing action must carry, where the type alone is not the step. The semantic check holds each value to a string, number or boolean.' },
           actionAtLeast: { type: 'object', additionalProperties: true,
             description: 'Numeric payload fields the landing action must meet or exceed, for an objective that measures a threshold. A field may not also appear in actionPayload.' },
+          cumulativeSettings: { type: 'boolean',
+            description: 'Match the settings in effect, built up over the window\'s actions of this type in order, rather than any one action.' },
           windowSumAtLeast: { type: 'object', additionalProperties: true,
             description: 'Numeric payload fields whose total over every matching action inside the window must meet or exceed the minimum, for an objective that measures a cumulative amount.' },
           directive: STRING_FIELD('The directive line shown when the window closes, at most 160 characters.', 10),
@@ -614,6 +616,14 @@ export function validateScenarioSemantics(scenario: unknown): ValidationError[] 
             message: `Rapid-cycle point "${String(point.id)}" matches "${field}" exactly and as a total. Declare one.` });
         }
       }
+    }
+    if (point.cumulativeSettings !== undefined && point.cumulativeSettings !== true) {
+      errors.push({ pointer: `${pointer}/cumulativeSettings`, rule: 'type',
+        message: `Rapid-cycle point "${String(point.id)}" sets cumulativeSettings to something other than true. Leave it out to match one action.` });
+    }
+    if (point.cumulativeSettings !== undefined && point.windowSumAtLeast !== undefined) {
+      errors.push({ pointer: `${pointer}/cumulativeSettings`, rule: 'conflict',
+        message: `Rapid-cycle point "${String(point.id)}" reads settings in effect and totals across actions. A setting is replaced, not added: declare one.` });
     }
     // A cycle restores one fixed tick, so it only fits a lesson whose crisis is scheduled.
     // An event at tick 0 is not restorable — the engine has to step once before the state

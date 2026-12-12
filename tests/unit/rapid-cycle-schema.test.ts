@@ -46,6 +46,12 @@ describe('rapid-cycle decision points', () => {
       actionPayload: { fio2: 1 }, actionAtLeast: { fio2: 0.95 },
     }), 'conflict'],
     ['an empty total', point({ windowSumAtLeast: {} }), 'minProperties'],
+    ['settings in effect declared false', point({
+      cumulativeSettings: false as unknown as true,
+    }), 'type'],
+    ['settings in effect read as a total', point({
+      cumulativeSettings: true, windowSumAtLeast: { volumeMl: 1000 },
+    }), 'conflict'],
     ['a total that is not positive', point({ windowSumAtLeast: { volumeMl: 0 } }), 'type'],
     ['a field matched exactly and as a total', point({
       actionPayload: { volumeMl: 500 }, windowSumAtLeast: { volumeMl: 1000 },
@@ -71,6 +77,28 @@ describe('rapid-cycle decision points', () => {
     expect(isTheStep(threshold, ventilate('1'))).toBe(false);
     expect(isTheStep(threshold, ventilate(1, false))).toBe(false);
     expect(isTheStep(threshold, { type: 'oxygen', payload: { fio2: 1, delivering: true } })).toBe(false);
+  });
+
+  it('reads settings in effect when they arrive in separate actions', () => {
+    const settings = point({ actionPayload: { delivering: true }, actionAtLeast: { fio2: 0.95 },
+      cumulativeSettings: true });
+    expect(validateScenario(withPoints([settings]))).toEqual([]);
+    const vent = (tick: number, payload: Record<string, unknown>) => ({ tick, type: 'ventilator', payload });
+    const closes = settings.atTick + settings.windowTicks;
+    // Delivery first, oxygen second: the objective is met, so the cycle lands.
+    expect(rapidCycleStatus(settings, [vent(3010, { delivering: true }), vent(3100, { fio2: 1 })], closes + 1))
+      .toBe('landed');
+    // Without the flag, neither action alone is the step.
+    const { cumulativeSettings: _, ...perAction } = settings;
+    expect(rapidCycleStatus(perAction, [vent(3010, { delivering: true }), vent(3100, { fio2: 1 })], closes + 1))
+      .toBe('missed');
+    // A later action that turns delivery off before the oxygen arrives leaves it incomplete.
+    expect(rapidCycleStatus(settings,
+      [vent(3010, { delivering: true }), vent(3050, { delivering: false }), vent(3100, { fio2: 1 })], closes + 1))
+      .toBe('missed');
+    // Only settings made inside the window count.
+    expect(rapidCycleStatus(settings, [vent(2990, { delivering: true }), vent(3100, { fio2: 1 })], closes + 1))
+      .toBe('missed');
   });
 
   it('lands a total only when the matching actions inside the window reach it', () => {

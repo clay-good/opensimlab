@@ -132,6 +132,13 @@ both. A sum across several actions (two 500 mL boluses toward "at least 1,000 mL
 threshold on one action: declare it in `windowSumAtLeast`, and the cycle lands once the actions
 the other matchers accept, inside the window, add up to it.
 
+Some actions set state rather than deliver something, and a learner may set their fields one at
+a time: a `ventilator` action can carry only `fio2`, or only `delivering`. When the objective
+measures the settings in effect, declare `cumulativeSettings: true`. The matchers then read the
+settings built up over the window's actions of that type, in order, so delivery first and oxygen
+second lands the cycle, as it meets the objective. It cannot be combined with
+`windowSumAtLeast`: a setting is replaced, not added.
+
 Name an `actionType` the lesson actually sends. The engine drops an unknown action silently, so
 a typo leaves a cycle that can only ever end in its directive.
 `tests/unit/rapid-cycle-coverage.test.ts` holds every declared point against its lesson's expert

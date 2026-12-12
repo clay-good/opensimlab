@@ -237,6 +237,16 @@ export interface ScenarioRapidCycle {
    * over the actions the other matchers accept, and only inside the window.
    */
   readonly windowSumAtLeast?: Readonly<Record<string, number>>;
+  /**
+   * The action type sets state, and its fields may arrive in separate actions.
+   *
+   * A ventilator action can carry only `fio2`, or only `delivering`. A learner who
+   * starts breath delivery and then raises the oxygen has the settings the
+   * objective measures, though no single action carries both. With this set, the
+   * matchers read the settings in effect, built up over the window's actions of
+   * this type in order, and the cycle lands at the first action that completes them.
+   */
+  readonly cumulativeSettings?: true;
   /** Shown when the window closes: at most 160 characters. */
   readonly directive: string;
   /** Where the directive comes from in the scenario's sources. */
