@@ -200,8 +200,18 @@
 
 ## 4. Offline, translation, and budget
 
-- [ ] Explainers and cards ship in the module's domain pack, not the shell; measure against the
+- [x] Explainers and cards ship in the module's domain pack, not the shell; measure against the
   precache and interactive budgets in Brotli and record the headroom used.
+  Each module's six explainers are bundled once, in that module's route chunk (anesthesia's ten in
+  a chunk of their own), and never in the entry graph, even though the registry imports all of
+  them for the review pages. `tests/unit/module-chunking.test.ts` holds that against the built
+  `dist`. Measured 2026-12-12 by removing the explainer source from each built chunk and
+  re-compressing: the 100 explainers cost 36.7 KB of Brotli in the first-visit precache, 1.8 to
+  2.8 KB a module, which is also all one module adds to its own interactive cockpit graph.
+  Anesthesia's three drug cards are their own 2.4 KB chunk, outside the entry graph. The precache
+  now stands at 2,034.9 of 2,048 KB, so the knowledge layer is about a quarter of the 134 KB
+  that was free on 2026-11-14; the rest is not attributed here. With 13 KB left, the next
+  lesson is likely to need bytes found elsewhere first.
 - [ ] Externalise all explainer and card strings into the translation catalogs.
   Not done, deliberately, and worth deciding before anyone does it. The catalog's own rule
   (`src/platform/i18n/catalog.ts`) is that clinical content never enters an interface catalog: it

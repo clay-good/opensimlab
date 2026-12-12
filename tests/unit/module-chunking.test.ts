@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { availableModules } from '@platform/modules/registry';
+import { MODULE_EXPLAINERS } from '@platform/knowledge/explainer-registry';
 import { manifestAssetPaths } from '../../scripts/check-budgets';
 
 const dist = join(process.cwd(), 'dist');
@@ -61,6 +62,27 @@ describe('Requirement: One Module Downloads One Catalogue', () => {
         expect(graph.some((path) => contains(path, needle)),
           `${other} downloads ${moduleId}'s catalogue`).toBe(false);
       }
+    }
+  });
+
+  it('Scenario: a module\'s explainers ship in its own pack, once, and never in the shell', () => {
+    // knowledge-layer → "explainers and cards ship in the module's domain pack, not the shell".
+    // The registry imports every module's set for the review pages, which could have pulled all
+    // of them into a shared chunk; this holds each set beside its own lessons instead. Measured
+    // 2026-12-12 with all sixteen sets authored: 100 explainers cost 36.7 KB of Brotli in the
+    // first-visit precache, between 1.8 and 2.8 KB a module, and none is duplicated.
+    const assets = Object.values(manifest).map((chunk) => (chunk as { file: string }).file);
+    const read = (path: string) => { try { return readFileSync(join(dist, path), 'utf8'); } catch { return ''; } };
+    const entry = [...manifestAssetPaths(manifest, [ENTRY])];
+    for (const { moduleId, explainers } of MODULE_EXPLAINERS) {
+      // A run of plain prose, so the bundler's escaping of curly quotes cannot hide a match.
+      const needle = explainers.map((explainer) => /[A-Za-z ,]{32,}/.exec(explainer.body)?.[0]).find(Boolean)!;
+      expect(needle, `${moduleId} has no plain-prose run to look for`).toBeTruthy();
+      const holding = [...new Set(assets)].filter((path) => read(path).includes(needle));
+      expect(holding, `${moduleId}'s explainers are bundled ${holding.length} times`).toHaveLength(1);
+      expect(entry, `${moduleId}'s explainers are in the shell`).not.toContain(holding[0]);
+      expect([...manifestAssetPaths(manifest, [ENTRY, routeKey(moduleId)])], `${moduleId} lost its own explainers`)
+        .toContain(holding[0]);
     }
   });
 
