@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isRecognitionObjective, validateScenario } from '@anesthesia/scenarios/schema';
 import { ROUTINE_INDUCTION } from '@anesthesia/scenarios/routine-induction';
 import type { Scenario, ScenarioRapidCycle } from '@anesthesia/scenarios/types';
+import { isTheStep } from '@anesthesia/catalog/rapid-cycle';
 
 const objective = ROUTINE_INDUCTION.metadata.objectives.find((entry) => !isRecognitionObjective(entry.id))!;
 const point = (overrides: Partial<ScenarioRapidCycle> = {}): ScenarioRapidCycle => ({
@@ -37,6 +38,13 @@ describe('rapid-cycle decision points', () => {
     ['a payload matcher against an object', point({
       actionPayload: { action: { nested: true } } as unknown as Record<string, string>,
     }), 'type'],
+    ['an empty threshold', point({ actionAtLeast: {} }), 'minProperties'],
+    ['a threshold that is not a number', point({
+      actionAtLeast: { fio2: '0.95' } as unknown as Record<string, number>,
+    }), 'type'],
+    ['a field matched exactly and as a minimum', point({
+      actionPayload: { fio2: 1 }, actionAtLeast: { fio2: 0.95 },
+    }), 'conflict'],
   ])('refuses %s', (_, candidate, rule) => {
     expect(rules(candidate)).toContain(rule);
   });
@@ -45,6 +53,19 @@ describe('rapid-cycle decision points', () => {
     expect(validateScenario(withPoints([point({
       actionPayload: { action: 'level-zero', units: 2, confirmed: true },
     })]))).toEqual([]);
+  });
+
+  it('lands a threshold at or above its minimum, and only a number does', () => {
+    const threshold = point({ actionPayload: { delivering: true }, actionAtLeast: { fio2: 0.95 } });
+    expect(validateScenario(withPoints([threshold]))).toEqual([]);
+    const ventilate = (fio2: unknown, delivering = true) =>
+      ({ type: 'ventilator', payload: { delivering, fio2 } });
+    expect(isTheStep(threshold, ventilate(1))).toBe(true);
+    expect(isTheStep(threshold, ventilate(0.95))).toBe(true);
+    expect(isTheStep(threshold, ventilate(0.9))).toBe(false);
+    expect(isTheStep(threshold, ventilate('1'))).toBe(false);
+    expect(isTheStep(threshold, ventilate(1, false))).toBe(false);
+    expect(isTheStep(threshold, { type: 'oxygen', payload: { fio2: 1, delivering: true } })).toBe(false);
   });
 
   it('allows the one offset a tick-0 event needs, because tick 0 cannot be restored', () => {

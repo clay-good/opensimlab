@@ -284,6 +284,8 @@ export const SCENARIO_SCHEMA: SchemaNode = {
           actionType: { type: 'string', description: 'The learner action type that lands the step.', pattern: '^[a-z0-9-]+$' },
           actionPayload: { type: 'object', additionalProperties: true,
             description: 'Payload fields the landing action must carry, where the type alone is not the step. The semantic check holds each value to a string, number or boolean.' },
+          actionAtLeast: { type: 'object', additionalProperties: true,
+            description: 'Numeric payload fields the landing action must meet or exceed, for an objective that measures a threshold. A field may not also appear in actionPayload.' },
           directive: STRING_FIELD('The directive line shown when the window closes, at most 160 characters.', 10),
           sourceLocator: STRING_FIELD('Where the directive comes from in the scenario sources.', 10),
           cycleCap: { type: 'integer', description: 'Cycles before the rehearsal ends.', minimum: 3, maximum: 6 },
@@ -574,6 +576,23 @@ export function validateScenarioSemantics(scenario: unknown): ValidationError[] 
         if (!['string', 'number', 'boolean'].includes(typeof value)) {
           errors.push({ pointer: `${pointer}/actionPayload/${field}`, rule: 'type',
             message: `Rapid-cycle point "${String(point.id)}" matches payload field "${field}" against a ${typeof value}. An action payload carries strings, numbers and booleans.` });
+        }
+      }
+    }
+    if (point.actionAtLeast !== undefined) {
+      const thresholds = Object.entries(point.actionAtLeast as Record<string, unknown>);
+      if (thresholds.length === 0) {
+        errors.push({ pointer: `${pointer}/actionAtLeast`, rule: 'minProperties',
+          message: `Rapid-cycle point "${String(point.id)}" declares an empty threshold. Leave it out, or name the field and its minimum.` });
+      }
+      for (const [field, value] of thresholds) {
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+          errors.push({ pointer: `${pointer}/actionAtLeast/${field}`, rule: 'type',
+            message: `Rapid-cycle point "${String(point.id)}" holds "${field}" to a minimum that is not a finite number.` });
+        }
+        if (point.actionPayload !== undefined && field in (point.actionPayload as Record<string, unknown>)) {
+          errors.push({ pointer: `${pointer}/actionAtLeast/${field}`, rule: 'conflict',
+            message: `Rapid-cycle point "${String(point.id)}" matches "${field}" exactly and as a minimum. Declare one.` });
         }
       }
     }

@@ -219,6 +219,15 @@ export interface ScenarioRapidCycle {
    * having no cycle: it would tell a learner they had done the thing they had not.
    */
   readonly actionPayload?: Readonly<Record<string, string | number | boolean>>;
+  /**
+   * Numeric payload fields the landing action must meet or exceed.
+   *
+   * Some objectives measure a threshold rather than a value: "at least 95% inspired
+   * oxygen". An exact match on 0.95 would tell a learner who set 100% that they had
+   * missed the step their own objective scored as met, so a threshold is declared as
+   * one. A field may not appear here and in `actionPayload` at once.
+   */
+  readonly actionAtLeast?: Readonly<Record<string, number>>;
   /** Shown when the window closes: at most 160 characters. */
   readonly directive: string;
   /** Where the directive comes from in the scenario's sources. */

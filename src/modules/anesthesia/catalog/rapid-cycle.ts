@@ -17,14 +17,21 @@ export const RAPID_CYCLE_EVIDENCE = SESSION_MESSAGES['rapid-cycle.evidence'].tex
 
 export type RapidCycleStatus = 'waiting' | 'landed' | 'missed';
 
-/** An action that is the declared step: its type, and every payload field declared with it. */
-function isTheStep(
+/**
+ * An action that is the declared step: its type, every payload field declared
+ * with it, and every declared minimum met.
+ */
+export function isTheStep(
   point: ScenarioRapidCycle,
   action: { readonly type: string; readonly payload?: Readonly<Record<string, unknown>> },
 ): boolean {
   if (action.type !== point.actionType) return false;
   return Object.entries(point.actionPayload ?? {})
-    .every(([field, value]) => action.payload?.[field] === value);
+    .every(([field, value]) => action.payload?.[field] === value)
+    && Object.entries(point.actionAtLeast ?? {}).every(([field, minimum]) => {
+      const value = action.payload?.[field];
+      return typeof value === 'number' && value >= minimum;
+    });
 }
 
 /** Whether the expected action has landed inside the window, is still possible, or was missed. */

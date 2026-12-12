@@ -102,6 +102,14 @@ export const HIGH_SPINAL_AFTER_EPIDURAL_TOP_UP: Scenario = {
       sourceLocator: 'Obstetric Anaesthetists Association Quick Reference Handbook, section 2-7, high central neuraxial block',
       cycleCap: 4,
     },
+    {
+      id: 'breath-delivery-within-sixty-seconds', objectiveId: 'support-high-spinal-breathing',
+      atTick: 600, windowTicks: 600, actionType: 'ventilator',
+      actionPayload: { delivering: true }, actionAtLeast: { fio2: 0.95 },
+      directive: 'Breathing is failing as the block climbs: deliver breaths on high inspired oxygen. This lesson looks for that within 60 seconds.',
+      sourceLocator: 'Obstetric Anaesthetists Association Quick Reference Handbook, section 2-7, high central neuraxial block',
+      cycleCap: 4,
+    },
   ],
   debrief: { rubric: [
     {

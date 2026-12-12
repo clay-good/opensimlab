@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest';
 import type { LearnerAction } from '@platform/kernel/protocol';
 import type { Scenario } from '@anesthesia/scenarios/types';
 import { isRecognitionObjective, validateScenario } from '@anesthesia/scenarios/schema';
-import { rapidCycleMaturitySubjects, rapidCycleStatus } from '@anesthesia/catalog/rapid-cycle';
+import { isTheStep, rapidCycleMaturitySubjects, rapidCycleStatus } from '@anesthesia/catalog/rapid-cycle';
 import { SCENARIOS } from '@anesthesia/scenarios';
 import { EMERGENCY_MEDICINE_SCENARIOS } from '../../src/modules/emergency-medicine/scenarios';
 import { CRITICAL_CARE_SCENARIOS } from '../../src/modules/critical-care/scenarios';
@@ -169,9 +169,6 @@ describe('rapid-cycle coverage of timed protocol steps', () => {
       + 'reaches the patient, so no fixed tick restores it. It needs an event-relative point.',
     'early-malignant-hyperthermia-during-volatile-anesthesia:give-initial-dantrolene':
       'Same lesson, same reason: the window runs from a moment the learner\'s own actions set.',
-    'high-spinal-after-epidural-top-up:support-high-spinal-breathing':
-      'The measure is a threshold - at least 95% inspired oxygen with active delivery - and the '
-      + 'matcher tests equality, so a learner on 96% would land the objective and miss the cycle.',
     'high-spinal-after-epidural-top-up:support-high-spinal-circulation':
       'Two actions in one measure: a crystalloid bolus in a range AND a listed ephedrine bolus. '
       + 'A point lands on one action, and either half alone would close it falsely.',
@@ -190,7 +187,7 @@ describe('rapid-cycle coverage of timed protocol steps', () => {
     for (const reason of Object.values(NOT_REHEARSABLE)) {
       expect(reason.length).toBeGreaterThan(80);
     }
-    expect(rehearsed.size).toBe(34);
+    expect(rehearsed.size).toBe(35);
   });
 });
 
@@ -208,15 +205,13 @@ describe('authored rapid-cycle points', () => {
       expect(rapidCycleStatus(point, expert, closes + 1)).toBe('landed');
       // Not merely present somewhere in the run: the window is what it claims, and a
       // declared payload has to be the one the expert path actually sent.
-      expect(expert.some((action) => action.type === point.actionType
-        && action.tick >= point.atTick && action.tick <= closes
-        && Object.entries(point.actionPayload ?? {})
-          .every(([field, value]) => action.payload?.[field] === value))).toBe(true);
+      expect(expert.some((action) => action.tick >= point.atTick && action.tick <= closes
+        && isTheStep(point, action))).toBe(true);
       // A point whose action type reaches the window more than once has to say which of them
       // is the step, or the other one could close the cycle. Outside the window nothing can.
       const inWindow = expert.filter((action) => action.type === point.actionType
         && action.tick >= point.atTick && action.tick <= closes);
-      if (inWindow.length > 1) expect(point.actionPayload).toBeDefined();
+      if (inWindow.length > 1) expect(point.actionPayload ?? point.actionAtLeast).toBeDefined();
     },
   );
 

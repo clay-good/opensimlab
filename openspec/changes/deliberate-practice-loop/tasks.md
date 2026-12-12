@@ -228,18 +228,29 @@ its own, none changes the engine, and none produces a score.
   count, because a count cannot be checked: it says nothing about which steps are missing, so a
   step that becomes rehearsable stays unrehearsed and a step that never should be looks like a
   backlog item.
-- [ ] Build test: every timed-protocol objective has at least one rapid-cycle decision point.
-  Not yet: 12 of the 47 timed measures in the catalogue are rehearsed, so a build gate would fail
-  every build. Eleven lessons with timed measures remain, and the inventory behind them is in this
-  change's own history: of the 22 lessons that measure a window, malignant hyperthermia cannot
-  carry a fixed-tick point and the rest are ordinary authoring. What exists is `tests/unit/rapid-cycle-coverage.test.ts`, which holds every point
+  **Thirty-five now: the threshold was a format gap, and is closed.** A point may declare
+  `actionAtLeast`, numeric payload fields the landing action must meet or exceed, beside the exact
+  `actionPayload`. The validator refuses an empty threshold, a non-number, and a field held both
+  exactly and as a minimum. The high-spinal lesson's breathing objective, "at least 95% inspired
+  oxygen with active breath delivery within 60 seconds", is now rehearsed with
+  `actionPayload: { delivering: true }` and `actionAtLeast: { fio2: 0.95 }`, so a learner on 100%
+  lands it and one on 90% does not. Five measures remain, each still named with its reason: the
+  anaphylaxis volume is cumulative across boluses, which a one-action matcher cannot sum; the
+  high-spinal circulation measure needs two actions; coagulation reassessment runs from the
+  learner's own plasma; and malignant hyperthermia's two run from a moment the learner sets.
+- [x] Build test: every timed-protocol objective has at least one rapid-cycle decision point.
+  Built, with its exceptions named rather than waived. `tests/unit/rapid-cycle-coverage.test.ts`
+  requires every lesson that measures a window to declare a point unless it is in
+  `NOT_SCHEDULABLE` (malignant hyperthermia, with its reason held true by the test), and every
+  timed objective to be rehearsed unless it is in `NOT_REHEARSABLE`, which lists the five that a
+  fixed-tick, single-action point cannot serve and why. A new timed objective with no point fails
+  the build until it is rehearsed or named. 35 of 40 timed objectives are rehearsed. The same file holds every point
   that is authored against its own lesson: the declared action has to land inside the declared
   window on that lesson's expert reference path, the locator has to carry a year one of the
   lesson's own sources carries, the directive may not read as a verdict on the learner, and the
   set of lessons declaring points has to equal the set the test covers, so a new point cannot be
   added without one. The validator now also refuses an `atTick` the timeline does not schedule,
-  which is what stopped malignant hyperthermia being authored by hand into the wrong moment. The
-  gate this task asks for lands when authoring reaches the last schedulable lesson.
+  which is what stopped malignant hyperthermia being authored by hand into the wrong moment.
 
 ## 4. Reasoning notes
 
