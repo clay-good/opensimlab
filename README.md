@@ -113,14 +113,15 @@ that falls below it by name, and the
 [review-status page](https://opensimlab.com/review-status) counts explainers and intervention
 cards per module, zeros included.
 
-**A lesson without a physiology model still answers "why".** Surgery and trauma's ten lessons
-declare their states: where each opens, and every authored change after that. Opening the Why
-panel on any vital names the state the lesson is in, the state it left, what moved it and at
-what simulated time, and the log line the learner saw. It also says on whose authority the state
-holds: a source locator, or a plain label that it is an Open Sim Lab teaching convention. The
-scenario validator refuses a state with neither. Every surgery and trauma state carries the
-convention label, because those lessons say their presentation and team response are authored.
-The other 207 state-transition lessons do not declare tables yet.
+**A lesson without a physiology model still answers "why".** Surgery and trauma's and infectious
+disease's twenty lessons declare their states: where each opens, and every authored change after
+that. Opening the Why panel on any vital names the state the lesson is in, the state it left,
+what moved it and at what simulated time, and the log line the learner saw. It also says on
+whose authority the state holds: a source locator, or a plain label that it is an Open Sim Lab
+teaching convention. The scenario validator refuses a state with neither. Most of these states
+carry the convention label, because the lessons say their presentations are authored; the three
+that cite a source are published time ceilings and an imaging criterion. The other 197
+state-transition lessons do not declare tables yet.
 
 **It can be run in a room, not only alone.** Every lesson has a printable
 [facilitator guide](https://opensimlab.com/facilitator/anesthesia/scenario/routine-induction) at

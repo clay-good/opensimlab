@@ -50,6 +50,27 @@ export const MENINGOCOCCAL_SEPSIS_RECOGNITION_AND_ESCALATION: Scenario = {
     { id: 'meningococcal-sepsis-boundary', type: 'narrative', target: 'meningococcal-sepsis-boundary', atTick: 0,
       severity: 'warning', message: 'Reconcile the rash, perfusion, conscious level, laboratory evidence, and the whole patient; recognize a strongly suspected meningococcal pattern without diagnostic closure; record senior clinical decision-maker ownership, blood culture and whole-blood PCR sampling arranged so it does not delay care, and critical-care review of vasoactive and access needs; then review the timing and fluid boundary. The learner may record only bounded qualified-team antimicrobial and fluid intent; no agent, dose, route, preparation, access, infusion, bolus volume, oxygen setting, lumbar-puncture decision, imaging, source control, or contact prophylaxis is exposed. Petechiae are harder to see on brown, black, and tanned skin, so the whole body, conjunctivae, and soles are checked under good light, and the absence of a rash would not exclude the pattern. After elapsed simulated time without recorded antimicrobial and fluid intent, a strict fixed untreated contrast supplies heart rate 152/min, BP 76/36 mmHg, capillary refill 5 s, conscious level 10/15, lactate 6.8 mmol/L, and spreading purpura. Once intent is recorded, a strict fixed one-hour review instead supplies heart rate 144/min, BP 84/42 mmHg, lactate 4.4 mmol/L, platelets 84 x10^9/L, and a risen C-reactive protein of 96 mg/L; a rising C-reactive protein is expected with elapsed time and is not by itself treatment failure. That inadequate response requires alerting a consultant to attend in person, which is a distinct escalation from earlier telephone ownership. No individualized effect, treatment causality, source control, organism confirmation, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain antimicrobial selection and delivery, fluid volume, vasoactive and access decisions, lumbar puncture and imaging timing, source control, public-health notification, contact prophylaxis, and all treatment decisions. After another elapsed interval, hand off serial findings, delivered care, unresolved shock, the unconfirmed diagnosis, contact questions, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret monitoring, blood gas, laboratory, ECG, imaging, or another test; calculate a sepsis score; diagnose; select or deliver oxygen, a drug, dose, route, access, infusion, fluid volume, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, organism, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say;
+  // a row cites a source only where the change is a published rule rather than authored physiology.
+  stateTransitions: {
+    initial: { state: 'Strongly suspected meningococcal sepsis with a non-blanching rash', teachingConvention: true },
+    transitions: [
+      { eventId: 'antimicrobial-intent', to: 'Qualified-team antimicrobial intent recorded',
+        trigger: 'The learner recorded bounded intent for immediate empiric antimicrobial therapy by the qualified team.', teachingConvention: true },
+      { eventId: 'fluid-and-critical-care-intent', to: 'Qualified-team fluid and critical-care intent recorded',
+        trigger: 'The learner recorded bounded fluid and critical-care intent for the qualified team.', teachingConvention: true },
+      { eventId: 'clinical-deterioration', to: 'Untreated contrast: perfusion, mental state and rash worse',
+        trigger: 'Antimicrobial and fluid intent were not both recorded by 10 simulated minutes, so the authored untreated contrast arrived.', teachingConvention: true },
+      { eventId: 'response-checkpoint', to: 'One-hour response review due',
+        trigger: 'An hour after antimicrobial and fluid intent were both recorded, the authored response review became due.', teachingConvention: true },
+      { eventId: 'consultant-attendance', to: 'A consultant is attending in person',
+        trigger: 'After the one-hour review, the learner asked a consultant to attend in person.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'meningococcal-sepsis-trajectory', objectiveId: 'reconcile-infectious-disease-meningococcal-rash-perfusion-conscious-level-and-whole-patient', question: 'Which rash, perfusion, conscious-level, and laboratory findings established the trajectory?' },
     { id: 'meningococcal-sepsis-recognition', objectiveId: 'recognize-infectious-disease-meningococcal-pattern-without-single-marker-or-vaccination-closure', question: 'Why did an unimpressive C-reactive protein, leucopenia, and prior vaccination fail to exclude this pattern?' },

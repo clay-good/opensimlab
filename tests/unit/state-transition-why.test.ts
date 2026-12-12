@@ -5,7 +5,8 @@
  * label. Surgery and trauma's ten lessons are the pilot.
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { EngineEvent } from '@platform/kernel/protocol';
 import type { Scenario, ScenarioStateTransitions } from '@anesthesia/scenarios/types';
@@ -13,20 +14,39 @@ import { validateScenario } from '@anesthesia/scenarios/schema';
 import { AnesthesiaEngine } from '@anesthesia/engine';
 import { transitionRecord } from '@anesthesia/ui/transition-record';
 import { SURGERY_TRAUMA_SCENARIOS } from '../../src/modules/surgery-trauma/scenarios';
+import { INFECTIOUS_DISEASE_SCENARIOS } from '../../src/modules/infectious-disease/scenarios';
 import { UNSPOKEN_DOUBT_FIXTURES } from '../../src/modules/surgery-trauma/unspoken-doubt-fixtures';
 import { UNSPOKEN_DOUBT_TAKEOVER_TICKS } from '../../src/modules/surgery-trauma/unspoken-doubt';
 
-const LESSON_FILES: Record<string, string> = {
-  'deferred-step': 'deferred-step', 'known-label': 'known-label', 'negative-scan': 'negative-scan',
-  'quiet-chest': 'quiet-chest', 'rising-requirement': 'rising-requirement',
-  'third-attendance': 'third-attendance', 'transient-response': 'transient-response',
-  'unfinished-survey': 'unfinished-survey', 'unowned-delay': 'unowned-delay',
-  'unspoken-doubt': 'unspoken-doubt',
+/** The modules whose lessons declare tables so far, all of them, with their scenarios. */
+const COVERED: Record<string, readonly Scenario[]> = {
+  'surgery-trauma': SURGERY_TRAUMA_SCENARIOS,
+  'infectious-disease': INFECTIOUS_DISEASE_SCENARIOS,
 };
+const DECLARING = Object.entries(COVERED).flatMap(([module, scenarios]) =>
+  scenarios.map((scenario) => [module, scenario] as const));
 
-function lessonSource(scenario: Scenario) {
-  const lesson = Object.keys(LESSON_FILES).find((prefix) => scenario.metadata.id.startsWith(`${prefix}-`))!;
-  return readFileSync(`src/modules/surgery-trauma/${LESSON_FILES[lesson]}.ts`, 'utf8');
+/** The lesson class that runs a scenario: the one module file with `advance()` that names its id. */
+function lessonSource(module: string, scenario: Scenario) {
+  const dir = `src/modules/${module}`;
+  const matches = readdirSync(dir).filter((name) => name.endsWith('.ts'))
+    .map((name) => readFileSync(join(dir, name), 'utf8'))
+    .filter((source) => source.includes('\n  advance(tick') && source.includes(`'${scenario.metadata.id}'`));
+  expect(matches, scenario.metadata.id).toHaveLength(1);
+  return matches[0]!;
+}
+
+/**
+ * Every event that changes a lesson's state: the ids `advance()` emits, and the id an action
+ * emits right after it calls `change()`.
+ */
+function stateChangingEvents(source: string) {
+  const advance = source.slice(source.indexOf('\n  advance(tick'), source.indexOf('\n  apply(action'));
+  const apply = source.slice(source.indexOf('\n  apply(action'));
+  return [
+    ...[...advance.matchAll(/id: '([a-z-]+)'/g)].map((match) => match[1]!),
+    ...[...apply.matchAll(/this\.change\([^;]*;\s*\}\);\s*return emit\('([a-z-]+)'/g)].map((match) => match[1]!),
+  ];
 }
 
 function withTable(table: unknown): Scenario {
@@ -95,39 +115,51 @@ describe('the transition record', () => {
   });
 });
 
-describe('the surgery and trauma pilot', () => {
-  it('declares a table in every lesson, and every table validates', () => {
-    for (const scenario of SURGERY_TRAUMA_SCENARIOS) {
+describe('the declared tables', () => {
+  it.each(Object.keys(COVERED))('cover every lesson in %s, and every table validates', (module) => {
+    for (const scenario of COVERED[module]!) {
       expect(scenario.stateTransitions, scenario.metadata.id).toBeDefined();
       expect(validateScenario(scenario).filter((error) => error.pointer.startsWith('/stateTransitions')),
         scenario.metadata.id).toEqual([]);
     }
   });
 
-  // A row for an event the lesson never emits would leave the panel stuck in the state before.
-  it.each(SURGERY_TRAUMA_SCENARIOS.map((scenario) => [scenario.metadata.id, scenario] as const))(
+  // A row for an event the lesson never emits would leave the panel stuck in the state before;
+  // a state-changing event with no row would leave it naming a state the lesson has left.
+  it.each(DECLARING.map(([module, scenario]) => [scenario.metadata.id, module, scenario] as const))(
     '%s declares only events its lesson emits, and every state-changing one',
-    (_, scenario) => {
-      const source = lessonSource(scenario);
+    (_, module, scenario) => {
+      const source = lessonSource(module, scenario);
       const emitted = new Set([...source.matchAll(/(?:id: |emit\()'([a-z-]+)'/g)].map((match) => match[1]!));
       const declared = scenario.stateTransitions!.transitions.map((row) => row.eventId);
       for (const id of declared) expect(emitted, id).toContain(id);
-      // The lesson's own state changes are its timed events, which advance() emits with an id.
-      const advanceIds = [...source.slice(source.indexOf('advance(tick'), source.indexOf('apply(action'))
-        .matchAll(/id: '([a-z-]+)'/g)].map((match) => match[1]!);
-      expect(advanceIds.length).toBeGreaterThan(0);
-      for (const id of advanceIds) expect(declared, id).toContain(id);
+      const changing = stateChangingEvents(source);
+      expect(changing.length).toBeGreaterThan(0);
+      for (const id of changing) expect(declared, id).toContain(id);
       expect(declared).toContain('handoff');
     });
 
-  it('labels every authored state a teaching convention, as the lessons\' limitations say they are', () => {
-    for (const scenario of SURGERY_TRAUMA_SCENARIOS) {
-      const table = scenario.stateTransitions!;
-      expect(table.initial.teachingConvention, scenario.metadata.id).toBe(true);
-      for (const row of table.transitions) expect(row.teachingConvention, `${scenario.metadata.id}/${row.eventId}`).toBe(true);
+  // A lesson whose limitations say its presentation is authored cannot cite a source for its
+  // opening state; a source is for a published rule, such as a guideline's time ceiling.
+  it('labels every authored opening state a teaching convention', () => {
+    for (const [, scenario] of DECLARING) {
+      expect((scenario.metadata.limitations ?? []).some((id) => id.includes('are-authored')), scenario.metadata.id).toBe(true);
+      expect(scenario.stateTransitions!.initial.teachingConvention, scenario.metadata.id).toBe(true);
     }
   });
 
+  it('cites a source only for a row whose locator names a source the scenario declares', () => {
+    for (const [, scenario] of DECLARING) {
+      const sources = scenario.metadata.clinicalReview.sources.join(' ');
+      for (const row of scenario.stateTransitions!.transitions.filter((entry) => entry.sourceLocator)) {
+        const cited = row.sourceLocator!.split(/[ (:]/)[0]!;
+        expect(sources, `${scenario.metadata.id}/${row.eventId}`).toContain(cited);
+      }
+    }
+  });
+});
+
+describe('the surgery and trauma pilot through the real engine', () => {
   // The whole chain through the real engine, for the lesson whose clock is short enough to run.
   function run(actions: readonly (readonly [number, string])[], until: number) {
     const scenario = SURGERY_TRAUMA_SCENARIOS.find((entry) => entry.metadata.id === UNSPOKEN_DOUBT_FIXTURES.scenarioId)!;
