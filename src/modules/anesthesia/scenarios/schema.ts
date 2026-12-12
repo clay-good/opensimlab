@@ -286,6 +286,8 @@ export const SCENARIO_SCHEMA: SchemaNode = {
             description: 'Payload fields the landing action must carry, where the type alone is not the step. The semantic check holds each value to a string, number or boolean.' },
           actionAtLeast: { type: 'object', additionalProperties: true,
             description: 'Numeric payload fields the landing action must meet or exceed, for an objective that measures a threshold. A field may not also appear in actionPayload.' },
+          windowSumAtLeast: { type: 'object', additionalProperties: true,
+            description: 'Numeric payload fields whose total over every matching action inside the window must meet or exceed the minimum, for an objective that measures a cumulative amount.' },
           directive: STRING_FIELD('The directive line shown when the window closes, at most 160 characters.', 10),
           sourceLocator: STRING_FIELD('Where the directive comes from in the scenario sources.', 10),
           cycleCap: { type: 'integer', description: 'Cycles before the rehearsal ends.', minimum: 3, maximum: 6 },
@@ -593,6 +595,23 @@ export function validateScenarioSemantics(scenario: unknown): ValidationError[] 
         if (point.actionPayload !== undefined && field in (point.actionPayload as Record<string, unknown>)) {
           errors.push({ pointer: `${pointer}/actionAtLeast/${field}`, rule: 'conflict',
             message: `Rapid-cycle point "${String(point.id)}" matches "${field}" exactly and as a minimum. Declare one.` });
+        }
+      }
+    }
+    if (point.windowSumAtLeast !== undefined) {
+      const totals = Object.entries(point.windowSumAtLeast as Record<string, unknown>);
+      if (totals.length === 0) {
+        errors.push({ pointer: `${pointer}/windowSumAtLeast`, rule: 'minProperties',
+          message: `Rapid-cycle point "${String(point.id)}" declares an empty total. Leave it out, or name the field and its minimum.` });
+      }
+      for (const [field, value] of totals) {
+        if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+          errors.push({ pointer: `${pointer}/windowSumAtLeast/${field}`, rule: 'type',
+            message: `Rapid-cycle point "${String(point.id)}" holds the total of "${field}" to a minimum that is not a positive number.` });
+        }
+        if (point.actionPayload !== undefined && field in (point.actionPayload as Record<string, unknown>)) {
+          errors.push({ pointer: `${pointer}/windowSumAtLeast/${field}`, rule: 'conflict',
+            message: `Rapid-cycle point "${String(point.id)}" matches "${field}" exactly and as a total. Declare one.` });
         }
       }
     }

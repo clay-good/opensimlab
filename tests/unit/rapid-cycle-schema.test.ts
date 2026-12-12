@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isRecognitionObjective, validateScenario } from '@anesthesia/scenarios/schema';
 import { ROUTINE_INDUCTION } from '@anesthesia/scenarios/routine-induction';
 import type { Scenario, ScenarioRapidCycle } from '@anesthesia/scenarios/types';
-import { isTheStep } from '@anesthesia/catalog/rapid-cycle';
+import { isTheStep, rapidCycleStatus } from '@anesthesia/catalog/rapid-cycle';
 
 const objective = ROUTINE_INDUCTION.metadata.objectives.find((entry) => !isRecognitionObjective(entry.id))!;
 const point = (overrides: Partial<ScenarioRapidCycle> = {}): ScenarioRapidCycle => ({
@@ -45,6 +45,11 @@ describe('rapid-cycle decision points', () => {
     ['a field matched exactly and as a minimum', point({
       actionPayload: { fio2: 1 }, actionAtLeast: { fio2: 0.95 },
     }), 'conflict'],
+    ['an empty total', point({ windowSumAtLeast: {} }), 'minProperties'],
+    ['a total that is not positive', point({ windowSumAtLeast: { volumeMl: 0 } }), 'type'],
+    ['a field matched exactly and as a total', point({
+      actionPayload: { volumeMl: 500 }, windowSumAtLeast: { volumeMl: 1000 },
+    }), 'conflict'],
   ])('refuses %s', (_, candidate, rule) => {
     expect(rules(candidate)).toContain(rule);
   });
@@ -66,6 +71,25 @@ describe('rapid-cycle decision points', () => {
     expect(isTheStep(threshold, ventilate('1'))).toBe(false);
     expect(isTheStep(threshold, ventilate(1, false))).toBe(false);
     expect(isTheStep(threshold, { type: 'oxygen', payload: { fio2: 1, delivering: true } })).toBe(false);
+  });
+
+  it('lands a total only when the matching actions inside the window reach it', () => {
+    const total = point({ actionType: 'fluid', actionPayload: { fluidId: 'balanced-crystalloid' },
+      windowSumAtLeast: { volumeMl: 1000 } });
+    expect(validateScenario(withPoints([total]))).toEqual([]);
+    const fluid = (tick: number, volumeMl: number, fluidId = 'balanced-crystalloid') =>
+      ({ tick, type: 'fluid', payload: { fluidId, volumeMl } });
+    const closes = total.atTick + total.windowTicks;
+    // Two halves inside the window are the litre the objective asks for.
+    expect(rapidCycleStatus(total, [fluid(3010, 500), fluid(3100, 500)], closes + 1)).toBe('landed');
+    expect(rapidCycleStatus(total, [fluid(3010, 1000)], closes + 1)).toBe('landed');
+    // Half a litre is still waiting while the window is open, and missed once it closes.
+    expect(rapidCycleStatus(total, [fluid(3010, 500)], 3050)).toBe('waiting');
+    expect(rapidCycleStatus(total, [fluid(3010, 500)], closes + 1)).toBe('missed');
+    // Volume before the window, after it, or of another fluid does not count toward it.
+    expect(rapidCycleStatus(total, [fluid(2990, 500), fluid(3010, 500)], closes + 1)).toBe('missed');
+    expect(rapidCycleStatus(total, [fluid(3010, 500), fluid(closes + 1, 500)], closes + 2)).toBe('missed');
+    expect(rapidCycleStatus(total, [fluid(3010, 500), fluid(3100, 500, 'saline')], closes + 1)).toBe('missed');
   });
 
   it('allows the one offset a tick-0 event needs, because tick 0 cannot be restored', () => {

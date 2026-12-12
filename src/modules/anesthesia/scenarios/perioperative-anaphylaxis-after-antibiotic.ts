@@ -116,6 +116,14 @@ export const PERIOPERATIVE_ANAPHYLAXIS_AFTER_ANTIBIOTIC: Scenario = {
       sourceLocator: 'Resuscitation Council UK 2024, emergency treatment of peri-operative anaphylaxis: intravenous adrenaline first',
       cycleCap: 4,
     },
+    {
+      id: 'crystalloid-within-two-minutes', objectiveId: 'support-anaphylaxis-circulation',
+      atTick: 1800, windowTicks: 1200, actionType: 'fluid',
+      actionPayload: { fluidId: 'balanced-crystalloid' }, windowSumAtLeast: { volumeMl: 1000 },
+      directive: 'Vasodilation and leak after an antibiotic: run in balanced crystalloid now. This lesson looks for a litre in total within 120 seconds.',
+      sourceLocator: 'Resuscitation Council UK 2024, emergency treatment of peri-operative anaphylaxis: rapid intravenous crystalloid',
+      cycleCap: 4,
+    },
   ],
   debrief: { rubric: [
     {

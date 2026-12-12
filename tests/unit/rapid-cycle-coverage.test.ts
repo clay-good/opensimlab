@@ -160,10 +160,6 @@ describe('rapid-cycle coverage of timed protocol steps', () => {
    * the reason has to stay true.
    */
   const NOT_REHEARSABLE: Readonly<Record<string, string>> = {
-    'perioperative-anaphylaxis-after-antibiotic:support-anaphylaxis-circulation':
-      'The measure is a cumulative volume - at least 1,000 mL within 120 seconds - and a point '
-      + 'matches one action\'s fields for equality. A learner giving two 500 mL boluses meets the '
-      + 'objective and would be told by the cycle that they had missed it.',
     'early-malignant-hyperthermia-during-volatile-anesthesia:stop-trigger-and-hyperventilate':
       'Its moment is the first modeled rigidity, which begins whenever the learner\'s own volatile '
       + 'reaches the patient, so no fixed tick restores it. It needs an event-relative point.',
@@ -187,7 +183,7 @@ describe('rapid-cycle coverage of timed protocol steps', () => {
     for (const reason of Object.values(NOT_REHEARSABLE)) {
       expect(reason.length).toBeGreaterThan(80);
     }
-    expect(rehearsed.size).toBe(35);
+    expect(rehearsed.size).toBe(36);
   });
 });
 

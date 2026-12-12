@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "moduleId": "anesthesia",
-  "recordCount": 83,
+  "recordCount": 84,
   "records": [
     {
       "recordId": "scenario:routine-induction@0.1.0",
@@ -649,6 +649,17 @@
       "evidence": [
         "/catalog/anesthesia-completion-audit.json#perioperative-anaphylaxis-after-antibiotic@0.1.0",
         "Resuscitation Council UK 2024, emergency treatment of peri-operative anaphylaxis: intravenous adrenaline first"
+      ]
+    },
+    {
+      "recordId": "tutor-rule:perioperative-anaphylaxis-after-antibiotic-crystalloid-within-two-minutes@0.1.0",
+      "subjectKind": "tutor-rule",
+      "subjectId": "perioperative-anaphylaxis-after-antibiotic-crystalloid-within-two-minutes",
+      "contentVersion": "0.1.0",
+      "status": "preview",
+      "evidence": [
+        "/catalog/anesthesia-completion-audit.json#perioperative-anaphylaxis-after-antibiotic@0.1.0",
+        "Resuscitation Council UK 2024, emergency treatment of peri-operative anaphylaxis: rapid intravenous crystalloid"
       ]
     },
     {

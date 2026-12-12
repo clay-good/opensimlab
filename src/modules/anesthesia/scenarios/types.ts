@@ -228,6 +228,15 @@ export interface ScenarioRapidCycle {
    * one. A field may not appear here and in `actionPayload` at once.
    */
   readonly actionAtLeast?: Readonly<Record<string, number>>;
+  /**
+   * Numeric payload fields whose total, over every matching action inside the
+   * window, must meet or exceed the minimum.
+   *
+   * "At least 1,000 mL within 120 seconds" is met by two 500 mL boluses, and a
+   * per-action rule would tell that learner they had missed it. The total runs
+   * over the actions the other matchers accept, and only inside the window.
+   */
+  readonly windowSumAtLeast?: Readonly<Record<string, number>>;
   /** Shown when the window closes: at most 160 characters. */
   readonly directive: string;
   /** Where the directive comes from in the scenario's sources. */

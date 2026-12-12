@@ -129,7 +129,8 @@ declare the numeric field in `actionAtLeast` instead, so `actionAtLeast: { fio2:
 0.95 or 1 and not on 0.9. An exact match would tell a learner on 100% that they had missed a step
 their own objective scored as met. A field may sit in `actionPayload` or `actionAtLeast`, not
 both. A sum across several actions (two 500 mL boluses toward "at least 1,000 mL") is not a
-threshold on one action, and the format does not express it yet.
+threshold on one action: declare it in `windowSumAtLeast`, and the cycle lands once the actions
+the other matchers accept, inside the window, add up to it.
 
 Name an `actionType` the lesson actually sends. The engine drops an unknown action silently, so
 a typo leaves a cycle that can only ever end in its directive.
