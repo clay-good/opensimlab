@@ -139,6 +139,13 @@ settings built up over the window's actions of that type, in order, so delivery 
 second lands the cycle, as it meets the objective. It cannot be combined with
 `windowSumAtLeast`: a setting is replaced, not added.
 
+A range is `actionAtLeast` and `actionAtMost` on the same field ("a 250–500 mL bolus"). A measure
+that names two actions ("a crystalloid bolus and a listed ephedrine bolus within 60 seconds")
+declares the first as the point's own action and the rest in `alsoRequires`, each with its own
+type and matchers. The cycle lands only when every one of them has landed inside the window,
+because either half alone would tell a learner they had done what their objective did not score
+as met.
+
 Name an `actionType` the lesson actually sends. The engine drops an unknown action silently, so
 a typo leaves a cycle that can only ever end in its directive.
 `tests/unit/rapid-cycle-coverage.test.ts` holds every declared point against its lesson's expert

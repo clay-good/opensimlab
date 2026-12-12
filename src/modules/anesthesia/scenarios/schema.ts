@@ -288,6 +288,21 @@ export const SCENARIO_SCHEMA: SchemaNode = {
             description: 'Numeric payload fields the landing action must meet or exceed, for an objective that measures a threshold. A field may not also appear in actionPayload.' },
           cumulativeSettings: { type: 'boolean',
             description: 'Match the settings in effect, built up over the window\'s actions of this type in order, rather than any one action.' },
+          actionAtMost: { type: 'object', additionalProperties: true,
+            description: 'Numeric payload fields the landing action may not exceed, the top of a range the objective measures.' },
+          alsoRequires: {
+            type: 'array', description: 'Further actions that must each land inside the same window, for an objective that measures two actions.', minItems: 1,
+            items: {
+              type: 'object', description: 'One further action and its matchers.',
+              required: ['actionType'],
+              properties: {
+                actionType: STRING_FIELD('The learner action type that lands this step.', 2),
+                actionPayload: { type: 'object', additionalProperties: true, description: 'Payload fields this action must carry.' },
+                actionAtLeast: { type: 'object', additionalProperties: true, description: 'Numeric payload fields this action must meet or exceed.' },
+                actionAtMost: { type: 'object', additionalProperties: true, description: 'Numeric payload fields this action may not exceed.' },
+              },
+            },
+          },
           windowSumAtLeast: { type: 'object', additionalProperties: true,
             description: 'Numeric payload fields whose total over every matching action inside the window must meet or exceed the minimum, for an objective that measures a cumulative amount.' },
           directive: STRING_FIELD('The directive line shown when the window closes, at most 160 characters.', 10),
@@ -614,6 +629,33 @@ export function validateScenarioSemantics(scenario: unknown): ValidationError[] 
         if (point.actionPayload !== undefined && field in (point.actionPayload as Record<string, unknown>)) {
           errors.push({ pointer: `${pointer}/windowSumAtLeast/${field}`, rule: 'conflict',
             message: `Rapid-cycle point "${String(point.id)}" matches "${field}" exactly and as a total. Declare one.` });
+        }
+      }
+    }
+    // A range and the further steps' own bounds: numbers, and a floor no higher than its ceiling.
+    const bounded: [string, Record<string, unknown>][] = [[pointer, point as Record<string, unknown>],
+      ...((Array.isArray(point.alsoRequires) ? point.alsoRequires : []) as Record<string, unknown>[])
+        .map((step, index): [string, Record<string, unknown>] => [`${pointer}/alsoRequires/${index}`, step])];
+    for (const [at, step] of bounded) {
+      const floors = (step.actionAtLeast ?? {}) as Record<string, unknown>;
+      const ceilings = step.actionAtMost as Record<string, unknown> | undefined;
+      for (const [kind, fields] of [['actionAtLeast', step === point ? {} : floors], ['actionAtMost', ceilings ?? {}]] as const) {
+        for (const [field, value] of Object.entries(fields)) {
+          if (typeof value !== 'number' || !Number.isFinite(value)) {
+            errors.push({ pointer: `${at}/${kind}/${field}`, rule: 'type',
+              message: `Rapid-cycle point "${String(point.id)}" bounds "${field}" by something that is not a finite number.` });
+          }
+        }
+      }
+      if (ceilings !== undefined && Object.keys(ceilings).length === 0) {
+        errors.push({ pointer: `${at}/actionAtMost`, rule: 'minProperties',
+          message: `Rapid-cycle point "${String(point.id)}" declares an empty ceiling. Leave it out, or name the field and its maximum.` });
+      }
+      for (const [field, ceiling] of Object.entries(ceilings ?? {})) {
+        const floor = floors[field];
+        if (typeof floor === 'number' && typeof ceiling === 'number' && floor > ceiling) {
+          errors.push({ pointer: `${at}/actionAtMost/${field}`, rule: 'range',
+            message: `Rapid-cycle point "${String(point.id)}" holds "${field}" to at least ${floor} and at most ${ceiling}, which no action meets.` });
         }
       }
     }

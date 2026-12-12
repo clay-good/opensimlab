@@ -165,9 +165,6 @@ describe('rapid-cycle coverage of timed protocol steps', () => {
       + 'reaches the patient, so no fixed tick restores it. It needs an event-relative point.',
     'early-malignant-hyperthermia-during-volatile-anesthesia:give-initial-dantrolene':
       'Same lesson, same reason: the window runs from a moment the learner\'s own actions set.',
-    'high-spinal-after-epidural-top-up:support-high-spinal-circulation':
-      'Two actions in one measure: a crystalloid bolus in a range AND a listed ephedrine bolus. '
-      + 'A point lands on one action, and either half alone would close it falsely.',
     'dilutional-coagulopathy:reassess-coagulation-response':
       'Its window runs from the learner\'s own plasma, so no scheduled tick restores it, and what '
       + 'it measures is the panel\'s result rather than the panel being sent.',
@@ -183,7 +180,7 @@ describe('rapid-cycle coverage of timed protocol steps', () => {
     for (const reason of Object.values(NOT_REHEARSABLE)) {
       expect(reason.length).toBeGreaterThan(80);
     }
-    expect(rehearsed.size).toBe(36);
+    expect(rehearsed.size).toBe(37);
   });
 });
 

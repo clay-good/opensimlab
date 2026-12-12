@@ -142,7 +142,7 @@ describe('exact-version maturity records', () => {
     // 82 since ten more rapid-cycle directives were authored, eight of them in
     // this module: every directive line is a `tutor-rule` subject at its
     // lesson's own version, so authoring one adds a record here.
-    expect(catalog.recordCount).toBe(84);
+    expect(catalog.recordCount).toBe(85);
     expect(catalog.records.filter((record) => record.subjectKind === 'scenario')
       .every((record) => record.status === 'preview')).toBe(true);
     // One state for everything published. Non-scenario content used to sit in

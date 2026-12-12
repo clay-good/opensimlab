@@ -8,7 +8,7 @@
  * from the debrief, never starts itself, and is unavailable in Unassisted mode,
  * because a directive line is a direct intervention.
  */
-import type { Scenario, ScenarioRapidCycle } from '../scenarios/types';
+import type { Scenario, ScenarioRapidCycle, ScenarioRapidCycleStep } from '../scenarios/types';
 import type { MaturitySubjectInput } from '@platform/catalog/maturity';
 import { SESSION_MESSAGES } from '@platform/i18n/messages-session';
 
@@ -19,10 +19,10 @@ export type RapidCycleStatus = 'waiting' | 'landed' | 'missed';
 
 /**
  * An action that is the declared step: its type, every payload field declared
- * with it, and every declared minimum met.
+ * with it, and every declared minimum and maximum met.
  */
 export function isTheStep(
-  point: ScenarioRapidCycle,
+  point: ScenarioRapidCycleStep,
   action: { readonly type: string; readonly payload?: Readonly<Record<string, unknown>> },
 ): boolean {
   if (action.type !== point.actionType) return false;
@@ -31,6 +31,10 @@ export function isTheStep(
     && Object.entries(point.actionAtLeast ?? {}).every(([field, minimum]) => {
       const value = action.payload?.[field];
       return typeof value === 'number' && value >= minimum;
+    })
+    && Object.entries(point.actionAtMost ?? {}).every(([field, maximum]) => {
+      const value = action.payload?.[field];
+      return typeof value === 'number' && value <= maximum;
     });
 }
 
@@ -45,14 +49,20 @@ export function rapidCycleStatus(
 ): RapidCycleStatus {
   const closes = point.atTick + point.windowTicks;
   const inWindow = actions.filter((action) => action.tick >= point.atTick && action.tick <= closes);
+  // Every further step the measure names has to land in the same window too.
+  const othersLanded = (point.alsoRequires ?? [])
+    .every((step) => inWindow.some((action) => isTheStep(step, action)));
+  const outcome = (landed: boolean): RapidCycleStatus =>
+    landed && othersLanded ? 'landed' : tick > closes ? 'missed' : 'waiting';
   if (point.cumulativeSettings) {
     let settings: Readonly<Record<string, unknown>> = {};
+    let met = false;
     for (const action of inWindow.filter((entry) => entry.type === point.actionType)
       .sort((a, b) => a.tick - b.tick)) {
       settings = { ...settings, ...action.payload };
-      if (isTheStep(point, { type: action.type, payload: settings })) return 'landed';
+      if (isTheStep(point, { type: action.type, payload: settings })) { met = true; break; }
     }
-    return tick > closes ? 'missed' : 'waiting';
+    return outcome(met);
   }
   const steps = inWindow.filter((action) => isTheStep(point, action));
   const totalled = Object.entries(point.windowSumAtLeast ?? {}).every(([field, minimum]) =>
@@ -60,8 +70,7 @@ export function rapidCycleStatus(
       const value = action.payload?.[field];
       return sum + (typeof value === 'number' ? value : 0);
     }, 0) >= minimum);
-  if (steps.length > 0 && totalled) return 'landed';
-  return tick > closes ? 'missed' : 'waiting';
+  return outcome(steps.length > 0 && totalled);
 }
 
 /** Rapid cycle is never offered without guidance, and only for an objective not yet met. */

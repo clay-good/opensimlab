@@ -2436,6 +2436,15 @@
     {
       "moduleId": "anesthesia",
       "subjectKind": "tutor-rule",
+      "subjectId": "high-spinal-after-epidural-top-up-circulation-within-sixty-seconds",
+      "contentVersion": "0.1.0",
+      "status": "preview",
+      "reason": "preview",
+      "detail": "Its status is \"Educational use only. Not clinically reviewed\". Only current clinically reviewed or institution-endorsed content counts toward reviewed coverage."
+    },
+    {
+      "moduleId": "anesthesia",
+      "subjectKind": "tutor-rule",
       "subjectId": "venous-air-embolism-during-line-removal-source-control-within-thirty-seconds",
       "contentVersion": "0.1.0",
       "status": "preview",

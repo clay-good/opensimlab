@@ -195,6 +195,19 @@ export interface ScenarioBookmark {
 }
 
 /**
+ * A further action a rapid-cycle point needs inside the same window, for an
+ * objective that measures two actions at once: "a 250–500 mL crystalloid bolus
+ * and a listed ephedrine bolus within 60 seconds". Its matchers mean what the
+ * point's own do.
+ */
+export interface ScenarioRapidCycleStep {
+  readonly actionType: string;
+  readonly actionPayload?: Readonly<Record<string, string | number | boolean>>;
+  readonly actionAtLeast?: Readonly<Record<string, number>>;
+  readonly actionAtMost?: Readonly<Record<string, number>>;
+}
+
+/**
  * A rapid-cycle decision point (deliberate-practice-loop → rapid-cycle
  * rehearsal). Declared, never inferred, and only for a timed protocol step:
  * telling a learner what to notice is the cue leakage the hazard analysis
@@ -228,6 +241,13 @@ export interface ScenarioRapidCycle {
    * one. A field may not appear here and in `actionPayload` at once.
    */
   readonly actionAtLeast?: Readonly<Record<string, number>>;
+  /** Numeric payload fields the landing action may not exceed: the top of a range. */
+  readonly actionAtMost?: Readonly<Record<string, number>>;
+  /**
+   * Further actions that must each land inside the same window before the cycle
+   * does. Either half of a two-action measure alone would close it falsely.
+   */
+  readonly alsoRequires?: readonly ScenarioRapidCycleStep[];
   /**
    * Numeric payload fields whose total, over every matching action inside the
    * window, must meet or exceed the minimum.

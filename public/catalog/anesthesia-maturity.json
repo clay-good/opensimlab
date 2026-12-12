@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "moduleId": "anesthesia",
-  "recordCount": 84,
+  "recordCount": 85,
   "records": [
     {
       "recordId": "scenario:routine-induction@0.1.0",
@@ -710,6 +710,17 @@
       "recordId": "tutor-rule:high-spinal-after-epidural-top-up-breath-delivery-within-sixty-seconds@0.1.0",
       "subjectKind": "tutor-rule",
       "subjectId": "high-spinal-after-epidural-top-up-breath-delivery-within-sixty-seconds",
+      "contentVersion": "0.1.0",
+      "status": "preview",
+      "evidence": [
+        "/catalog/anesthesia-completion-audit.json#high-spinal-after-epidural-top-up@0.1.0",
+        "Obstetric Anaesthetists Association Quick Reference Handbook, section 2-7, high central neuraxial block"
+      ]
+    },
+    {
+      "recordId": "tutor-rule:high-spinal-after-epidural-top-up-circulation-within-sixty-seconds@0.1.0",
+      "subjectKind": "tutor-rule",
+      "subjectId": "high-spinal-after-epidural-top-up-circulation-within-sixty-seconds",
       "contentVersion": "0.1.0",
       "status": "preview",
       "evidence": [

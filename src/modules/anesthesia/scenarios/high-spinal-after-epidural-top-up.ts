@@ -110,6 +110,16 @@ export const HIGH_SPINAL_AFTER_EPIDURAL_TOP_UP: Scenario = {
       sourceLocator: 'Obstetric Anaesthetists Association Quick Reference Handbook, section 2-7, high central neuraxial block',
       cycleCap: 4,
     },
+    {
+      // Any stocked fluid, as the debrief reads it; this build stocks one crystalloid.
+      id: 'circulation-within-sixty-seconds', objectiveId: 'support-high-spinal-circulation',
+      atTick: 600, windowTicks: 600, actionType: 'fluid',
+      actionAtLeast: { volumeMl: 250 }, actionAtMost: { volumeMl: 500 },
+      alsoRequires: [{ actionType: 'ephedrine', actionPayload: { route: 'iv' }, actionAtLeast: { doseMg: 6 }, actionAtMost: { doseMg: 12 } }],
+      directive: 'The pressure is falling with the block: a small crystalloid bolus and the stocked vasopressor. This lesson looks for both within 60 seconds.',
+      sourceLocator: 'Obstetric Anaesthetists Association Quick Reference Handbook, section 2-7, high central neuraxial block',
+      cycleCap: 4,
+    },
   ],
   debrief: { rubric: [
     {

@@ -46,6 +46,11 @@ describe('rapid-cycle decision points', () => {
       actionPayload: { fio2: 1 }, actionAtLeast: { fio2: 0.95 },
     }), 'conflict'],
     ['an empty total', point({ windowSumAtLeast: {} }), 'minProperties'],
+    ['an empty ceiling', point({ actionAtMost: {} }), 'minProperties'],
+    ['a floor above its ceiling', point({ actionAtLeast: { volumeMl: 600 }, actionAtMost: { volumeMl: 500 } }), 'range'],
+    ['a further step with a non-number bound', point({
+      alsoRequires: [{ actionType: 'ephedrine', actionAtMost: { doseMg: '12' } as unknown as Record<string, number> }],
+    }), 'type'],
     ['settings in effect declared false', point({
       cumulativeSettings: false as unknown as true,
     }), 'type'],
@@ -99,6 +104,25 @@ describe('rapid-cycle decision points', () => {
     // Only settings made inside the window count.
     expect(rapidCycleStatus(settings, [vent(2990, { delivering: true }), vent(3100, { fio2: 1 })], closes + 1))
       .toBe('missed');
+  });
+
+  it('lands two actions only when both land inside the window, each in its range', () => {
+    const both = point({ actionType: 'fluid', actionAtLeast: { volumeMl: 250 }, actionAtMost: { volumeMl: 500 },
+      alsoRequires: [{ actionType: 'ephedrine', actionPayload: { route: 'iv' } }] });
+    expect(validateScenario(withPoints([both]))).toEqual([]);
+    const fluid = (tick: number, volumeMl: number) => ({ tick, type: 'fluid', payload: { volumeMl } });
+    const ephedrine = (tick: number, route = 'iv') => ({ tick, type: 'ephedrine', payload: { doseMg: 12, route } });
+    const closes = both.atTick + both.windowTicks;
+    expect(rapidCycleStatus(both, [fluid(3010, 500), ephedrine(3100)], closes + 1)).toBe('landed');
+    // Either half alone does not close it, and the window stays open while one is pending.
+    expect(rapidCycleStatus(both, [fluid(3010, 500)], 3050)).toBe('waiting');
+    expect(rapidCycleStatus(both, [fluid(3010, 500)], closes + 1)).toBe('missed');
+    expect(rapidCycleStatus(both, [ephedrine(3100)], closes + 1)).toBe('missed');
+    // Outside the range, by the wrong route, or after the window, it is not the step.
+    expect(rapidCycleStatus(both, [fluid(3010, 1000), ephedrine(3100)], closes + 1)).toBe('missed');
+    expect(rapidCycleStatus(both, [fluid(3010, 200), ephedrine(3100)], closes + 1)).toBe('missed');
+    expect(rapidCycleStatus(both, [fluid(3010, 500), ephedrine(3100, 'im')], closes + 1)).toBe('missed');
+    expect(rapidCycleStatus(both, [fluid(3010, 500), ephedrine(closes + 1)], closes + 2)).toBe('missed');
   });
 
   it('lands a total only when the matching actions inside the window reach it', () => {
