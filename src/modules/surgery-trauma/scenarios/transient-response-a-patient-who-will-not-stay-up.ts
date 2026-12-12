@@ -52,6 +52,21 @@ export const TRANSIENT_RESPONSE_A_PATIENT_WHO_WILL_NOT_STAY_UP: Scenario = {
     { id: 'transient-response-boundary', type: 'narrative', target: 'transient-response-boundary', atTick: 0,
       severity: 'warning', message: 'Record the mechanism and the minutes running on it; record the response to volume as a shape rather than a reading; record what a picture can and cannot do for this patient in both directions; call the team that can stop the bleeding; record bounded qualified-team intent without choosing anything; and review the boundaries and their certainty. Reading the return of the pressure as stability, sending him for a picture before telling anybody, giving another bolus and watching, and waiting for cross-matched blood before calling are all refused, and each refusal objects to the interval rather than to the step. No drug, dose, route, fluid, blood product, investigation, or procedure is exposed, and the learner performs no examination, orders no imaging, and gives nothing. After elapsed simulated time the pressure falls a third time, to 84/50 with a rate of 124, five minutes after the second fall and with nothing taken away. The operating team answers only if it was called, eight minutes later — the fastest reply in this module, because what is handed over is a decision that already exists and only needs somebody able to act on it — repeats the response pattern back, states that a patient who will not stay up is still bleeding and that naming a site does not change what has to be done to it, and takes ownership of the transfer, of any imaging on the way or not at all, and of the operation and its timing. No individualized effect, diagnosis, causality, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain examination, imaging, referral, prescribing, transfusion, and every operative decision. After another elapsed interval, hand off the mechanism and its clock, the response pattern, what a picture can and cannot do, the call that was made, the bounded intent, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, or another measurement; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, recovery, or outcome.' },
   ],
+  // Every state below is authored for teaching, as this lesson's limitations say, so each is
+  // labelled an Open Sim Lab teaching convention in the Why panel rather than given a source.
+  stateTransitions: {
+    initial: { state: 'A pressure that rises with each bolus and then falls again', teachingConvention: true },
+    transitions: [
+      { eventId: 'pressure-fallen-again', to: 'The pressure has fallen a third time, faster, with nothing removed',
+        trigger: 'The pressure fell a third time, to 84/50 with a rate of 124.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The surgical team is on its way and owns the bleeding',
+        trigger: 'Eight simulated minutes after the learner called the theatre team, the on-call surgical team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'transient-response-mechanism', objectiveId: 'record-surgery-trauma-transient-response-the-mechanism-and-the-clock', question: 'How long has he been bleeding, and where is that number written down?' },
     { id: 'transient-response-shape', objectiveId: 'record-surgery-trauma-transient-response-the-shape-of-the-response', question: 'Describe what his pressure did, without quoting a single value.' },

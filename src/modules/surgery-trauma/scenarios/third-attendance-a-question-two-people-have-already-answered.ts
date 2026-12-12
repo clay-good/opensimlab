@@ -52,6 +52,21 @@ export const THIRD_ATTENDANCE_A_QUESTION_TWO_PEOPLE_HAVE_ALREADY_ANSWERED: Scena
     { id: 'third-attendance-boundary', type: 'narrative', target: 'third-attendance-boundary', atTick: 0,
       severity: 'warning', message: 'Record the three attendances and what each found; record what a previous assessment can and cannot say; record what has changed between them; ask the team that owns the assessment to see her; record bounded qualified-team intent without choosing anything; and review the boundaries and their certainty. Treating two previous assessments as an answer, reading a documented "settling" as a trajectory, explaining the attendances by her anxiety, and reissuing the advice she has already followed are all refused, and the last of those objects to repeating an instruction rather than to her going home. No investigation, imaging, score, drug, dose, route, or operation is exposed, and the learner performs no examination and orders nothing. After elapsed simulated time the clinician who saw her on Tuesday passes the door, remembers her, says she was fine then, and asks kindly whether anything is actually different — nothing about the patient changes, and the position simply becomes harder to hold. The surgical team answers only if it was asked, forty minutes later, reads the previous entries as records of earlier examinations rather than as conclusions about today, and takes ownership of the examination, of any investigation it wants, of any operation, and of whether she is admitted or reviewed again. Nothing a monitor shows will change at any point, because these numbers were very nearly the same at both previous visits and decided nothing then either. No individualized effect, diagnosis, causality, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain examination, imaging, referral, prescribing, and every operative decision. After another elapsed interval, hand off the attendances, what each found, the change between them, the request made, the bounded intent, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, or another measurement; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, recovery, or outcome.' },
   ],
+  // Every state below is authored for teaching, as this lesson's limitations say, so each is
+  // labelled an Open Sim Lab teaching convention in the Why panel rather than given a source.
+  stateTransitions: {
+    initial: { state: 'A third attendance with the same complaint, twice sent home', teachingConvention: true },
+    transitions: [
+      { eventId: 'colleague-spoke', to: 'A colleague who saw her before has asked what is different',
+        trigger: 'The clinician from Tuesday stopped by and asked whether anything was actually different.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The surgical team has answered and owns the assessment',
+        trigger: 'Forty simulated minutes after the learner asked the surgical team to see her, that team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'third-attendance-visits', objectiveId: 'record-surgery-trauma-third-attendance-what-each-visit-found', question: 'Three visits. What did each one actually find?' },
     { id: 'third-attendance-prior', objectiveId: 'record-surgery-trauma-third-attendance-what-a-previous-assessment-can-say', question: 'Both entries are accurate. What do they establish?' },

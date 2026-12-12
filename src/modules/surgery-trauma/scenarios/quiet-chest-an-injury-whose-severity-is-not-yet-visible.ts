@@ -52,6 +52,21 @@ export const QUIET_CHEST_AN_INJURY_WHOSE_SEVERITY_IS_NOT_YET_VISIBLE: Scenario =
     { id: 'quiet-chest-boundary', type: 'narrative', target: 'quiet-chest-boundary', atTick: 0,
       severity: 'warning', message: 'Record the fall and what it broke with her age beside the count; record what being comfortable at rest does and does not measure; record what the count and the age predict; ask the team that owns the plan for a bed, an analgesia plan and an observation interval covering the next two to three days; record bounded qualified-team intent without choosing anything; and review the boundaries and their certainty. Discharging on the strength of normal observations, reasoning from the absence of a pneumothorax, taking her report of manageable pain as reassurance, and sending her home with tablets and a review in a week are all refused, and the last of those objects to the interval and to recording her as a minor injury rather than to her going home. No drug, dose, route, block, oxygen target, fluid, investigation, or discharge date is exposed, and the learner performs no examination and orders no imaging. After elapsed simulated time her daughter telephones to say she cannot stay tonight after all: the rate, the saturation and the comfort are exactly as they were, and the plan has lost the part that made it safe. The admitting team answers only if it was asked, thirty minutes later, confirms the fracture count and the age from its own record, states that the risk it is admitting her for is the next two to three days rather than tonight, and takes ownership of the analgesia plan, the observation interval, any respiratory input, and the timing of discharge. Nothing a monitor shows will change at any point, because a rib that will stop her coughing on Thursday does not change a resting respiratory rate on Tuesday. No individualized effect, diagnosis, causality, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain examination, imaging, referral, prescribing, and every admission and discharge decision. After another elapsed interval, hand off the fall and its hours, the count beside the age, what the resting chart measures, the request made, the bounded intent, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, or another measurement; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, recovery, or outcome.' },
   ],
+  // Every state below is authored for teaching, as this lesson's limitations say, so each is
+  // labelled an Open Sim Lab teaching convention in the Why panel rather than given a source.
+  stateTransitions: {
+    initial: { state: 'A comfortable patient with a chest injury and a plan to go home', teachingConvention: true },
+    transitions: [
+      { eventId: 'family-called', to: 'The plan has lost the person who was going to stay with her',
+        trigger: 'Her daughter telephoned to say she cannot stay tonight.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The admitting team has answered and owns the plan',
+        trigger: 'Thirty simulated minutes after the learner asked the admitting team to take her, that team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'quiet-chest-injury', objectiveId: 'record-surgery-trauma-quiet-chest-the-fall-and-what-it-broke', question: 'What did she break, and what else is written next to it?' },
     { id: 'quiet-chest-comfort', objectiveId: 'record-surgery-trauma-quiet-chest-what-comfortable-at-rest-measures', question: 'She is comfortable. Comfortable doing what?' },

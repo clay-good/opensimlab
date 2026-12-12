@@ -52,6 +52,21 @@ export const DEFERRED_STEP_A_DECISION_ATTACHED_TO_A_PERSON: Scenario = {
     { id: 'deferred-step-boundary', type: 'narrative', target: 'deferred-step-boundary', atTick: 0,
       severity: 'warning', message: 'Record the injury with the minutes counted from the injury rather than from arrival; record the outstanding step as outstanding; record what the interval is attached to and that nobody in the sentence is at fault; call the team that can decide and ask for a decision rather than a visit; record bounded qualified-team intent without choosing anything; and review the boundaries and their certainty. Leaving the step attached to the review, reading her stability as time in hand, deferring it to the morning drug chart, and waiting for theatre are all refused, and each refusal objects to the attachment rather than to the person or the constraint. No agent, dose, route, interval, dressing, or investigation is exposed, and the learner performs no examination, prescribes nothing, and gives nothing. After elapsed simulated time theatre rings to say the registrar’s case has become more complicated and the review will not happen before half past five: the patient is unchanged, and the step attached to that review has moved with it. The team that can prescribe answers only if it was called, six minutes later — the fastest reply in this module, because what is being asked for is a decision on a telephone rather than a visit — confirms the injury and its time from the record, states that the step does not have to wait for their review, and takes ownership of the prescription, the dressing and photography, and the debridement and its timing. Nothing a monitor shows will change at any point, because the outcome this interval is spent against is an infection at ninety days. No individualized effect, diagnosis, causality, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain examination, imaging, referral, prescribing, and every operative decision. After another elapsed interval, hand off the injury and its clock, the outstanding step, what it had been attached to, the decision requested, the bounded intent, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, or another measurement; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, recovery, or outcome.' },
   ],
+  // Every state below is authored for teaching, as this lesson's limitations say, so each is
+  // labelled an Open Sim Lab teaching convention in the Why panel rather than given a source.
+  stateTransitions: {
+    initial: { state: 'A step deferred to a review that has not happened yet', teachingConvention: true },
+    transitions: [
+      { eventId: 'review-slipped', to: 'The review has slipped; the deferred step moved with it',
+        trigger: 'Theatre rang: the registrar’s review will not happen before half past five.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The team that can prescribe has answered and owns the decision',
+        trigger: 'Six simulated minutes after the learner called the team that can prescribe, that team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'deferred-step-injury', objectiveId: 'record-surgery-trauma-deferred-step-the-injury-and-the-clock', question: 'How long since the injury, and how long since she arrived? Which one were you using?' },
     { id: 'deferred-step-pending', objectiveId: 'record-surgery-trauma-deferred-step-the-step-that-is-waiting', question: 'What has not happened yet, and who decided against it?' },

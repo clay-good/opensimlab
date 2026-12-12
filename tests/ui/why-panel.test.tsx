@@ -83,3 +83,36 @@ describe('every term the engine can emit has something to read', () => {
     }
   });
 });
+
+/**
+ * A state-transition lesson's Why panel names the state it is in, what moved it there and when,
+ * and on whose authority — a source, or a plain teaching-convention label, never neither.
+ */
+describe('the transition record in a state-transition lesson', () => {
+  const render = (transition: Parameters<typeof WhyPanel>[0]['transition']) => {
+    const container = document.createElement('div');
+    container.innerHTML = renderToStaticMarkup(<WhyPanel open field="heartRateBpm" value={110}
+      attribution={[]} transition={transition}
+      onClose={() => {}} onOpenExplainer={() => {}} onOpenDrugCard={() => {}} />);
+    return container.textContent ?? '';
+  };
+
+  it('names the latest change, the state it left, its tick, and its teaching-convention label', () => {
+    const text = render({ state: 'A further round unchanged', previous: 'Day five, off course',
+      trigger: 'The observations were repeated unchanged.', observed: 'Heart rate 110/min, unchanged.',
+      atTick: 27_000, teachingConvention: true });
+    expect(text).toContain('This lesson is in an authored state: A further round unchanged');
+    expect(text).toContain('It moved here from: Day five, off course');
+    expect(text).toContain('What moved it, at 00:45:00: The observations were repeated unchanged.');
+    expect(text).toContain('What the log showed then: Heart rate 110/min, unchanged.');
+    expect(text).toContain('Open Sim Lab teaching convention');
+    expect(text).not.toContain('Source:');
+  });
+
+  it('names the opening state and its source before anything has changed', () => {
+    const text = render({ state: 'Day five, off course', sourceLocator: 'Kornmann 2014, results', teachingConvention: false });
+    expect(text).toContain('It has been in this state since the lesson opened.');
+    expect(text).toContain('Source: Kornmann 2014, results');
+    expect(text).not.toContain('teaching convention');
+  });
+});

@@ -52,6 +52,21 @@ export const RISING_REQUIREMENT_A_NUMBER_THAT_UNDER_CALLS: Scenario = {
     { id: 'rising-requirement-boundary', type: 'narrative', target: 'rising-requirement-boundary', atTick: 0,
       severity: 'warning', message: 'Record the injury with the elapsed hours as a live quantity; record the rising requirement as a trajectory with its interval; record what one pressure reading cannot decide; call the team that owns the decision without waiting for a better number; record bounded qualified-team intent without choosing anything; and review the boundaries and their certainty. Reasoning from a present pulse to an intact compartment, excluding the diagnosis because one reading sat below a remembered cut-off, increasing the analgesia and reviewing in the morning, and waiting for a repeat pressure before telling anyone are all refused. No drug, dose, route, fluid, incision, dressing, or procedure is exposed, and the learner performs no examination and takes no measurement. After elapsed simulated time he asks a fourth time and passive extension stops him mid-sentence, while the pulse, the capillary refill, the sensation and every monitored observation stay exactly as they were. The surgical team answers only if it was called, twenty minutes later, confirms the fracture and its timing from its own record, states that a single reading neither establishes nor excludes this and that the trend is what it acts on, and takes ownership of repeat assessment, further measurement, and the decision to decompress. Nothing a monitor shows will change at any point, because this decision was never going to be made by a monitor. No individualized effect, diagnosis, causality, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain measurement, prescribing, and every operative decision. After another elapsed interval, hand off the injury and its clock, the requirement, the limits of the reading, the call made, the bounded intent, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, pressure, or another measurement; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, recovery, or outcome.' },
   ],
+  // Every state below is authored for teaching, as this lesson's limitations say, so each is
+  // labelled an Open Sim Lab teaching convention in the Why panel rather than given a source.
+  stateTransitions: {
+    initial: { state: 'A pain requirement rising while the limb looks well perfused', teachingConvention: true },
+    transitions: [
+      { eventId: 'requirement-risen-again', to: 'A fourth request for more analgesia, and pain on passive stretch',
+        trigger: 'He asked for more analgesia again and passive toe extension stopped him mid-sentence.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The orthopaedic team has answered and owns the decision',
+        trigger: 'Twenty simulated minutes after the learner called the surgical team, the on-call orthopaedic team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'rising-requirement-clock', objectiveId: 'record-surgery-trauma-rising-requirement-the-clock-on-the-limb', question: 'How long had this limb been like this, and where was that written?' },
     { id: 'rising-requirement-requirement', objectiveId: 'record-surgery-trauma-rising-requirement-a-requirement-is-a-finding', question: 'What was the only thing about him that was actually changing?' },

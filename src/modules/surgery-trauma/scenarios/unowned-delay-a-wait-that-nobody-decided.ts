@@ -52,6 +52,21 @@ export const UNOWNED_DELAY_A_WAIT_THAT_NOBODY_DECIDED: Scenario = {
     { id: 'unowned-delay-boundary', type: 'narrative', target: 'unowned-delay-boundary', atTick: 0,
       severity: 'warning', message: 'Record the fracture and the hours running on it; record what each delay was for and who asked, recording the missing authors as missing; record what is still actually being waited for as distinct from what is still written down; call the team that owns the list and ask it to own the wait with a named slot and a named person; record bounded qualified-team intent without arranging anything; and review the boundaries and their certainty. Treating the unbooked echocardiogram as a fitness gate, filing the full list as out of anybody’s hands, offering one more night as a reason, and keeping her fasted against a slot that does not exist are all refused, and each refusal objects to the wait having no author rather than to the constraint being real. No operation, theatre time, technique, drug, dose, route, fluid, fasting rule, or investigation is exposed, and the learner performs no examination, orders nothing, and books nothing. After elapsed simulated time the emergency theatre takes another case and this evening is gone, which makes tomorrow the third day, this the third cancellation, and nineteen the number of fasted hours; every monitored number is exactly what it was on admission. The team that owns the list answers only if it was asked, twelve minutes later and quickly, because it had not known she was still waiting; it puts her against a named slot with a named consultant, states that the echocardiogram request was never theirs and is not a gate it recognises, and takes ownership of the scheduling, of any preoperative investigation it does want, and of the fasting instruction that follows from the slot. Nothing a monitor shows will change at any point, because a wait does not alter a blood pressure, which is why two days went unnoticed. No individualized effect, diagnosis, causality, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain examination, imaging, referral, prescribing, scheduling, and every operative and anaesthetic decision. After another elapsed interval, hand off the fracture and its hours, the delays and their authors, what is still outstanding, the owner the wait now has, the bounded intent, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, or another measurement; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, recovery, or outcome.' },
   ],
+  // Every state below is authored for teaching, as this lesson's limitations say, so each is
+  // labelled an Open Sim Lab teaching convention in the Why panel rather than given a source.
+  stateTransitions: {
+    initial: { state: 'A patient waiting, fasted, on a list nobody has decided about', teachingConvention: true },
+    transitions: [
+      { eventId: 'list-lost', to: 'The evening list is gone: a third cancellation, nineteen hours fasted',
+        trigger: 'The emergency theatre took another case and this evening’s slot was lost.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The team that owns the list has answered and owns the wait',
+        trigger: 'Twelve simulated minutes after the learner called the team that owns the list, that team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'unowned-delay-fracture', objectiveId: 'record-surgery-trauma-unowned-delay-the-fracture-and-the-clock', question: 'How long has she been waiting, and where is that total written down?' },
     { id: 'unowned-delay-reasons', objectiveId: 'record-surgery-trauma-unowned-delay-what-each-delay-was-for', question: 'Take each delay in turn. Who asked for it?' },

@@ -12,6 +12,8 @@ import type { Attribution } from '@platform/kernel/protocol';
 import { FIELDS, type StateField } from '@anesthesia/physiology';
 import { EXPLAINERS } from '@anesthesia/content/explainers';
 import { t } from '@platform/i18n/messages';
+import { formatElapsed } from '@platform/clock/simulation-clock';
+import type { TransitionRecord } from './transition-record';
 import '@platform/i18n/messages-session';
 
 /** Which explainer each attribution term links to. */
@@ -71,13 +73,15 @@ export interface WhyPanelProps {
   readonly attribution: readonly Attribution[];
   /** State-transition lessons must not inherit unrelated physiology attribution. */
   readonly authoredExplanation?: string;
+  /** A state-transition lesson's current authored state, and what moved it there. */
+  readonly transition?: TransitionRecord;
   readonly onClose: () => void;
   readonly onOpenExplainer: (id: string) => void;
   readonly onOpenDrugCard: (drugId: string) => void;
 }
 
 export function WhyPanel({
-  open, field, value, attribution, authoredExplanation, onClose, onOpenExplainer, onOpenDrugCard,
+  open, field, value, attribution, authoredExplanation, transition, onClose, onOpenExplainer, onOpenDrugCard,
 }: WhyPanelProps) {
   if (!field) return null;
   const spec = FIELDS[field];
@@ -89,6 +93,8 @@ export function WhyPanel({
         {value === null ? '--' : value.toFixed(spec.precision)}{' '}
         <span className="vital-tile__unit">{spec.unit}</span>
       </p>
+
+      {transition && <TransitionSection record={transition} />}
 
       {authoredExplanation ? <p className="field__hint">{authoredExplanation}</p> : !entry || entry.terms.length === 0 ? (
         <p className="field__hint">{t('why.nothing', { field: spec.label.toLowerCase() })}</p>
@@ -146,5 +152,31 @@ export function WhyPanel({
       )}
       <p className="reading__aside">{t('why.aside')}</p>
     </Drawer>
+  );
+}
+
+/**
+ * A state-transition lesson changes state because an authored rule says so, not because a
+ * model moved a number. This says which rule, when, and on whose authority.
+ */
+function TransitionSection({ record }: { readonly record: TransitionRecord }) {
+  return (
+    <section className="why-panel__transition" aria-label={t('why.state-now', { state: record.state })}>
+      <p>{t('why.state-now', { state: record.state })}</p>
+      {record.previous === undefined ? (
+        <p className="field__hint">{t('why.state-opening')}</p>
+      ) : (
+        <>
+          <p className="field__hint">{t('why.state-previous', { previous: record.previous })}</p>
+          <p className="field__hint">{t('why.state-trigger', { time: formatElapsed(record.atTick ?? 0), trigger: record.trigger ?? '' })}</p>
+          {record.observed && <p className="reading__aside">{t('why.state-observed', { message: record.observed })}</p>}
+        </>
+      )}
+      {record.teachingConvention ? (
+        <p className="reading__aside">{t('why.state-convention')}</p>
+      ) : record.sourceLocator ? (
+        <p className="reading__aside">{t('why.state-source', { source: record.sourceLocator })}</p>
+      ) : null}
+    </section>
   );
 }

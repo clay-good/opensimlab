@@ -119,6 +119,7 @@ import { useObstructivePleuralShockDemonstration } from '../../emergency-medicin
 import { supportsObstructivePleuralShockDemonstration } from '../../emergency-medicine/demo/obstructive-shock-tension-pneumothorax-demonstration';
 import { obstructivePleuralShockProgress } from '../../emergency-medicine/obstructive-shock-tension-pneumothorax';
 import { WhyPanel } from './WhyPanel';
+import { transitionRecord } from './transition-record';
 import {
   announcementsFor, arterialLineSummary, breathingCircuitSummary, mechanicalPulseFromState, stateSummary,
   waveformDescriptions, SHORTCUTS,
@@ -2235,6 +2236,8 @@ export function Cockpit({
           ? 'These are authored teaching states, not predicted physiology or treatment kinetics. Exhaled carbon dioxide and oxygen settings are not supplied; arterial carbon dioxide appears only in a requested bedside assessment.'
           : undefined}
         attribution={session.attribution}
+        {...(scenario.stateTransitions
+          ? { transition: transitionRecord(scenario.stateTransitions, session.log) } : {})}
         onClose={() => setWhyField(null)}
         onOpenExplainer={setExplainerId}
         onOpenDrugCard={setDrugCardId}

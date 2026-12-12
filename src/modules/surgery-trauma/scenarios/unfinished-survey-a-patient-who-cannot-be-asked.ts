@@ -52,6 +52,21 @@ export const UNFINISHED_SURVEY_A_PATIENT_WHO_CANNOT_BE_ASKED: Scenario = {
     { id: 'unfinished-survey-boundary', type: 'narrative', target: 'unfinished-survey-boundary', atTick: 0,
       severity: 'warning', message: 'Record why he could not be examined; record what the injury list rests on; record that no tertiary survey has been performed or documented; ask the trauma team to complete it once he can take part and to re-review the admission imaging against it; record bounded qualified-team intent without choosing anything; and review the boundaries and their certainty. Treating the documented secondary survey as the assessment, leaning on the whole-body imaging to exclude the rest, reading his silence as reassurance, and clearing him now to review if something appears are all refused. No drug, dose, route, fluid, investigation, or procedure is exposed, and the learner performs no examination and orders no imaging. After elapsed simulated time sedation is lightened for the routine neurological assessment: he opens his eyes, localises to the right, does not move the left arm, and grimaces when the left forearm is handled, while the ventilator, the drain, the pressures and every monitored number stay exactly as they were and the ward asks a second time. The trauma team answers only if it was asked, twenty-five minutes later, confirms from its own record that no tertiary survey has been documented, states that the secondary survey entry records an examination rather than an absence of injury, and takes ownership of completing the survey, of re-reviewing the imaging against it, and of any further imaging or referral it generates. Nothing a monitor shows will change at any point, because an unexamined limb does not change a heart rate. No individualized effect, diagnosis, causality, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain examination, imaging, referral, prescribing, and every operative decision. After another elapsed interval, hand off why he could not be examined, what the list rests on, the unfinished assessment, the request made, the bounded intent, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, or another measurement; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, recovery, or outcome.' },
   ],
+  // Every state below is authored for teaching, as this lesson's limitations say, so each is
+  // labelled an Open Sim Lab teaching convention in the Why panel rather than given a source.
+  stateTransitions: {
+    initial: { state: 'A sedated, ventilated patient whose survey cannot yet be finished', teachingConvention: true },
+    transitions: [
+      { eventId: 'sedation-lightened', to: 'Sedation lightened: the left arm does not move and handling hurts',
+        trigger: 'Sedation was lightened for the routine neurological assessment.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The trauma team has answered and owns completing the survey',
+        trigger: 'Twenty-five simulated minutes after the learner asked the trauma team to complete the survey, that team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'unfinished-survey-limits', objectiveId: 'record-surgery-trauma-unfinished-survey-what-he-could-not-contribute', question: 'What was he able to contribute to the examination that cleared him?' },
     { id: 'unfinished-survey-list', objectiveId: 'record-surgery-trauma-unfinished-survey-what-the-list-rests-on', question: 'Those four injuries are the ones that were found. What was looking for the rest?' },

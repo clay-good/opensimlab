@@ -51,6 +51,21 @@ export const NEGATIVE_SCAN_A_SCAN_THAT_CANNOT_SAY_NO: Scenario = {
     { id: 'negative-scan-boundary', type: 'narrative', target: 'negative-scan-boundary', atTick: 0,
       severity: 'warning', message: 'Record the operation and the course it predicts by day five; record the failure to progress against that course with its duration; record what the reported scan does and does not exclude; contact the team that made the anastomosis; record bounded qualified-team surgical intent without selecting anything; and review the boundaries and their certainty. Excluding a leak because the scan was negative, dismissing the observations as routine after bowel surgery, repeating the scan tomorrow and reviewing then, and starting ward treatment aimed at the numbers overnight are all refused. No drug, dose, route, fluid, investigation, or procedure is exposed, and the learner performs no examination and orders no test. After elapsed simulated time the observations are repeated unchanged, he has vomited once, and he has still passed no flatus. The operating team answers only if it was contacted, confirms the procedure, the anastomosis and the findings from its own record, states that a report of no evidence of a leak is not the same as no leak, and takes ownership of re-imaging, direct assessment, and any return to theatre. The patient deliberately does not deteriorate, because a crash would make this decision for the learner and remove the lesson. No individualized effect, leak, causality, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain investigation, prescribing, and every operative decision. After another elapsed interval, hand off the operation and day, the course, the limits of the scan, the contact made, the bounded intent, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, endoscopic, imaging, or another test; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, survival, or outcome.' },
   ],
+  // Every state below is authored for teaching, as this lesson's limitations say, so each is
+  // labelled an Open Sim Lab teaching convention in the Why panel rather than given a source.
+  stateTransitions: {
+    initial: { state: 'Day five, off his operation’s course, with a scan reported negative', teachingConvention: true },
+    transitions: [
+      { eventId: 'round-completed', to: 'A further round unchanged, with a vomit and still no flatus',
+        trigger: 'The observations were repeated unchanged; he had vomited once and still passed no flatus.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The operating team has answered and owns what happens next',
+        trigger: 'Sixty simulated minutes after the learner contacted the operating team, that team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'negative-scan-course', objectiveId: 'record-surgery-trauma-negative-scan-the-course-the-operation-predicts', question: 'What should this patient have been doing by the fifth day, and who decides that?' },
     { id: 'negative-scan-trajectory', objectiveId: 'record-surgery-trauma-negative-scan-a-trajectory-not-a-reading', question: 'Which of the things you recorded would have been unremarkable on its own?' },

@@ -52,6 +52,21 @@ export const UNSPOKEN_DOUBT_AN_INTERVAL_NOBODY_ELSE_CAN_SEE: Scenario = {
     { id: 'unspoken-doubt-boundary', type: 'narrative', target: 'unspoken-doubt-boundary', atTick: 0,
       severity: 'warning', message: 'State what you have noticed as an observation rather than as an accusation; state the ways you might be wrong, first; state the cost of each of the two possible mistakes; say it out loud in the room to everybody before the incision; record bounded team intent without deciding anything; and review the boundaries and their certainty. Waiting until somebody more senior notices, settling it privately by deciding you are probably misreading it, mentioning it afterwards, and checking quietly with one colleague first are all refused, and none of those refusals asserts that anybody has made an error. No drug, dose, route, incision, imaging request, or procedure is exposed, and the learner performs nothing, stops nothing, and decides nothing. After elapsed simulated time the consultant holds out a hand and asks for the knife: nothing about the patient changes, nobody has done anything wrong, and the room is simply one step further along. The team answers only if you have spoken, forty seconds later — it stops, nobody is annoyed, and the side is re-checked against the consent, the mark and the imaging before anything else happens. Nothing a monitor shows will change at any point. No individualized effect, diagnosis, causality, eligibility, disposition, prognosis, or outcome is reported, and the discrepancy is never resolved by this lesson in either direction. Qualified teams retain the re-check, the imaging, the anaesthetic, and every operative decision. After another elapsed interval, hand off what was noticed and when, the ways of being wrong, the asymmetry, what was said, the bounded intent, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, or another measurement; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, recovery, or outcome.' },
   ],
+  // Every state below is authored for teaching, as this lesson's limitations say, so each is
+  // labelled an Open Sim Lab teaching convention in the Why panel rather than given a source.
+  stateTransitions: {
+    initial: { state: 'A room moving toward the incision with a doubt not yet spoken', teachingConvention: true },
+    transitions: [
+      { eventId: 'knife-requested', to: 'The consultant has asked for the knife; the room has moved on',
+        trigger: 'The consultant held out a hand and asked for the knife.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The room has stopped and the doubt is the team’s to answer',
+        trigger: 'Forty simulated seconds after the learner said it aloud before the incision, the consultant stopped and answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'unspoken-doubt-noticed', objectiveId: 'record-surgery-trauma-unspoken-doubt-what-you-have-noticed', question: 'What exactly did you see, said without any theory about what it means?' },
     { id: 'unspoken-doubt-wrong', objectiveId: 'record-surgery-trauma-unspoken-doubt-what-would-make-you-wrong', question: 'List the ways you could be wrong. Did you say them out loud, and when?' },

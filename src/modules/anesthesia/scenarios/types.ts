@@ -287,6 +287,42 @@ export interface ScenarioRapidCycle {
   readonly cycleCap: number;
 }
 
+/**
+ * On whose authority a state-transition lesson's state holds: a source locator, or a plain
+ * statement that it is an Open Sim Lab teaching convention. Exactly one, never both.
+ */
+export interface ScenarioStateAuthority {
+  /** Where the state or change comes from in the scenario's sources. */
+  readonly sourceLocator?: string;
+  /** Set when it is an Open Sim Lab teaching convention rather than a source's. */
+  readonly teachingConvention?: true;
+}
+
+/**
+ * One authored change of state in a state-transition lesson (knowledge-layer → the Why panel
+ * across fidelity classes). The lesson engine logs `<lesson>-<eventId>-<tick>` when it happens,
+ * so the Why panel can name what changed, when, and on whose authority. The state it left is
+ * not declared: the order these happen in depends on the learner, so the panel reads it from
+ * the run (the last transition before this one, or the opening state).
+ */
+export interface ScenarioTransition extends ScenarioStateAuthority {
+  /** The lesson event that marks the change, as the engine logs it: `round-completed`. */
+  readonly eventId: string;
+  /** The state entered, at most 80 characters, in observed terms only. */
+  readonly to: string;
+  /** The observation or accepted action that caused it, at most 160 characters. */
+  readonly trigger: string;
+}
+
+/** A state-transition lesson's states: where it opens, and every authored change after that. */
+export interface ScenarioStateTransitions {
+  readonly initial: ScenarioStateAuthority & {
+    /** The opening state, at most 80 characters. */
+    readonly state: string;
+  };
+  readonly transitions: readonly ScenarioTransition[];
+}
+
 export interface Scenario {
   readonly schemaVersion: number;
   readonly metadata: ScenarioMetadata;
@@ -298,5 +334,6 @@ export interface Scenario {
   readonly pausePoints?: readonly ScenarioPausePoint[];
   readonly bookmarks?: readonly ScenarioBookmark[];
   readonly rapidCycle?: readonly ScenarioRapidCycle[];
+  readonly stateTransitions?: ScenarioStateTransitions;
   readonly debrief: { readonly rubric: readonly RubricItem[] };
 }

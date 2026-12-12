@@ -326,6 +326,34 @@ export const SCENARIO_SCHEMA: SchemaNode = {
         },
       },
     },
+    stateTransitions: {
+      type: 'object', description: 'A state-transition lesson\'s authored states, for the Why panel.',
+      required: ['initial', 'transitions'],
+      properties: {
+        initial: {
+          type: 'object', description: 'The state the lesson opens in.', required: ['state'],
+          properties: {
+            state: STRING_FIELD('The opening state, at most 80 characters.', 5),
+            sourceLocator: STRING_FIELD('Where the opening state comes from in the scenario sources.', 10),
+            teachingConvention: { type: 'boolean', description: 'The opening state is an Open Sim Lab teaching convention.' },
+          },
+        },
+        transitions: {
+          type: 'array', description: 'Every authored change of state after the opening.', minItems: 1,
+          items: {
+            type: 'object', description: 'One authored change of state.',
+            required: ['eventId', 'to', 'trigger'],
+            properties: {
+              eventId: { type: 'string', description: 'The lesson event that marks the change.', pattern: '^[a-z0-9-]+$' },
+              to: STRING_FIELD('The state entered, at most 80 characters.', 5),
+              trigger: STRING_FIELD('The observation or accepted action that caused it, at most 160 characters.', 10),
+              sourceLocator: STRING_FIELD('Where the transition comes from in the scenario sources.', 10),
+              teachingConvention: { type: 'boolean', description: 'The transition is an Open Sim Lab teaching convention.' },
+            },
+          },
+        },
+      },
+    },
     bookmarks: {
       type: 'array', description: 'Facilitator bookmarks: named moments on the lesson\'s reference transcripts.', minItems: 1,
       items: {
@@ -710,6 +738,8 @@ export function validateScenarioSemantics(scenario: unknown): ValidationError[] 
     }
   });
 
+  errors.push(...stateTransitionErrors(record.stateTransitions));
+
   const bookmarks = record.bookmarks as readonly Record<string, unknown>[] | undefined;
   const bookmarkIds = new Set<string>();
   (bookmarks ?? []).forEach((bookmark, index) => {
@@ -823,6 +853,53 @@ export function validateScenarioSemantics(scenario: unknown): ValidationError[] 
  * A recognition objective, by the naming convention every lesson follows: its
  * id leads with "recognize" or "recognise", or names a recognition.
  */
+/**
+ * A transition table is only worth having if every row says on whose authority it happens:
+ * a source locator, or a plain statement that it is Open Sim Lab's teaching convention. A row
+ * with neither, or with both, is refused.
+ */
+function stateTransitionErrors(table: unknown): ValidationError[] {
+  if (!table || typeof table !== 'object') return [];
+  const record = table as Record<string, unknown>;
+  const errors: ValidationError[] = [];
+  const pointer = '/stateTransitions';
+  const authority = (row: Record<string, unknown>, at: string, name: string) => {
+    if (row.teachingConvention !== undefined && row.teachingConvention !== true) {
+      errors.push({ pointer: `${at}/teachingConvention`, rule: 'enum',
+        message: `${name} may only set teachingConvention to true; leave it out otherwise.` });
+    }
+    const sourced = typeof row.sourceLocator === 'string' && row.sourceLocator.trim().length > 0;
+    if (sourced === (row.teachingConvention === true)) {
+      errors.push({ pointer: at, rule: 'oneOf', message: sourced
+        ? `${name} declares both a source locator and the teaching-convention flag; it is one or the other.`
+        : `${name} has neither a source locator nor the teaching-convention flag, so the Why panel could not say on whose authority it holds.` });
+    }
+  };
+  const initial = record.initial && typeof record.initial === 'object' ? record.initial as Record<string, unknown> : null;
+  if (initial) {
+    if (typeof initial.state === 'string' && initial.state.length > 80) {
+      errors.push({ pointer: `${pointer}/initial/state`, rule: 'maxLength', message: 'The opening state is named in more than 80 characters.' });
+    }
+    authority(initial, `${pointer}/initial`, 'The opening state');
+  }
+  const eventIds = new Set<string>();
+  const rows = Array.isArray(record.transitions) ? record.transitions as Record<string, unknown>[] : [];
+  rows.forEach((row, index) => {
+    const at = `${pointer}/transitions/${index}`;
+    const id = String(row.eventId);
+    if (eventIds.has(id)) errors.push({ pointer: at, rule: 'unique', message: `Transition "${id}" is declared twice.` });
+    eventIds.add(id);
+    if (typeof row.to === 'string' && row.to.length > 80) {
+      errors.push({ pointer: `${at}/to`, rule: 'maxLength', message: `Transition "${id}" enters a state named in more than 80 characters.` });
+    }
+    if (typeof row.trigger === 'string' && row.trigger.length > 160) {
+      errors.push({ pointer: `${at}/trigger`, rule: 'maxLength', message: `Transition "${id}" has a trigger longer than 160 characters.` });
+    }
+    authority(row, at, `Transition "${id}"`);
+  });
+  return errors;
+}
+
 export function isRecognitionObjective(objectiveId: string): boolean {
   return /^recogni[sz]e-/.test(objectiveId) || /(?:^|-)recognition(?:-|$)/.test(objectiveId);
 }

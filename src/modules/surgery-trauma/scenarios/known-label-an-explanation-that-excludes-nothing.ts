@@ -52,6 +52,21 @@ export const KNOWN_LABEL_AN_EXPLANATION_THAT_EXCLUDES_NOTHING: Scenario = {
     { id: 'known-label-boundary', type: 'narrative', target: 'known-label-boundary', atTick: 0,
       severity: 'warning', message: 'Record the label together with the work it is doing; record what changed in the words of somebody able to compare, with her name and her six years attached; record what the label cannot exclude; ask the team that owns the assessment to see him without disputing the diagnosis; record bounded qualified-team intent including the adjustments the examination needs; and review the boundaries and their certainty. Filing today as his baseline, letting the recorded diagnosis close the assessment, recording him as unable to be assessed, and treating the label and reviewing are all refused, and none of those refusals asserts that the constipation is absent. No drug, dose, route, investigation, or procedure is exposed, and the learner performs no examination and orders nothing. After elapsed simulated time the support worker’s shift ends and a relief worker who has met him twice arrives: the rocking, the hand on the abdomen and every monitored number are exactly as they were, and the only comparison anybody had has left the department. The surgical team answers only if it was asked, thirty-five minutes later, reads the constipation as almost certainly still present and as explaining part of the picture rather than as excluding anything, and takes ownership of the examination with whatever adjustments and time it needs, of any investigation, and of whether he stays. Nothing a monitor shows will change at any point, because a chart like this is what remains when a patient cannot describe anything. No individualized effect, diagnosis, causality, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain examination, imaging, referral, prescribing, and every operative decision. After another elapsed interval, hand off the label and its work, the recorded account and its author, what the label cannot exclude, the request made, the bounded intent, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, or another measurement; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, recovery, or outcome.' },
   ],
+  // Every state below is authored for teaching, as this lesson's limitations say, so each is
+  // labelled an Open Sim Lab teaching convention in the Why panel rather than given a source.
+  stateTransitions: {
+    initial: { state: 'A known label offered as the explanation for today', teachingConvention: true },
+    transitions: [
+      { eventId: 'carer-left', to: 'The person who knew his baseline has gone off shift',
+        trigger: 'The support worker’s shift ended and a relief worker who cannot compare today arrived.', teachingConvention: true },
+      { eventId: 'team-responded', to: 'The surgical team has answered and owns the assessment',
+        trigger: 'Thirty-five simulated minutes after the learner asked the surgical team to see him, that team answered.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'known-label-label', objectiveId: 'record-surgery-trauma-known-label-what-the-label-explains', question: 'What does the constipation explain, and what did that do to your assessment?' },
     { id: 'known-label-change', objectiveId: 'record-surgery-trauma-known-label-what-changed-and-who-says-so', question: 'What is different about today, and who was able to tell you?' },
