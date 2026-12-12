@@ -73,15 +73,48 @@ describe('a scenario content note', () => {
       .sort();
     expect(declared).toEqual([
       'anesthesia:persistent-vf-cardiac-arrest',
+      'cardiology:transcutaneous-pacing-mechanical-capture-reassessment',
       'emergency-medicine:pea-arrest',
       'emergency-medicine:persistent-vf-arrest',
       'neonatology:ineffective-ventilation-correction',
+      'neonatology:neonatal-apnea',
       'neonatology:neonatal-bradycardia',
       'obstetrics:maternal-cardiac-arrest-coordinated-response',
       'obstetrics:maternal-to-neonatal-resuscitation-handoff',
       'pediatrics:pediatric-bradycardic-arrest',
       'pediatrics:pediatric-foreign-body-airway-obstruction',
     ]);
+  });
+
+  /**
+   * The survey of the whole catalogue, kept honest. A lesson whose own text speaks of
+   * pulselessness, chest compressions or CPR either carries a note or is named here with the
+   * reason it does not, so a new lesson that meets the rule cannot arrive without one unnoticed.
+   * On 2026-12-12 every lesson's own text was screened for arrest, death and resuscitation terms
+   * and each match was read in context; the matches outside this list were boundary statements
+   * (what the controls do not do) or published evidence, not the lesson's own course. A screen is
+   * not a full reading of every timeline, which is why the guide still says absence is not an
+   * assurance.
+   */
+  const READ_AND_EXCLUDED: Record<string, string> = {
+    'cardiology:torsades-de-pointes': 'the pulse is kept throughout; CPR is named only among what the controls do not do',
+    'pediatrics:pediatric-anaphylaxis': 'CPR is named only among what the controls do not do',
+    'obstetrics:suspected-amniotic-fluid-embolism-pattern': 'the arrest is a risk handed off, not this lesson\'s course',
+    'neonatology:term-newborn-transition': 'a stable newborn; compressions are named only as not needed',
+    'neonatology:delivery-room-to-nicu-handoff': 'the resuscitation ended before this lesson starts',
+    'critical-care:massive-pulmonary-embolism': 'CPR is named only among what the controls do not do',
+  };
+
+  it('is carried by every lesson whose own text speaks of an arrest, unless named with a reason', () => {
+    const speaks = FACILITATED_SCENARIOS.filter(({ scenario }) => /pulseless|compressions|\bCPR\b/i.test(
+      [scenario.patient.diagnosis, scenario.patient.procedure, ...scenario.timeline.map((event) => event.message ?? '')].join(' ')));
+    const unexplained = speaks
+      .map((entry) => `${entry.moduleRoute}:${entry.scenario.metadata.id}`)
+      .filter((where, index) => speaks[index]!.scenario.metadata.contentNote === undefined && !(where in READ_AND_EXCLUDED));
+    expect(unexplained).toEqual([]);
+    // An exclusion for a lesson that no longer speaks of it, or now carries a note, is stale.
+    const speaking = new Set(speaks.map((entry) => `${entry.moduleRoute}:${entry.scenario.metadata.id}`));
+    for (const where of Object.keys(READ_AND_EXCLUDED)) expect([where, speaking.has(where)]).toEqual([where, true]);
   });
 
   it('writes every declared note as one plain sentence that passes the validator', () => {

@@ -42,10 +42,15 @@ its own, none changes the engine, and none produces a score.
   join it without its course being read or leave it without someone noticing that a warning
   stopped being shown. The environment and fidelity class the design also lists remain unwritten;
   neither gates a learner's consent, so neither blocks the draw.
-  What is left before the draw can ship: the other 247 lessons have not been read for this
-  purpose, and the guide, the gate and the author guide all say so rather than letting absence
-  read as an assurance. A blind draw over the whole catalogue needs that survey finished first,
-  because the draw is the one surface where a learner has nothing else to judge by.
+  The survey is done as a screen. Every lesson's own text was searched for arrest, death and
+  resuscitation terms and each match read in context. Two more lessons met the rule and now carry
+  a note: transcutaneous pacing that loses its pulse, and a newborn who does not breathe at birth
+  (eleven in all). Six matches were read and excluded, each named with its reason in
+  `tests/unit/content-note.test.ts`, which now fails on any lesson whose text speaks of
+  pulselessness, compressions or CPR without a note or a named reason. The guide still says
+  absence is not an assurance, because a screen is not a full reading of every timeline.
+  What is left before the draw can ship is the surface itself: the briefing, the reveal, and the
+  DOM, accessible-tree, title and URL test below.
 - [ ] Test over every scenario with a recognition objective that no withheld field reaches the
   DOM, the accessible tree, the document title, or the URL before the reveal condition.
 - [x] Test reproducibility of the draw from the transcript seed and pool.

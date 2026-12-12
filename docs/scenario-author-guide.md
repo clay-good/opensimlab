@@ -68,10 +68,13 @@ learner who declines should have learned only that something distressing happens
 refuses a note that repeats a distinctive word (five letters or more) from its own title, which is
 the common way this goes wrong.
 
-Absence is not an assurance today. Nine lessons carry a note, chosen by one rule: a cardiac
+Absence is still not an assurance. Eleven lessons carry a note, chosen by one rule: a cardiac
 arrest, a death, or the resuscitation of a newborn or a child is that lesson's own modelled course
-- not a risk it hands off, and not an arrest that happened before it starts. The rest of the
-catalogue has not been read for this purpose. `npm run gate` reports how many lessons carry a note,
+- not a risk it hands off, and not an arrest that happened before it starts. Every lesson's own
+text has been screened for arrest, death and resuscitation terms and each match read in context,
+which added the transcutaneous-pacing lesson that loses its pulse and the newborn who does not
+breathe at birth; a screen is not a full reading of every timeline. A lesson whose text speaks of
+pulselessness, compressions or CPR must carry a note or be named, with its reason, in the test. `npm run gate` reports how many lessons carry a note,
 `tests/unit/content-note.test.ts` pins which ones, and the facilitator guide tells a reader that a
 missing note means nobody has written one.
 

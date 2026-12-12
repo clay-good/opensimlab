@@ -8,7 +8,7 @@
   mapping fills for the 39 anesthesia scenarios from `curriculum/mapping.ts`, with the mapping
   disclaimer, and is absent for the 217 scenarios in modules with no mapping yet (the
   framework-mapping-expansion change adds them). Pause points now have a field and two lessons
-  declare them, and a content note is its own section (nine lessons carry one). Expected actions
+  declare them, and a content note is its own section (eleven lessons carry one). Expected actions
   and common error and recovery now fill for all 256, from the reference transcripts every lesson
   already ships: the expert path under "Expected actions", and the common-error and recovery
   paths under "Common error and recovery" as two labelled runs, each step showing the tick it was
