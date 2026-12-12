@@ -49,6 +49,20 @@ export const AFFERENT_LIMB_A_THRESHOLD_MET_AND_A_CALL_NOT_MADE: Scenario = {
     { id: 'afferent-limb-boundary', type: 'narrative', target: 'afferent-limb-boundary', atTick: 0,
       severity: 'warning', message: 'Record the met criteria as they stand; record the obstacles plainly, because naming them is how they stop operating silently; call the response team directly on the threshold; state the concern to the person on the other end in words, naming which criteria are met and what is being asked for; review the boundaries and their certainty; and increase observation with its reason recorded. Calling the covering doctor instead of the team, waiting for the ward round, documenting the concern without calling, and asking permission to call are all refused. The criteria are the authorisation and no permission is required or sought; a threshold that needs someone senior to agree is not a threshold. No drug, dose, route, fluid, oxygen setting, investigation, or procedure is exposed, and the learner performs no examination and orders no test. Stating a concern before the call is placed is refused, because a concern written in the notes is not a concern stated to a person. After elapsed simulated time with no call made, the charge nurse repeats the discouragement; nothing about the patient changes, and the only thing that grows is the cost of making the call. If the team is called they arrive after a short interval, record that the criteria were met on arrival, and take over assessment and treatment. Nothing rescues an uncalled patient in this rehearsal. The patient deliberately does not deteriorate, because a deterioration would make this a lesson about recognition, and recognition has already happened correctly. Whether the call proves necessary is not what makes it correct, and the authored stop is not evidence that a delay caused harm. No individualized effect, treatment causality, cause, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain assessment, investigation, prescribing, and every treatment decision. After another elapsed interval, hand off which criteria were met and when, that the call was made on the threshold, the obstacles as recorded, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, or another test; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, cause, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A ward patient who meets the call criteria, and no call made', teachingConvention: true },
+    transitions: [
+      { eventId: 'pressure-applied', to: 'The charge nurse has repeated that the team is busy',
+        trigger: 'No call had been made by 15 simulated minutes, and the charge nurse said again that the team came yesterday and is busy.', teachingConvention: true },
+      { eventId: 'team-arrived', to: 'The response team has arrived',
+        trigger: '10 simulated minutes after the learner called the response team, it arrived.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'afferent-limb-trajectory', objectiveId: 'reconcile-medical-surgical-nursing-afferent-limb-criteria-already-met', question: 'What had already been established before this rehearsal began?' },
     { id: 'afferent-limb-recognition', objectiveId: 'recognize-medical-surgical-nursing-afferent-limb-obstacles-that-are-not-clinical', question: 'Which of the reasons not to call was a clinical finding?' },

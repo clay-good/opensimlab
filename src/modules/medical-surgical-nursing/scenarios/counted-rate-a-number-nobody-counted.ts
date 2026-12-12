@@ -49,6 +49,20 @@ export const COUNTED_RATE_A_NUMBER_NOBODY_COUNTED: Scenario = {
     { id: 'counted-rate-boundary', type: 'narrative', target: 'counted-rate-boundary', atTick: 0,
       severity: 'warning', message: 'Review the charted trend and say what kind of evidence it is; count the rate for a full sixty seconds; record the discrepancy without reconciling it, leaving the earlier entries exactly as another clinician wrote them; request review on the counted value with the charted column given unaltered alongside it; review the boundaries and their certainty; and arrange increased observation in which the rate is counted rather than estimated. Reading the flat trend as a stable patient, charting a monitor-derived rate as a counted one, recording a value anchored to the previous entry, and amending the earlier entries are all refused. Recording a discrepancy or escalating before anything has been counted is refused as premature rather than accepted, because there is only one number until then. No drug, dose, route, fluid, investigation, or procedure is exposed, and the learner performs no examination beyond counting and orders no test. The charted entries never change in this rehearsal, because they are a record of what was written rather than of what was measured, and the patient never changes either: the rate was 28 before anyone counted it. If review is requested, the qualified team counts independently, reaches the same number, and records that the chart gave no indication of it. Whether a monitor-derived respiratory rate agrees with a counted one is not established in the retrievable evidence, and this lesson does not claim it either way. No individualized effect, treatment causality, cause, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain review, investigation, prescribing, and every treatment decision. After another elapsed interval, hand off the charted column as written, the counted rate, the unreconciled discrepancy, disposition, and outcome uncertainty. The controls do not take history; examine beyond counting a rate; acquire or interpret laboratory, imaging, or another test; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, cause, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A charted breathing rate that nobody actually counted', teachingConvention: true },
+    transitions: [
+      { eventId: 'counted', to: 'The breathing rate has been counted for a full minute',
+        trigger: 'The learner counted the respiratory rate for a full sixty seconds.', teachingConvention: true },
+      { eventId: 'review-arrived', to: 'The medical review has happened on the counted rate',
+        trigger: '60 simulated minutes after the learner escalated on the counted value, the medical review happened.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'counted-rate-trajectory', objectiveId: 'reconcile-medical-surgical-nursing-counted-rate-a-trend-read-as-a-distribution', question: 'What does a column of six entries taking two values tell you?' },
     { id: 'counted-rate-recognition', objectiveId: 'recognize-medical-surgical-nursing-counted-rate-the-measurement-is-the-finding', question: 'What changed between the charted rate and the counted one?' },

@@ -140,7 +140,7 @@ credited toward the catalog until every item in the completion contract passes.
   storage budgeting, and safe pack rollback.~~ Declined by the maintainer on December 12, 2026:
   the whole catalogue stays in the first-visit precache, so one visit still makes every module
   work offline. Domain packs would trade that promise for headroom, and it is kept. The cost is
-  the precache budget (2,048 KB Brotli), which content growth must now fit inside: about 8 KB
+  the precache budget (2,048 KB Brotli), which content growth must now fit inside: about 7 KB
   remains. The two verification items below that mention domain-pack failure have no pack to
   fail while this stands.
 - [x] Keep the complete scenario route catalog out of the initial landing shell while retaining

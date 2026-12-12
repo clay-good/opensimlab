@@ -15,12 +15,14 @@ import { AnesthesiaEngine } from '@anesthesia/engine';
 import { transitionRecord } from '@anesthesia/ui/transition-record';
 import { SURGERY_TRAUMA_SCENARIOS } from '../../src/modules/surgery-trauma/scenarios';
 import { INFECTIOUS_DISEASE_SCENARIOS } from '../../src/modules/infectious-disease/scenarios';
+import { MEDICAL_SURGICAL_NURSING_SCENARIOS } from '../../src/modules/medical-surgical-nursing/scenarios';
 import { UNSPOKEN_DOUBT_FIXTURES } from '../../src/modules/surgery-trauma/unspoken-doubt-fixtures';
 import { UNSPOKEN_DOUBT_TAKEOVER_TICKS } from '../../src/modules/surgery-trauma/unspoken-doubt';
 
 /** The modules whose lessons declare tables so far, all of them, with their scenarios. */
 const COVERED: Record<string, readonly Scenario[]> = {
   'surgery-trauma': SURGERY_TRAUMA_SCENARIOS,
+  'medical-surgical-nursing': MEDICAL_SURGICAL_NURSING_SCENARIOS,
   'infectious-disease': INFECTIOUS_DISEASE_SCENARIOS,
 };
 const DECLARING = Object.entries(COVERED).flatMap(([module, scenarios]) =>

@@ -50,6 +50,22 @@ export const QUIET_PATIENT_A_SCREEN_THAT_WAS_NEVER_DONE: Scenario = {
     { id: 'quiet-patient-boundary', type: 'narrative', target: 'quiet-patient-boundary', atTick: 0,
       severity: 'warning', message: 'Review the charted impressions and say what kind of evidence they are; perform the screen rather than defer it; record the result as a screening result, naming the tool, the time, and the positive components, and leave the earlier impressions exactly as another clinician wrote them, because they are the evidence of how the absence was produced; request review on the screening result rather than on a worry about how he seems, supplying the prior impressions so the reviewer knows there is no earlier screen to compare against; review the boundaries and their certainty; and schedule repeat screening at defined intervals, because delirium fluctuates and a single result is a point rather than a line. Deferring the screen because he is asleep, reading quiet as settled, relying on an earlier negative screen that does not exist in this record, and attributing the presentation to low mood are all refused. Recording a result or escalating before any screen has been performed is refused as premature, because there is nothing to record and escalating on an impression is the pattern this lesson is about. No drug, dose, route, fluid, investigation, or procedure is exposed, and the learner performs no examination beyond the screening instrument and orders no test. The observations are unremarkable throughout and stay unremarkable, which is why three shifts of charts look complete. If review is requested, the qualified team performs its own assessment, reaches the same conclusion, and records that the preceding shifts contain no screening result of any kind. A positive screen is a screening result and not a diagnosis; what is causing it is the review team’s question, and delirium screens do not distinguish cause. No individualized effect, treatment causality, cause, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain assessment, investigation, prescribing, and every treatment decision. After another elapsed interval, hand off the impressions as written, the screen and its components, the repeat schedule, disposition, and outcome uncertainty. The controls do not take history; examine beyond the screening instrument; acquire or interpret laboratory, imaging, or another test; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, cause, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A quiet patient charted as comfortable, never screened', teachingConvention: true },
+    transitions: [
+      { eventId: 'handover-repeated', to: 'The handover repeats: resting comfortably, no concerns',
+        trigger: 'The outgoing nurse added the same words as the previous two shifts to the handover.', teachingConvention: true },
+      { eventId: 'screened', to: 'The arousal screen has been done',
+        trigger: 'The learner performed the screen rather than deferring it.', teachingConvention: true },
+      { eventId: 'review-arrived', to: 'The medical review has happened on the positive screen',
+        trigger: '60 simulated minutes after the learner escalated on the positive screen, the medical review happened.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'quiet-patient-trajectory', objectiveId: 'reconcile-medical-surgical-nursing-quiet-patient-impressions-are-not-results', question: 'What does the record actually contain, and what does it not?' },
     { id: 'quiet-patient-recognition', objectiveId: 'recognize-medical-surgical-nursing-quiet-patient-the-screen-is-what-changed', question: 'What changed between the third shift and your assessment?' },

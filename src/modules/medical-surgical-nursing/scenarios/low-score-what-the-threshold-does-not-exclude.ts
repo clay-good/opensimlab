@@ -50,6 +50,20 @@ export const LOW_SCORE_WHAT_THE_THRESHOLD_DOES_NOT_EXCLUDE: Scenario = {
     { id: 'low-score-boundary', type: 'narrative', target: 'low-score-boundary', atTick: 0,
       severity: 'warning', message: 'Record the observations as measured with the score as calculated, because nothing here is a documentation failure and pretending otherwise would teach the wrong lesson; record what the score does and does not exclude; record the family report in the words it was given rather than converting it into a number the instrument does not collect; request medical review on recorded concern rather than on a threshold; review the boundaries and their certainty; and arrange increased observation while the review is awaited. Deferring because the score is low, excluding infection on a normal temperature, substituting a more specific screening tool, and documenting the concern without calling anyone are all refused. No drug, dose, route, fluid, investigation, or procedure is exposed, and the learner performs no examination and orders no test. After elapsed simulated time the family states the concern more plainly, with the observations and the score unchanged. The requested review arrives only if it was requested, and confirms that treatment was warranted at the time of the call while the score at that moment was still 2. The observations deliberately never drift, because a rising score would trigger the threshold and make this an ordinary escalation drill rather than a lesson about what a low one licenses. No individualized effect, treatment causality, organism, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain review, investigation, prescribing, and every treatment decision. After another elapsed interval, hand off the observations, what the score does not exclude, the family report, the reason review was requested, disposition, and outcome uncertainty. The controls do not take history; examine; acquire or interpret observations, laboratory, imaging, or another test; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, organism, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'A patient whose early-warning score stays below the threshold', teachingConvention: true },
+    transitions: [
+      { eventId: 'family-concern', to: 'The daughter has said plainly that she is not herself',
+        trigger: 'The daughter said it again, more plainly: she is not herself.', teachingConvention: true },
+      { eventId: 'review-arrived', to: 'The medical review has happened',
+        trigger: '90 simulated minutes after the learner escalated on concern, the medical review happened.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'low-score-trajectory', objectiveId: 'reconcile-medical-surgical-nursing-low-score-observations-that-are-correct', question: 'What, if anything, was done incorrectly here?' },
     { id: 'low-score-recognition', objectiveId: 'recognize-medical-surgical-nursing-low-score-a-screen-is-not-a-rule-out', question: 'What does a score below the threshold actually license you to conclude?' },

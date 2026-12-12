@@ -51,6 +51,22 @@ export const OXYGEN_TARGET_SCALE_A_SCORE_THAT_SHOULD_BE_LOWER: Scenario = {
     { id: 'oxygen-target-scale-boundary', type: 'narrative', target: 'oxygen-target-scale-boundary', atTick: 0,
       severity: 'warning', message: 'Read the prescription and the documented scale decision; read the observation chart and the scale it is scored on; record that the two disagree, as a statement about the documents rather than about her; rescore the saturation on the prescribed scale; state what the rescore changes and what it does not; take the documented decision to the qualified team for confirmation, because changing which scale a patient is scored on belongs to a competent clinical decision maker and is recorded in the notes; review the boundaries and their certainty; and arrange observation on the corrected chart with the unused section crossed out and with each saturation recorded alongside whether she was breathing air. Raising the inspired oxygen to lift the saturation, assuming the diagnosis by itself sets the scale, reading the lower score as an improvement, and scoring both scales and carrying the higher are all refused. Recording a mismatch before both documents are read is refused, and so is rescoring before the mismatch is recorded, because replacing one number with another leaves no trace of why. No drug, dose, route, fluid, oxygen device, flow rate, inspired concentration, or procedure is exposed; the learner performs no examination beyond reading the chart and orders no test. After elapsed simulated time a colleague reads the score of 3 and offers to put oxygen on her, which is the named harm arriving as a helpful offer. If confirmation is requested, the qualified team later confirms the documented decision and the prescribed range, records that the wrong chart was in use, and records that a corrected score is not a statement that she is well. The saturation does not move during this rehearsal, because a drifting number would let a learner treat the drift as the answer. No individualized effect, treatment causality, cause, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain the prescription, the scale decision, oxygen, and every treatment decision. After another elapsed interval, hand off the prescribed range and its documented decision, the scale the chart had been using, the recalculated score, disposition, and outcome uncertainty. The controls do not take history; examine beyond reading the chart; acquire or interpret laboratory, imaging, or another test; diagnose; select, set, or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, cause, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'Observations scored against a target range nobody prescribed', teachingConvention: true },
+    transitions: [
+      { eventId: 'colleague-asked', to: 'A colleague has asked about oxygen to raise the saturation',
+        trigger: 'A colleague read the score of 3 off the chart and asked about giving oxygen.', teachingConvention: true },
+      { eventId: 'rescored', to: 'The observations are rescored on the prescribed scale',
+        trigger: 'The learner rescored the saturation on the scale prescribed for this patient.', teachingConvention: true },
+      { eventId: 'review-arrived', to: 'The qualified team has reviewed',
+        trigger: '18 simulated minutes after the learner confirmed the scale with the team, the qualified team reviewed.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'oxygen-target-scale-trajectory', objectiveId: 'reconcile-medical-surgical-nursing-oxygen-target-scale-two-documents-before-one-verdict', question: 'Why can a mismatch not be recorded from one document?' },
     { id: 'oxygen-target-scale-recognition', objectiveId: 'recognize-medical-surgical-nursing-oxygen-target-scale-a-number-compared-with-the-wrong-range', question: 'What changed between the score of 3 and the score of 0?' },

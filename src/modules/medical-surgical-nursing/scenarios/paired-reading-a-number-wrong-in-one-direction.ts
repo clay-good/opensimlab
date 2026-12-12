@@ -50,6 +50,20 @@ export const PAIRED_READING_A_NUMBER_WRONG_IN_ONE_DIRECTION: Scenario = {
     { id: 'paired-reading-boundary', type: 'narrative', target: 'paired-reading-boundary', atTick: 0,
       severity: 'warning', message: 'Record the oximeter reading as an oximeter reading rather than as the saturation, because those are different quantities and only one of them was measured; once the arterial result returns, record both values together with the time they were taken and leave the oximeter entry unamended, since it is a true record of what the device displayed; state what the gap is and is not; request review on the arterial value with the oximeter reading given and labelled alongside it; review the boundaries and their certainty; and arrange observation that does not depend on the oximeter, counting the respiratory rate and describing the work of breathing in words. Repositioning the probe, warming the hand, reading the steady oximeter numbers as a stable saturation, and assuming a regulatory change has resolved the problem are all refused. No drug, dose, route, fluid, oxygen setting, investigation, or procedure is exposed; the learner orders no test, and the arterial sample was sent by the qualified team before this rehearsal began. Recording paired values, characterising the gap, or escalating before the arterial result has returned is refused as premature, because until then only one number exists. The displayed saturation never changes in this rehearsal: the patient was hypoxaemic before the sample returned and is hypoxaemic after it, and only what is known changes. The bias is optical rather than a perfusion artifact, so nothing available at the bedside corrects it. The 2025 draft regulatory guidance applies to devices submitted for approval in future and does not recall or recalibrate devices already in service. No individualized effect, treatment causality, cause, eligibility, disposition, prognosis, or outcome is reported. Qualified teams retain review, investigation, oxygen decisions, and every treatment decision. After another elapsed interval, hand off both values, the reason the gap exists, that the chart will continue to read reassuringly, disposition, and outcome uncertainty. The controls do not take history; examine beyond observation; acquire or interpret laboratory, imaging, or another test; diagnose; select or deliver a drug, dose, route, fluid, oxygen, or device; perform a procedure; determine eligibility, disposition, or prognosis; or predict response, cause, survival, or outcome.' },
   ],
+  // Authored states are labelled Open Sim Lab teaching conventions, as this lesson's limitations say.
+  stateTransitions: {
+    initial: { state: 'An oximeter reading that may read higher than the blood', teachingConvention: true },
+    transitions: [
+      { eventId: 'gas-returned', to: 'The arterial sample is back, lower than the oximeter read',
+        trigger: 'The arterial sample sent earlier by the qualified team returned.', teachingConvention: true },
+      { eventId: 'review-arrived', to: 'The medical review has happened on the arterial value',
+        trigger: '45 simulated minutes after the learner escalated on the arterial value, the medical review happened.', teachingConvention: true },
+      { eventId: 'handoff', to: 'Handed off; practice ends, not care',
+        trigger: 'The learner handed off once every handoff gate this lesson sets was met.', teachingConvention: true },
+      { eventId: 'instructor-takeover', to: 'Stopped by instructor takeover',
+        trigger: 'The rehearsal reached its authored time limit without a handoff.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'paired-reading-trajectory', objectiveId: 'reconcile-medical-surgical-nursing-paired-reading-a-reading-recorded-as-a-reading', question: 'Why record it as an oximeter reading rather than as the saturation?' },
     { id: 'paired-reading-recognition', objectiveId: 'recognize-medical-surgical-nursing-paired-reading-error-with-a-direction', question: 'What does it mean for a measurement error to have a direction?' },
