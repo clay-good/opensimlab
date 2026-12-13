@@ -54,7 +54,8 @@ anesthesia, and surgery and trauma, whose ten labs are the newest.
 Any specialty can also hand you a lab **drawn blind**, the way a real shift does not announce
 itself. Before you start you see only what you need to decline it: its content note, if it has
 one, its length, and its review status. The title, the patient's problem and the objectives stay
-hidden until the debrief. The link keeps only the seed, so the same link draws the same lab
+hidden until the debrief, and the Why panel names only what you have seen until then. The
+link keeps only the seed, so the same link draws the same lab
 again, and labs you have finished on this device are left out unless you ask for them.
 
 ## How it works

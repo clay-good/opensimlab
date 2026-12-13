@@ -66,6 +66,20 @@ const TERM_EXPLAINERS: Record<string, string> = {
 /** Exported so a test can require every emitted term to have an entry. */
 export const TERM_EXPLAINER_IDS = TERM_EXPLAINERS;
 
+/**
+ * Terms whose label names a cause the lesson leaves the learner to recognize: anaphylaxis,
+ * malignant hyperthermia's hypermetabolism, local-anesthetic toxicity. In a lesson drawn blind
+ * the panel still ranks them, but says the cause is not yet named and offers no explainer whose
+ * title would name it (knowledge-layer → hidden state does not leak through the explanation).
+ * A treatment's term (epinephrine, dantrolene, cooling) is not here: it follows the learner's
+ * own action, which already named the cause.
+ */
+export const HIDDEN_CAUSE_TERMS: ReadonlySet<string> = new Set([
+  'anaphylaxis-vasodilation', 'anaphylaxis-capillary-leak',
+  'hypermetabolic-tachycardia', 'hypermetabolic-heat', 'hypermetabolic-rigidity',
+  'local-anesthetic-bradycardia', 'local-anesthetic-myocardial-depression',
+]);
+
 export interface WhyPanelProps {
   readonly open: boolean;
   readonly field: StateField | null;
@@ -75,13 +89,15 @@ export interface WhyPanelProps {
   readonly authoredExplanation?: string;
   /** A state-transition lesson's current authored state, and what moved it there. */
   readonly transition?: TransitionRecord;
+  /** A lesson drawn blind: name only what the learner has observed until the debrief. */
+  readonly withheld?: boolean;
   readonly onClose: () => void;
   readonly onOpenExplainer: (id: string) => void;
   readonly onOpenDrugCard: (drugId: string) => void;
 }
 
 export function WhyPanel({
-  open, field, value, attribution, authoredExplanation, transition, onClose, onOpenExplainer, onOpenDrugCard,
+  open, field, value, attribution, authoredExplanation, transition, withheld = false, onClose, onOpenExplainer, onOpenDrugCard,
 }: WhyPanelProps) {
   if (!field) return null;
   const spec = FIELDS[field];
@@ -94,21 +110,22 @@ export function WhyPanel({
         <span className="vital-tile__unit">{spec.unit}</span>
       </p>
 
-      {transition && <TransitionSection record={transition} />}
+      {transition && <TransitionSection record={transition} withheld={withheld} />}
 
-      {authoredExplanation ? <p className="field__hint">{authoredExplanation}</p> : !entry || entry.terms.length === 0 ? (
+      {authoredExplanation ? <p className="field__hint">{withheld ? t('why.authored-withheld') : authoredExplanation}</p> : !entry || entry.terms.length === 0 ? (
         <p className="field__hint">{t('why.nothing', { field: spec.label.toLowerCase() })}</p>
       ) : (
         <>
           <p className="field__hint">{t('why.ranked')}</p>
           <ul style={{ listStyle: 'none' }}>
             {entry.terms.map((term) => {
-              const explainerId = TERM_EXPLAINERS[term.termId];
+              const hidden = withheld && HIDDEN_CAUSE_TERMS.has(term.termId);
+              const explainerId = hidden ? undefined : TERM_EXPLAINERS[term.termId];
               const explainer = EXPLAINERS.find((candidate) => candidate.id === explainerId);
               return (
                 <li key={term.termId} className="why-panel__term">
                   <div>
-                    <div>{term.label}</div>
+                    <div>{hidden ? t('why.cause-withheld') : term.label}</div>
                     <div
                       className="why-panel__bar"
                       style={{ inlineSize: `${Math.round(term.share * 100)}%` }}
@@ -159,7 +176,20 @@ export function WhyPanel({
  * A state-transition lesson changes state because an authored rule says so, not because a
  * model moved a number. This says which rule, when, and on whose authority.
  */
-function TransitionSection({ record }: { readonly record: TransitionRecord }) {
+function TransitionSection({ record, withheld }: { readonly record: TransitionRecord; readonly withheld: boolean }) {
+  // Drawn blind, the state names and their triggers say what the lesson is about, and a source
+  // locator can name the condition it cites. What stays is what the learner already saw.
+  if (withheld) {
+    return (
+      <section className="why-panel__transition" aria-label={t('why.state-withheld')}>
+        <p>{t('why.state-withheld')}</p>
+        {record.previous !== undefined && record.observed && (
+          <p className="reading__aside">{t('why.state-withheld-observed', { time: formatElapsed(record.atTick ?? 0), message: record.observed })}</p>
+        )}
+        <p className="reading__aside">{record.teachingConvention ? t('why.state-convention') : t('why.state-source-withheld')}</p>
+      </section>
+    );
+  }
   return (
     <section className="why-panel__transition" aria-label={t('why.state-now', { state: record.state })}>
       <p>{t('why.state-now', { state: record.state })}</p>

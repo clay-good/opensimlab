@@ -249,7 +249,7 @@
       },
       {
         "path": "src/modules/anesthesia/ui/Cockpit.tsx",
-        "sha256": "4365aa3218c63f82f133680dadda0fb254cf1ac8e955600028917eb3f6144689"
+        "sha256": "94e5ff30749e730d5c225128602e902b0085b25cbd68a10e2be89b43b761c2b3"
       },
       {
         "path": "src/modules/anesthesia/ui/Debrief.tsx",
@@ -514,7 +514,7 @@
       },
       {
         "path": "src/modules/anesthesia/ui/Cockpit.tsx",
-        "sha256": "4365aa3218c63f82f133680dadda0fb254cf1ac8e955600028917eb3f6144689"
+        "sha256": "94e5ff30749e730d5c225128602e902b0085b25cbd68a10e2be89b43b761c2b3"
       },
       {
         "path": "src/modules/anesthesia/ui/Debrief.tsx",

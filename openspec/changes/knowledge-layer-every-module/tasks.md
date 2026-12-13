@@ -43,9 +43,28 @@
   them needs a resolver rule that tells a lesson's step from a refused one. That is the last
   part of this item; the state names are terse, taken from the logged ids, and are worth a
   clinical read before review.
-- [ ] Gate the panel behind reveal conditions: it names only observed evidence before reveal.
-- [ ] Test over the full catalog that every reachable state answers "why" with a source or a
+- [x] Gate the panel behind reveal conditions: it names only observed evidence before reveal.
+  The one surface with a reveal condition is the blind draw, whose reveal is the debrief (no
+  lesson declares an earlier one; in an ordinary session the title has already named the lesson).
+  There the cockpit passes `withheld` to the panel. The transition section keeps only what the
+  learner already saw, the last logged line and its time, plus whether the change is a teaching
+  convention or rests on a source; it holds back the state names, the trigger, the objective it
+  quotes and the source locator, since all of these can name the condition. A lesson's own
+  authored explanation waits for the debrief too. Seven closed-loop contributors name a hidden
+  cause (`HIDDEN_CAUSE_TERMS`: the anaphylaxis, hypermetabolic and local-anesthetic-toxicity
+  terms). The panel still ranks them, but shows a neutral label and no explainer link, because
+  an explainer's title would name the cause. Treatment terms stay named, because they only follow
+  the learner's own action.
+- [x] Test over the full catalog that every reachable state answers "why" with a source or a
   convention label, and that no hidden-diagnosis term appears before reveal.
+  `tests/ui/why-panel-withheld.test.tsx` fires every row of all 215 transition tables (more than
+  1,000) plus each opening state. Rendered withheld, each must show its convention or source line
+  and the observed log line, and must name no state, trigger, objective, source locator or title
+  of its lesson. Rendered normally, it must still name them. The test also ranks every
+  hidden-cause term and checks that neither its label nor its explainer's title appears.
+  Not covered: the two arrest lessons without a table (above), and the log line itself, which
+  the learner has already seen. Whether log lines name a lesson is the blind draw's open
+  session-half test (deliberate-practice-loop).
 
 ## 2. Knowledge sets per module
 
