@@ -176,7 +176,7 @@
       },
       {
         "path": "src/routes/AnesthesiaRoute.tsx",
-        "sha256": "26cbefe45dde21977e426b1948603b3723f389ec8f1293a303f67e306d54d6c5"
+        "sha256": "e8563f140279bca4e4fd018a230e9e3a75a858d2756b7563c50744d1378dd31e"
       },
       {
         "path": "tests/integration/demonstration-runs.test.tsx",
@@ -437,7 +437,7 @@
       },
       {
         "path": "src/routes/AnesthesiaRoute.tsx",
-        "sha256": "26cbefe45dde21977e426b1948603b3723f389ec8f1293a303f67e306d54d6c5"
+        "sha256": "e8563f140279bca4e4fd018a230e9e3a75a858d2756b7563c50744d1378dd31e"
       },
       {
         "path": "tests/integration/hyponatremia-correction-runs.test.ts",
@@ -706,7 +706,7 @@
       },
       {
         "path": "src/routes/AnesthesiaRoute.tsx",
-        "sha256": "26cbefe45dde21977e426b1948603b3723f389ec8f1293a303f67e306d54d6c5"
+        "sha256": "e8563f140279bca4e4fd018a230e9e3a75a858d2756b7563c50744d1378dd31e"
       },
       {
         "path": "tests/integration/avp-deficiency-demonstration-session.test.tsx",

@@ -17,6 +17,8 @@ export interface BlindDrawBriefingProps {
   readonly moduleHeading: string;
   readonly basePath: string;
   readonly poolSize: number;
+  /** Every lab in the module, so the page can say how many the rule leaves out. */
+  readonly moduleSize: number;
   /** Null when "unseen only" leaves nothing to draw. */
   readonly briefing: BlindBriefing | null;
   readonly unseenOnly: boolean;
@@ -26,7 +28,7 @@ export interface BlindDrawBriefingProps {
 }
 
 export function BlindDrawBriefing({
-  moduleHeading, basePath, poolSize, briefing, unseenOnly, onUnseenOnly, onStart, onDrawAgain,
+  moduleHeading, basePath, poolSize, moduleSize, briefing, unseenOnly, onUnseenOnly, onStart, onDrawAgain,
 }: BlindDrawBriefingProps) {
   return (
     <>
@@ -35,9 +37,10 @@ export function BlindDrawBriefing({
         <p className="catalog-path__eyebrow">{t('route.eyebrow')}</p>
         <h1>{t('draw.heading')}</h1>
         <p>{t('draw.intro')}</p>
-        <p className="field__hint">{t('draw.controls')}</p>
-        <p className="reading__aside">{t('draw.pool', { count: poolSize, module: moduleHeading })}</p>
-        {briefing === null ? (
+        {poolSize > 0 && <p className="reading__aside">{t('draw.pool', { count: poolSize, total: moduleSize, module: moduleHeading })}</p>}
+        {poolSize === 0 ? (
+          <p role="status">{t('draw.none')}</p>
+        ) : briefing === null ? (
           <p role="status">{t('draw.exhausted')}</p>
         ) : (
           <section aria-label={t('draw.heading')} style={{ display: 'grid', gap: 'var(--space-2)', marginBlock: 'var(--space-4)' }}>
@@ -46,12 +49,16 @@ export function BlindDrawBriefing({
             <p><span className="badge">{MATURITY_LABELS[briefing.maturity]}</span></p>
           </section>
         )}
-        <Toggle checked={unseenOnly} onChange={onUnseenOnly} label={t('draw.unseen')} />
-        <p style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
-          {briefing && <Button variant="primary" onClick={onStart}>{t('draw.start')}</Button>}
-          <Button onClick={onDrawAgain}>{t('draw.again')}</Button>
-        </p>
-        <p className="field__hint">{t('draw.again-hint')}</p>
+        {poolSize > 0 && (
+          <>
+            <Toggle checked={unseenOnly} onChange={onUnseenOnly} label={t('draw.unseen')} />
+            <p style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
+              {briefing && <Button variant="primary" onClick={onStart}>{t('draw.start')}</Button>}
+              <Button onClick={onDrawAgain}>{t('draw.again')}</Button>
+            </p>
+            <p className="field__hint">{t('draw.again-hint')}</p>
+          </>
+        )}
         <p><a href={basePath}>{t('draw.back')}</a></p>
       </main>
     </>

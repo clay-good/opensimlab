@@ -83,6 +83,19 @@ its own, none changes the engine, and none produces a score.
   in 200-plus trays. Until someone decides that is worth it, or decides that the draw's pool
   should be limited to lessons that do teach recognition, the draw's own page says so
   (`draw.controls`), and the README repeats it. This item stays open on that decision.
+  **Decided December 13, 2026: recognition labs only.** The pool is now a rule, not a list:
+  `isRecognitionLab` (`src/modules/anesthesia/catalog/recognition-labs.ts`) leaves out a lab
+  that any lesson tray serves, including the one tray the action cockpit still draws inline, and
+  a lab whose timeline narration uses a distinctive word of its title at any tick. Probing the
+  catalogue showed why the second half is needed. The anesthesia anaphylaxis, malignant
+  hyperthermia and local-anesthetic toxicity labs have no tray, but their opening briefings say
+  what they model. Ten labs pass, all anesthesia: the routine inductions, plus unannounced
+  hypotension, bronchospasm, hemorrhage, awareness, residual blockade, opioid ventilatory
+  impairment, hypothermia and rapid desaturation. Every other module's labs have a lesson tray.
+  Their catalogues no longer show the link, and `?draw` there says no lab qualifies yet.
+  `tests/unit/recognition-labs.test.ts` pins the ten in both directions. The route test now
+  draws only from that pool and checks the empty-module message. Still not checked: tutor
+  prompts and engine log lines inside those ten labs, which this item keeps open.
 - [x] Test reproducibility of the draw from the transcript seed and pool.
   `tests/unit/blind-draw.test.ts` rebuilds the pool from the draw's own record and gets the same
   lesson, and checks that 4,000 seeds reach every lesson of a small pool roughly evenly. The same

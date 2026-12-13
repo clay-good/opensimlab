@@ -51,13 +51,16 @@ renal, oncology, endocrine, nursing, infectious-disease, neonatology, toxicology
 obstetrics, respiratory-medicine, pediatrics, cardiology, critical-care, emergency-medicine,
 anesthesia, and surgery and trauma, whose ten labs are the newest.
 
-Any specialty can also hand you a lab **drawn blind**, the way a real shift does not announce
-itself. Before you start you see only what you need to decline it: its content note, if it has
-one, its length, and its review status. The title, the patient's problem and the objectives stay
-hidden until the debrief, and the Why panel names only what you have seen until then. The page says plainly what it
-cannot hide: once the clock runs, many labs' controls name the problem they rehearse. The
-link keeps only the seed, so the same link draws the same lab
-again, and labs you have finished on this device are left out unless you ask for them.
+The anesthesia catalogue can also hand you a lab **drawn blind**, the way a real shift does not
+announce itself. Only labs that never name their own problem can be drawn: ten today. A lab is
+left out if a lesson tray serves it, because trays name their pathway on their buttons, or if
+any of its narration uses a word from its title. Every other module's labs are rehearsals of a
+named protocol, so none qualify yet, and their catalogues say so instead of offering the link.
+Before you start you see only what you need to decline the lab: its content note, if it has one,
+its length, and its review status. The title, the patient's problem and the objectives stay
+hidden until the debrief, and the Why panel names only what you have seen until then. The link
+keeps only the seed, so the same link draws the same lab again, and labs you have finished on
+this device are left out unless you ask for them.
 
 ## How it works
 

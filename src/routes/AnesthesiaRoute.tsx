@@ -125,6 +125,7 @@ import { preparationPath, recommendNextScenario } from '@anesthesia/catalog/prep
 import { completedScenarioIds, loadPracticeHistory } from '@anesthesia/catalog/practice-history';
 import { blindBriefing, blindDraw, type BlindDrawRecord } from '@anesthesia/catalog/blind-draw';
 import { BlindDrawBriefing } from '@anesthesia/ui/BlindDrawBriefing';
+import { isRecognitionLab } from '@anesthesia/catalog/recognition-labs';
 // The goal-path and catalog features below are anesthesia-only; the other twelve
 // modules no longer reach this file, so their catalogues stay in their own chunks.
 import { scenariosByDifficulty } from '@anesthesia/scenarios';
@@ -873,10 +874,13 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
   // Frozen at the start, so finishing the lesson (which joins local history) cannot redraw it.
   const [blindEntry, setBlindEntry] = useState<{ scenario: Scenario; record: BlindDrawRecord } | null>(null);
   const [blindLaunched, setBlindLaunched] = useState(false);
+  // Only labs whose controls and narration never name them can be drawn blind.
+  const drawPool = useMemo(() => config.scenarios.filter((candidate) => isRecognitionLab(candidate, config.trays ?? [])),
+    [config]);
   const drawn = useMemo(() => (drawSeed === null || blindEntry ? null : blindDraw(
-    config.scenarios.map((candidate) => ({ moduleId: config.id, scenario: candidate })),
+    drawPool.map((candidate) => ({ moduleId: config.id, scenario: candidate })),
     drawSeed, loadPracticeHistory(), { unseenOnly },
-  )), [drawSeed, unseenOnly, config, blindEntry]);
+  )), [drawSeed, unseenOnly, config.id, drawPool, blindEntry]);
   useEffect(() => {
     if (drawSeed === null || typeof history === 'undefined') return;
     history.replaceState(history.state, '', `${config.basePath}?draw=${drawSeed}`);
@@ -1097,7 +1101,8 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
       <BlindDrawBriefing
         moduleHeading={config.heading}
         basePath={config.basePath}
-        poolSize={config.scenarios.length}
+        poolSize={drawPool.length}
+        moduleSize={config.scenarios.length}
         briefing={drawn ? blindBriefing(drawn.entry.scenario) : null}
         unseenOnly={unseenOnly}
         onUnseenOnly={setUnseenOnly}
@@ -1313,7 +1318,8 @@ function EmergencyMedicineScenarioIndex({ config }: { config: ClinicalModuleConf
         <p>
           {config.catalogIntroduction}
         </p>
-        <p><a href={`${config.basePath}?draw`}>{t('draw.link')}</a></p>
+        {config.scenarios.some((entry) => isRecognitionLab(entry, config.trays ?? []))
+          && <p><a href={`${config.basePath}?draw`}>{t('draw.link')}</a></p>}
         <SpacedReturnSuggestion />
         <ul className="scenario-index">
           {config.scenarios.map((entry) => (
