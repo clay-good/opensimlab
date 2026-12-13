@@ -77,6 +77,19 @@ export const PERSISTENT_VF_ARREST: Scenario = {
       sourceLocator: 'Wigginton 2025, Part 9 Adult ALS, adult cardiac arrest algorithm: start CPR first',
       cycleCap: 4 },
   ],
+  // The shared arrest actions log with no lesson prefix (`defibrillation-<tick>`), so each row
+  // names the whole id; the engine's refusals all start `bad-` and never move a state.
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'rhythm-emergency-persistent-vf', to: 'Pulseless VF, third cycle', trigger: 'The rhythm on the monitor is ventricular fibrillation with no pulse.', teachingConvention: true },
+      { eventId: 'chest-compressions-start', to: 'Compressions running', objectiveId: 'resume-arrest-compressions', teachingConvention: true },
+      { eventId: 'chest-compressions-stop', to: 'Compressions paused', trigger: 'Accepted step: stop compressions.', teachingConvention: true },
+      { eventId: 'cardiac-arrest-epinephrine', to: 'Arrest epinephrine given', objectiveId: 'give-arrest-epinephrine', teachingConvention: true },
+      { eventId: 'defibrillation', to: 'Shock delivered', trigger: 'Accepted step: a biphasic shock. The log says whether it converted.', teachingConvention: true },
+      { eventId: 'rosc', to: 'Organized rhythm, modeled return of circulation', objectiveId: 'defibrillate-persistent-vf', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'emergency-compression-response', objectiveId: 'resume-arrest-compressions', question: 'How quickly were modeled compressions resumed after pulseless VF appeared?' },
     { id: 'emergency-arrest-epinephrine', objectiveId: 'give-arrest-epinephrine', question: 'Was exactly 1 mg IV/IO epinephrine accepted while modeled compressions were active?' },

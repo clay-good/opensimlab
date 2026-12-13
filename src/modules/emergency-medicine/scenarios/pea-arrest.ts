@@ -52,6 +52,18 @@ export const PEA_ARREST: Scenario = {
       sourceLocator: 'Wigginton 2025, Part 9 Adult ALS, adult cardiac arrest algorithm: start CPR first',
       cycleCap: 4 },
   ],
+  // The shared arrest actions log with no lesson prefix, so each row names the whole id. A shock
+  // is delivered and changes nothing in PEA, which is the lesson's anti-objective.
+  stateTransitions: {
+    initial: { state: 'Opening presentation, before any step', teachingConvention: true },
+    transitions: [
+      { eventId: 'rhythm-pea-arrest-rhythm', to: 'PEA, no pulse', trigger: 'Organized complexes on the monitor with no mechanical pulse.', teachingConvention: true },
+      { eventId: 'chest-compressions-start', to: 'Compressions running', objectiveId: 'resume-arrest-compressions', teachingConvention: true },
+      { eventId: 'chest-compressions-stop', to: 'Compressions paused', trigger: 'Accepted step: stop compressions.', teachingConvention: true },
+      { eventId: 'cardiac-arrest-epinephrine', to: 'Arrest epinephrine given', objectiveId: 'give-arrest-epinephrine', teachingConvention: true },
+      { eventId: 'defibrillation', to: 'Shock delivered to a non-shockable rhythm', trigger: 'Accepted step: a biphasic shock, which PEA does not convert with.', teachingConvention: true },
+    ],
+  },
   debrief: { rubric: [
     { id: 'pea-compressions', objectiveId: 'resume-arrest-compressions', question: 'How quickly were modeled compressions started after PEA appeared?' },
     { id: 'pea-epinephrine', objectiveId: 'give-arrest-epinephrine', question: 'Was exactly 1 mg IV/IO epinephrine accepted during active compressions?' },

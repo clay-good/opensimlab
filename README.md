@@ -120,7 +120,7 @@ that falls below it by name, and the
 [review-status page](https://opensimlab.com/review-status) counts explainers and intervention
 cards per module, zeros included.
 
-**A lesson without a physiology model still answers "why".** 215 of the 217 state-transition
+**A lesson without a physiology model still answers "why".** All 217 state-transition
 lessons, in every module but anesthesia (whose 39 run on the physiology model), declare their
 states: where each opens, and every authored change after that. Opening the Why panel on any vital names
 the state the lesson is in, the state it left, what moved it and at what simulated time, and the
@@ -129,8 +129,9 @@ plain label that it is an Open Sim Lab teaching convention. The scenario validat
 state with neither. Most of these states carry the convention label, because the lessons say
 their presentations are authored; the three that cite a source are published time ceilings and
 an imaging criterion. Where a step is the accepted action for one of the lesson's objectives, the
-panel shows that objective as what moved it. The two lessons without a table are persistent VF and
-PEA arrest, whose steps are the shared arrest actions the anesthesia lessons also log.
+panel shows that objective as what moved it. The last two, persistent VF and PEA arrest, run on the
+shared arrest actions the anesthesia lessons also log; the panel tells their accepted shock from
+a refused one because every refusal in the shared engine is logged as `bad-…`.
 
 **It can be run in a room, not only alone.** Every lesson has a printable
 [facilitator guide](https://opensimlab.com/facilitator/anesthesia/scenario/routine-induction) at

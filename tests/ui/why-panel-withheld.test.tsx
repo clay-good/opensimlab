@@ -32,7 +32,7 @@ const TABLED = FACILITATED_SCENARIOS.filter((entry) => entry.scenario.stateTrans
 
 describe('the Why panel in a lesson drawn blind', () => {
   it('covers every lesson that declares a transition table', () => {
-    expect(TABLED.length).toBeGreaterThanOrEqual(215);
+    expect(TABLED.length).toBeGreaterThanOrEqual(217);
   });
 
   it('names no authored state, trigger, objective or source before the debrief, for every row in the catalogue', () => {

@@ -26,6 +26,11 @@ import { UNSPOKEN_DOUBT_TAKEOVER_TICKS } from '../../src/modules/surgery-trauma/
 import { FACILITATED_SCENARIOS } from '@platform/facilitation/scenario-catalog';
 import { NEONATOLOGY_SCENARIOS } from '../../src/modules/neonatology/scenarios';
 import { NEONATAL_APNEA_FIXTURES } from '../../src/modules/neonatology/neonatal-apnea-fixtures';
+import { EMERGENCY_MEDICINE_SCENARIOS } from '../../src/modules/emergency-medicine/scenarios';
+import { PERSISTENT_VF_FIXTURES } from '../../src/modules/emergency-medicine/persistent-vf-arrest-fixtures';
+import { PERSISTENT_VF_DISPATCH } from '../../src/modules/emergency-medicine/persistent-vf-arrest';
+import { PEA_ARREST_FIXTURES } from '../../src/modules/emergency-medicine/pea-arrest-fixtures';
+import { PEA_ARREST_DISPATCH } from '../../src/modules/emergency-medicine/pea-arrest';
 
 /** The modules whose lessons declare tables so far, all of them, with their scenarios. */
 const COVERED: Record<string, readonly Scenario[]> = {
@@ -214,8 +219,16 @@ const LOGGED = [...ENGINE.matchAll(/`([a-z0-9-]+)-\$\{this\.currentTick\}`/g)]
   .map((match) => ({ id: match[1]!, at: match.index! }))
   // A "not selected" entry is a refusal by another name: every one ends "Nothing changed."
   .filter(({ id }) => !id.endsWith('refused') && !id.includes('-not-selected'));
+/**
+ * The two arrest lessons run on the shared arrest actions (`chest-compressions-start`,
+ * `cardiac-arrest-epinephrine`, `defibrillation`, `rosc`), logged with no lesson prefix by the
+ * same code the anesthesia arrest uses, so no `case` block is theirs. They are checked below by
+ * driving their reference paths through the engine instead.
+ */
+const SHARED_ARREST = new Set(['emergency-medicine:persistent-vf-arrest', 'emergency-medicine:pea-arrest']);
 const ENGINE_DRIVEN = FACILITATED_SCENARIOS
   .filter(({ moduleRoute, scenario }) => scenario.stateTransitions && moduleRoute !== 'anesthesia'
+    && !SHARED_ARREST.has(`${moduleRoute}:${scenario.metadata.id}`)
     && !DECLARING.some(([module, declaring]) => module === moduleRoute && declaring === scenario));
 const MODULE_OF = new Map(ENGINE_DRIVEN.map(({ moduleRoute, scenario }) => [scenario, moduleRoute]));
 
@@ -254,23 +267,70 @@ function expectedEvents(scenario: Scenario) {
   return { stem, events: [...new Set([...own, ...extra])].sort() };
 }
 
-/**
- * The two lessons without a table, and why. Their states are the shared arrest actions
- * (`defibrillation`, `rosc`), logged with no lesson prefix by the same code the anesthesia arrest
- * uses, and `bad-defibrillation` ends with `-defibrillation`: a table could not name them without
- * a resolver rule that tells a lesson's step from a refused one.
- */
-const WITHOUT_TABLE: Record<string, string> = {
-  'emergency-medicine:persistent-vf-arrest': 'shared, unprefixed arrest actions',
-  'emergency-medicine:pea-arrest': 'shared, unprefixed arrest actions',
-};
-
 describe('the whole catalogue', () => {
-  it('declares a table for every state-transition lesson but the two named ones', () => {
+  it('declares a table for every state-transition lesson', () => {
     const missing = FACILITATED_SCENARIOS
       .filter(({ moduleRoute, scenario }) => moduleRoute !== 'anesthesia' && !scenario.stateTransitions)
       .map(({ moduleRoute, scenario }) => `${moduleRoute}:${scenario.metadata.id}`);
-    expect(missing.sort()).toEqual(Object.keys(WITHOUT_TABLE).sort());
+    expect(missing).toEqual([]);
+  });
+});
+
+/**
+ * Each arrest lesson's three reference paths, through the real engine. Every non-refusal id the
+ * run logs that is not narration must be a row, every row must be reached by some path, and the
+ * record must follow the run, with a refused `bad-defibrillation` moving nothing.
+ */
+describe('the two shared-arrest lessons', () => {
+  const cases = [
+    { fixtures: PERSISTENT_VF_FIXTURES, dispatch: PERSISTENT_VF_DISPATCH as Record<string, object>,
+      expert: { state: 'Organized rhythm, modeled return of circulation', previous: 'Shock delivered' } },
+    { fixtures: PEA_ARREST_FIXTURES, dispatch: PEA_ARREST_DISPATCH as Record<string, object>,
+      expert: { state: 'Arrest epinephrine given', previous: 'Compressions running' } },
+  ];
+  const run = (scenario: Scenario, seed: number, dispatch: Record<string, object>, path: readonly (readonly [number, string])[]) => {
+    const engine = new AnesthesiaEngine({ scenario, seed, practiceRegion: 'US' });
+    const log: EngineEvent[] = [];
+    let next = 0;
+    for (let tick = 0; tick <= 40; tick += 1) {
+      while (path[next]?.[0] === tick) {
+        engine.apply({ ...dispatch[path[next]![1]]!, tick } as never);
+        next += 1;
+      }
+      log.push(...engine.step().events);
+    }
+    return log;
+  };
+
+  it.each(cases)('$fixtures.scenarioId names every step its reference paths reach, and only those', ({ fixtures, dispatch, expert }) => {
+    const scenario = EMERGENCY_MEDICINE_SCENARIOS.find((entry) => entry.metadata.id === fixtures.scenarioId)!;
+    expect(validateScenario(scenario).filter((error) => error.pointer.startsWith('/stateTransitions'))).toEqual([]);
+    const declared = scenario.stateTransitions!.transitions.map((row) => row.eventId);
+    const reached = new Set<string>();
+    for (const path of [fixtures.expert, fixtures.commonError, fixtures.recovery] as const) {
+      const log = run(scenario, fixtures.seed, dispatch, path as never);
+      for (const entry of log) {
+        const id = entry.eventId.replace(/-\d+$/, '');
+        if (id.startsWith('bad-') || entry.category === 'scenario' || entry.category === 'narrative') continue;
+        if (declared.includes(id)) reached.add(id);
+        else if (['resuscitation', 'rhythm', 'drug'].includes(entry.category)) throw new Error(`${scenario.metadata.id} logs ${id} with no row`);
+      }
+    }
+    // A pause in compressions is a real step no reference path takes.
+    expect([...reached].sort()).toEqual(declared.filter((id) => id !== 'chest-compressions-stop').sort());
+
+    const record = transitionRecord(scenario.stateTransitions!, run(scenario, fixtures.seed, dispatch, fixtures.expert as never), scenario.metadata.objectives);
+    expect({ state: record.state, previous: record.previous }).toEqual(expert);
+  });
+
+  it('lets a refused shock change nothing, though its id ends like the accepted one', () => {
+    const scenario = EMERGENCY_MEDICINE_SCENARIOS.find((entry) => entry.metadata.id === 'persistent-vf-arrest')!;
+    const table = scenario.stateTransitions!;
+    const log: EngineEvent[] = [
+      { tick: 5, severity: 'info', category: 'resuscitation', message: 'Started.', eventId: 'chest-compressions-start-5' },
+      { tick: 9, severity: 'warning', category: 'resuscitation', message: 'No shock was delivered.', eventId: 'bad-defibrillation-9' },
+    ];
+    expect(transitionRecord(table, log).state).toBe('Compressions running');
   });
 });
 

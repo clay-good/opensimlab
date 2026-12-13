@@ -31,6 +31,9 @@ export interface TransitionRecord {
  * whole logged id, for the few lessons whose events share no common prefix.
  */
 function firedTransition(table: ScenarioStateTransitions, entry: EngineEvent) {
+  // The shared engine's refusals all start `bad-` and change nothing. Without this,
+  // `bad-defibrillation-12` would end with `-defibrillation-12` and fire the arrest lessons' row.
+  if (entry.eventId.startsWith('bad-')) return undefined;
   return table.transitions.find((row) => entry.eventId === `${row.eventId}-${entry.tick}`
     || entry.eventId.endsWith(`-${row.eventId}-${entry.tick}`));
 }

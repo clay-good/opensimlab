@@ -4,10 +4,10 @@
 
 - [ ] Extend the Why panel data contract with a per-fidelity-class explanation source: ranked
   contributors (closed loop), transition record (state transition), branch record (branching).
-- [ ] Require every `state_transition` scenario to declare a transition table with source
+- [x] Require every `state_transition` scenario to declare a transition table with source
   locators and a teaching-convention flag; fail the catalog gate on a transition without a source
   or a flag.
-  In progress, 63 of 217. The contract is `Scenario.stateTransitions` (`initial` plus
+  Done, 217 of 217 (see the last paragraph). The contract is `Scenario.stateTransitions` (`initial` plus
   `transitions`, each row an engine event id, the state it enters, its trigger, and exactly one
   of `sourceLocator` or `teachingConvention: true`). `validateScenario` refuses a row or opening
   state with neither or both, a duplicated event, and over-long text. The state a transition
@@ -43,6 +43,17 @@
   them needs a resolver rule that tells a lesson's step from a refused one. That is the last
   part of this item; the state names are terse, taken from the logged ids, and are worth a
   clinical read before review.
+  Both now declare one, so every state-transition lesson does (217 of 217), and the test fails
+  on any that does not. The resolver rule is that an entry whose id starts `bad-` never fires a
+  row: every refusal the shared engine logs starts that way, and no table names one. Each row
+  names the whole shared id (`rhythm-<timeline event>`, `chest-compressions-start`/`-stop`,
+  `cardiac-arrest-epinephrine`, `defibrillation`, and `rosc` for VF). A shock that does not
+  convert also logs `defibrillation`, so that row states the shock and leaves the logged line to
+  say whether it converted; only `rosc` is credited to the defibrillation objective. The test
+  drives all three reference paths of each lesson through the real engine. Every resuscitation,
+  rhythm or drug id the run logs must be a row, and every row but the compression pause must be
+  reached. The expert record must land where the run did, and a refused `bad-defibrillation`
+  must move nothing.
 - [x] Gate the panel behind reveal conditions: it names only observed evidence before reveal.
   The one surface with a reveal condition is the blind draw, whose reveal is the debrief (no
   lesson declares an earlier one; in an ordinary session the title has already named the lesson).
@@ -57,12 +68,12 @@
   the learner's own action.
 - [x] Test over the full catalog that every reachable state answers "why" with a source or a
   convention label, and that no hidden-diagnosis term appears before reveal.
-  `tests/ui/why-panel-withheld.test.tsx` fires every row of all 215 transition tables (more than
+  `tests/ui/why-panel-withheld.test.tsx` fires every row of all 217 transition tables (more than
   1,000) plus each opening state. Rendered withheld, each must show its convention or source line
   and the observed log line, and must name no state, trigger, objective, source locator or title
   of its lesson. Rendered normally, it must still name them. The test also ranks every
   hidden-cause term and checks that neither its label nor its explainer's title appears.
-  Not covered: the two arrest lessons without a table (above), and the log line itself, which
+  Not covered: the log line itself, which
   the learner has already seen. Whether log lines name a lesson is the blind draw's open
   session-half test (deliberate-practice-loop).
 
