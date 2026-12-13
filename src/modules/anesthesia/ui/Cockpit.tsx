@@ -166,6 +166,8 @@ export interface CockpitProps {
   readonly audio: SonificationEngine;
   /** True while the scripted demonstration is driving the session. */
   readonly demonstrating?: boolean;
+  /** A lesson drawn blind: what would name it stays withheld until the debrief. */
+  readonly withheld?: boolean;
   /** Hand the session back to the learner, wherever the demonstration got to. */
   readonly onTakeControls?: (() => void) | undefined;
   readonly onEnd: () => void;
@@ -284,7 +286,7 @@ const DEFAULT_RESUSCITATION = {
 } as const;
 
 export function Cockpit({
-  scenario, region, audio, demonstrating = false, onTakeControls, onEnd, onReportSource,
+  scenario, region, audio, demonstrating = false, withheld = false, onTakeControls, onEnd, onReportSource,
   onSourceVisibilityChange, rapidCycle,
   demonstrations,
   trays,
@@ -1939,6 +1941,7 @@ export function Cockpit({
         <AnalysisRegion
           scenario={scenario}
           moduleId={moduleId}
+          withheld={withheld}
           initialTab={moduleId === 'respiratory-medicine' || moduleId === 'pediatrics' || moduleId === 'neurology' || moduleId === 'neonatology' || moduleId === 'endocrine-metabolic' || moduleId === 'renal-electrolyte'
             ? 'patient' : 'concentrations'}
           history={session.history}

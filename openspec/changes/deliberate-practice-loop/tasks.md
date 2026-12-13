@@ -13,7 +13,7 @@ its own, none changes the engine, and none produces a score.
   it: the seed, the canonical pool and the filter. With "unseen only" on and nothing unseen left,
   it returns nothing rather than quietly handing back a lesson the learner has done. It tells two
   modules' lessons that share an id apart.
-- [ ] Define the withheld field set and the pre-start field set; render the pre-start briefing
+- [x] Define the withheld field set and the pre-start field set; render the pre-start briefing
   from the latter only. Record `blindDraw: { pool }` in the transcript.
   Blocked, and worth stating before anyone starts the draw: three of the five fields the design
   shows before start do not exist. A scenario declares id, version, maturity, title, author,
@@ -51,15 +51,38 @@ its own, none changes the engine, and none produces a score.
   absence is not an assurance, because a screen is not a full reading of every timeline.
   What is left before the draw can ship is the surface itself: the briefing, the reveal, and the
   DOM, accessible-tree, title and URL test below.
+  **Shipped for a one-module pool.** Every module's catalogue links to `/<module>?draw`; the route
+  gives a bare link a seed and writes it back (`?draw=<seed>`), so a reload or a shared link
+  reproduces the draw, and the seed is the only thing about the lesson the URL ever carries.
+  `BlindDrawBriefing` renders `blindBriefing` and nothing else (content note, or a plain "no note,
+  which is not an assurance"; duration; maturity), with "only unfinished on this device" on by
+  default, a stated empty pool, and Draw again, which writes nothing. Start begins the session
+  with `blindDraw: { seed, pool, unseenOnly }` on the transcript draft, so every export, reset
+  and rehearsal fork carries it, and plays as soon as the worker is ready rather than showing the
+  ordinary briefing, which names the lesson. In the cockpit the patient tab withholds the working
+  diagnosis and the procedure, because some name the problem ("suspected tricyclic
+  cardiotoxicity"). The debrief is the reveal: no lesson declares an earlier reveal condition,
+  and replaying after the debrief shows the full briefing. The module name is shown, because a
+  one-module pool is the learner's own choice of it. Not built: the preparation-path and
+  all-installed pools, which need every module's catalogue in one chunk.
 - [ ] Test over every scenario with a recognition objective that no withheld field reaches the
   DOM, the accessible tree, the document title, or the URL before the reveal condition.
+  Before the start, done over all 256 lessons (a superset: no lesson flags a recognition
+  objective). `tests/ui/blind-draw-route.test.tsx` finds a seed that draws each lesson through
+  its real module route and fails if the title, any distinctive title word, the id, the working
+  diagnosis, the procedure or an objective reaches the page text, an accessible name, the
+  document title or the URL. It caught one: the "no note" sentence said "distress", a word in a
+  neonatal title. It also checks the start records the draw, skips the naming briefing and asks
+  the cockpit to withhold. Open: the session half. The cockpit's own text (tutor prompts, log
+  lines, tray labels) is not yet checked over the catalogue, and the lessons are not marked for
+  which of them a recognition objective is.
 - [x] Test reproducibility of the draw from the transcript seed and pool.
   `tests/unit/blind-draw.test.ts` rebuilds the pool from the draw's own record and gets the same
   lesson, and checks that 4,000 seeds reach every lesson of a small pool roughly evenly. The same
   file holds the pre-start briefing to an allow-list over all 256 lessons: content note, estimated
   minutes and maturity, with no title, id, diagnosis, objective or module name in it. That is the
-  data half of the withheld-fields test above. The DOM, accessible-tree, title and URL half waits
-  on a surface to render, which waits on the content-note survey.
+  data half of the withheld-fields test above. The DOM, accessible-tree, title and URL half is
+  now `tests/ui/blind-draw-route.test.tsx`.
 
 ## 2. Expert overlay
 

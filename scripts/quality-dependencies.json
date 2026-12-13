@@ -168,7 +168,7 @@
       },
       {
         "path": "src/platform/session/session-store.ts",
-        "sha256": "61f5ef3d5e428b770829f57fade049bcf5e2d6957224916c286d2fe4dd83a3b0"
+        "sha256": "28c883503766ff346a46064e08b558833136d1b7a75d8eccd0712c2f1f3f197b"
       },
       {
         "path": "src/platform/tokens/base.css",
@@ -176,7 +176,7 @@
       },
       {
         "path": "src/routes/AnesthesiaRoute.tsx",
-        "sha256": "0e00588e11396909b7c169b415c81a0ba2b19ed1e5537d8e53262d1c4500398d"
+        "sha256": "26cbefe45dde21977e426b1948603b3723f389ec8f1293a303f67e306d54d6c5"
       },
       {
         "path": "tests/integration/demonstration-runs.test.tsx",
@@ -249,7 +249,7 @@
       },
       {
         "path": "src/modules/anesthesia/ui/Cockpit.tsx",
-        "sha256": "93e8fe3b193101bab00f67592b6213474524150bc84f5164c031454dc04a5d1e"
+        "sha256": "4365aa3218c63f82f133680dadda0fb254cf1ac8e955600028917eb3f6144689"
       },
       {
         "path": "src/modules/anesthesia/ui/Debrief.tsx",
@@ -421,7 +421,7 @@
       },
       {
         "path": "src/platform/session/session-store.ts",
-        "sha256": "61f5ef3d5e428b770829f57fade049bcf5e2d6957224916c286d2fe4dd83a3b0"
+        "sha256": "28c883503766ff346a46064e08b558833136d1b7a75d8eccd0712c2f1f3f197b"
       },
       {
         "path": "src/platform/session/solver-client.ts",
@@ -433,11 +433,11 @@
       },
       {
         "path": "src/platform/transcript/transcript.ts",
-        "sha256": "1e50e4530ec263cab822e240c0c5c6057b08aec8bbce4d7817ddbb4692f1d487"
+        "sha256": "98c02db86ec49b2f80b143a3cdff06389400a04959f5b5e583d1da29ef9fad4f"
       },
       {
         "path": "src/routes/AnesthesiaRoute.tsx",
-        "sha256": "0e00588e11396909b7c169b415c81a0ba2b19ed1e5537d8e53262d1c4500398d"
+        "sha256": "26cbefe45dde21977e426b1948603b3723f389ec8f1293a303f67e306d54d6c5"
       },
       {
         "path": "tests/integration/hyponatremia-correction-runs.test.ts",
@@ -514,7 +514,7 @@
       },
       {
         "path": "src/modules/anesthesia/ui/Cockpit.tsx",
-        "sha256": "93e8fe3b193101bab00f67592b6213474524150bc84f5164c031454dc04a5d1e"
+        "sha256": "4365aa3218c63f82f133680dadda0fb254cf1ac8e955600028917eb3f6144689"
       },
       {
         "path": "src/modules/anesthesia/ui/Debrief.tsx",
@@ -698,7 +698,7 @@
       },
       {
         "path": "src/platform/session/session-store.ts",
-        "sha256": "61f5ef3d5e428b770829f57fade049bcf5e2d6957224916c286d2fe4dd83a3b0"
+        "sha256": "28c883503766ff346a46064e08b558833136d1b7a75d8eccd0712c2f1f3f197b"
       },
       {
         "path": "src/platform/tokens/base.css",
@@ -706,7 +706,7 @@
       },
       {
         "path": "src/routes/AnesthesiaRoute.tsx",
-        "sha256": "0e00588e11396909b7c169b415c81a0ba2b19ed1e5537d8e53262d1c4500398d"
+        "sha256": "26cbefe45dde21977e426b1948603b3723f389ec8f1293a303f67e306d54d6c5"
       },
       {
         "path": "tests/integration/avp-deficiency-demonstration-session.test.tsx",

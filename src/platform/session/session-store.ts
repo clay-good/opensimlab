@@ -14,7 +14,7 @@ import type {
   Attribution, DrugConcentration, EngineAlarm, EngineEvent, EquipmentSnapshot, LearnerAction, StateMessage,
 } from '@platform/kernel/protocol';
 import {
-  TranscriptRecorder, type OpenedAtBookmark, type Transcript, type TranscriptDraft, type TranscriptVersions,
+  TranscriptRecorder, type BlindDrawRecord, type OpenedAtBookmark, type Transcript, type TranscriptDraft, type TranscriptVersions,
 } from '@platform/transcript/transcript';
 import { hashStateTrace } from '@platform/transcript/hash';
 import { SolverClient, type SolverInit } from './solver-client';
@@ -83,7 +83,10 @@ export interface SessionState {
   readonly guidance: GuidanceLevel;
 
   // --- Actions
-  readonly begin: (init: SolverInit, createWorker: () => Worker, versions: TranscriptVersions, moduleId: string) => void;
+  readonly begin: (
+    init: SolverInit, createWorker: () => Worker, versions: TranscriptVersions, moduleId: string,
+    blindDraw?: BlindDrawRecord,
+  ) => void;
   readonly play: () => void;
   readonly pause: () => void;
   readonly singleStep: () => void;
@@ -161,7 +164,7 @@ export const useSession = create<SessionState>((set, get) => ({
   unreadLog: false,
   guidance: 'coached',
 
-  begin(init, createWorker, versions, moduleId) {
+  begin(init, createWorker, versions, moduleId, blindDraw) {
     internals.clock = new SimulationClock();
     internals.eventLog = new EventLog();
     internals.trace = [];
@@ -174,6 +177,7 @@ export const useSession = create<SessionState>((set, get) => ({
       practiceRegion: init.practiceRegion,
       seed: init.seed,
       guidanceLevel: get().guidance,
+      ...(blindDraw ? { blindDraw } : {}),
     };
     internals.recorder = new TranscriptRecorder(internals.transcriptDraft);
     internals.parentTranscript = null;

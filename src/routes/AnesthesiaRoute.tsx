@@ -123,6 +123,8 @@ import { MaturityMarker } from '@platform/governance/MaturityMarker';
 import { readCatalogQuery } from '@anesthesia/catalog/query';
 import { preparationPath, recommendNextScenario } from '@anesthesia/catalog/preparation-paths';
 import { completedScenarioIds, loadPracticeHistory } from '@anesthesia/catalog/practice-history';
+import { blindBriefing, blindDraw, type BlindDrawRecord } from '@anesthesia/catalog/blind-draw';
+import { BlindDrawBriefing } from '@anesthesia/ui/BlindDrawBriefing';
 // The goal-path and catalog features below are anesthesia-only; the other twelve
 // modules no longer reach this file, so their catalogues stay in their own chunks.
 import { scenariosByDifficulty } from '@anesthesia/scenarios';
@@ -831,6 +833,25 @@ export function assignmentNotices(
   return notices;
 }
 
+/**
+ * The seed a `?draw` link asks for: its own integer when it carries one, so a shared or reloaded
+ * link reproduces the same draw, and a fresh one when it is bare. Null when there is no draw.
+ */
+export function readDrawSeed(search: string): number | null {
+  const params = new URLSearchParams(search);
+  if (!params.has('draw')) return null;
+  const value = params.get('draw') ?? '';
+  return /^\d{1,9}$/.test(value) ? Number(value) : freshDrawSeed();
+}
+
+/**
+ * A new draw's seed. Chosen once, then written into the link and the transcript, so nothing that
+ * replays a session ever draws on this: the engine's own randomness stays the seeded generator.
+ */
+function freshDrawSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000_000;
+}
+
 export function ClinicalModuleRoute({ path, config }: { path: string; config: ClinicalModuleConfig }) {
   const session = useSession();
   const reasoningNotes = useReasoningNotes((state) => state.notes);
@@ -842,7 +863,26 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
     // The cycle stops at the moment it is decided, so the result is read before anything else happens.
     if ((rapidCycleState === 'landed' || rapidCycleState === 'missed') && session.transport === 'running') session.pause();
   }, [rapidCycleState, session]);
-  const { scenario, missingId } = useMemo(() => scenarioForPath(path, config), [path, config]);
+  const routed = useMemo(() => scenarioForPath(path, config), [path, config]);
+  // A blind draw (`?draw`, or `?draw=<seed>` to reproduce one) on the module's own catalogue.
+  // The seed is the only thing about the lesson the URL carries, before and after the start.
+  const [drawSeed, setDrawSeed] = useState<number | null>(
+    () => readDrawSeed(typeof location === 'undefined' ? '' : location.search),
+  );
+  const [unseenOnly, setUnseenOnly] = useState(true);
+  // Frozen at the start, so finishing the lesson (which joins local history) cannot redraw it.
+  const [blindEntry, setBlindEntry] = useState<{ scenario: Scenario; record: BlindDrawRecord } | null>(null);
+  const [blindLaunched, setBlindLaunched] = useState(false);
+  const drawn = useMemo(() => (drawSeed === null || blindEntry ? null : blindDraw(
+    config.scenarios.map((candidate) => ({ moduleId: config.id, scenario: candidate })),
+    drawSeed, loadPracticeHistory(), { unseenOnly },
+  )), [drawSeed, unseenOnly, config, blindEntry]);
+  useEffect(() => {
+    if (drawSeed === null || typeof history === 'undefined') return;
+    history.replaceState(history.state, '', `${config.basePath}?draw=${drawSeed}`);
+  }, [drawSeed, config.basePath]);
+  const scenario = blindEntry?.scenario ?? routed.scenario;
+  const missingId = blindEntry ? null : routed.missingId;
   const assignment = useMemo(
     () => readAssignment(typeof location === 'undefined' ? '' : location.search),
     [],
@@ -858,7 +898,7 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
   const runReplay = useMemo(() => workerReplay(createReplayWorker), []);
   // The index at /anesthesia lists what there is to do rather than dropping the
   // learner into whichever scenario happened to be first.
-  const isIndex = !path.startsWith(`${config.basePath}/scenario/`);
+  const isIndex = !path.startsWith(`${config.basePath}/scenario/`) && blindEntry === null;
   const [acknowledged, setAcknowledged] = useState(() => hasAcknowledged());
   // Whether the scripted demonstration is driving this session. Deliberately not
   // in the URL: a demonstration is something you start, not somewhere you are.
@@ -971,8 +1011,18 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
         modelSet: MODEL_SET_REVISION, scenario: scenario.metadata.version,
       },
       config.id,
+      blindEntry?.record,
     );
   }, [acknowledged, session, region.id, config.id, isIndex]);
+
+  // A drawn lesson starts as soon as it is ready: the ordinary briefing names it, and the
+  // draw's own briefing has already said everything a learner may know before the clock runs.
+  // Once only, so replaying it after the debrief (which has named it) shows the full briefing.
+  useEffect(() => {
+    if (!blindEntry || blindLaunched || session.phase !== 'briefing' || !session.ready) return;
+    setBlindLaunched(true);
+    session.play();
+  }, [blindEntry, blindLaunched, session]);
 
   /**
    * Whether this lesson has a worked example to offer.
@@ -1042,6 +1092,21 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
     );
   }, [session, reasoningNotes]);
 
+  if (drawSeed !== null && blindEntry === null) {
+    return (
+      <BlindDrawBriefing
+        moduleHeading={config.heading}
+        basePath={config.basePath}
+        poolSize={config.scenarios.length}
+        briefing={drawn ? blindBriefing(drawn.entry.scenario) : null}
+        unseenOnly={unseenOnly}
+        onUnseenOnly={setUnseenOnly}
+        onStart={() => { if (drawn) setBlindEntry({ scenario: drawn.entry.scenario, record: drawn.record }); }}
+        onDrawAgain={() => setDrawSeed(freshDrawSeed())}
+      />
+    );
+  }
+
   // Browsing the catalog is not simulator interaction. Let a learner understand
   // what exists before asking for the safety acknowledgement.
   if (isIndex) return config.id === 'anesthesia'
@@ -1055,7 +1120,7 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
         {/* The page content is delivered regardless; only interaction is gated. */}
         <main className="reading" id="main">
           <h1>{config.heading}</h1>
-          <p>{isIndex ? 'Choose a scenario.' : scenario.metadata.title}</p>
+          <p>{isIndex ? 'Choose a scenario.' : blindEntry ? t('draw.heading') : scenario.metadata.title}</p>
         </main>
         <NotForClinicalUseGate
           open
@@ -1115,6 +1180,18 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
     );
   }
 
+  if (blindEntry && !blindLaunched && (session.phase === 'briefing' || session.phase === 'idle')) {
+    return (
+      <>
+        <SiteBar current={config.basePath} />
+        <main className="reading" id="main">
+          <h1>{t('draw.heading')}</h1>
+          <p role="status" aria-live="polite">{t('draw.starting')}</p>
+        </main>
+      </>
+    );
+  }
+
   if (session.phase === 'briefing' || session.phase === 'idle') {
     return (
       <>
@@ -1163,6 +1240,7 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
       region={region}
       audio={audio}
       demonstrating={demonstrating}
+      withheld={blindEntry !== null}
       onTakeControls={() => { setDemonstrating(false); session.setSpeed(1); }}
       onEnd={session.end}
       moduleId={config.id}
@@ -1235,6 +1313,7 @@ function EmergencyMedicineScenarioIndex({ config }: { config: ClinicalModuleConf
         <p>
           {config.catalogIntroduction}
         </p>
+        <p><a href={`${config.basePath}?draw`}>{t('draw.link')}</a></p>
         <SpacedReturnSuggestion />
         <ul className="scenario-index">
           {config.scenarios.map((entry) => (
@@ -1291,6 +1370,7 @@ export function ScenarioIndex() {
         <h1>{t('route.anesthesia-heading')}</h1>
         <p>{t('route.index-intro')}</p>
         <p><a href="/anesthesia/sandbox">{t('route.sandbox-link')}</a></p>
+        <p><a href="/anesthesia?draw">{t('draw.link')}</a></p>
         <SpacedReturnSuggestion />
         <ul className="scenario-index">
           {scenariosByDifficulty().map((entry) => (

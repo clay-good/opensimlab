@@ -78,6 +78,19 @@ export interface Transcript {
    * are kept in `actions` because replay needs them, and this says whose they are.
    */
   readonly openedAtBookmark?: OpenedAtBookmark;
+  /**
+   * Present only when the lesson was drawn blind (deliberate-practice-loop → blind draw): the
+   * seed and the pool it was drawn from, so replaying the draw gives the same lesson.
+   */
+  readonly blindDraw?: BlindDrawRecord;
+}
+
+/** What a transcript records so a blind draw can be reproduced. */
+export interface BlindDrawRecord {
+  readonly seed: number;
+  /** The pool as `module:scenario` keys, in the canonical order the draw used. */
+  readonly pool: readonly string[];
+  readonly unseenOnly: boolean;
 }
 
 export interface OpenedAtBookmark {
@@ -93,6 +106,7 @@ export interface TranscriptDraft {
   practiceRegion: string;
   seed: number;
   guidanceLevel: 'guided' | 'coached' | 'unassisted';
+  blindDraw?: BlindDrawRecord;
 }
 
 /** Accumulates a transcript while a session runs. */
@@ -146,6 +160,7 @@ export class TranscriptRecorder {
       stateTraceHash,
       ...(this.pauses.length === 0 ? {} : { facilitatorPauses: [...this.pauses] }),
       ...(this.bookmark === null ? {} : { openedAtBookmark: this.bookmark }),
+      ...(this.draft.blindDraw ? { blindDraw: this.draft.blindDraw } : {}),
     };
   }
 }

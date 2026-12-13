@@ -1,16 +1,16 @@
 /**
- * The blind draw (learning/deliberate-practice → blind draw), as a catalog
- * operation only.
+ * The blind draw (learning/deliberate-practice → blind draw).
  *
- * NOT WIRED TO ANY SURFACE, on purpose. The draw is the one place a learner has
- * nothing but the pre-start briefing to judge a case by, and the content note
- * that briefing must carry has been read for 9 of 256 lessons. Until the rest
- * are surveyed, offering the draw would spring exactly the distress the note
- * exists to prevent. What is here is the logic that survey will unblock, held to
- * its two properties by tests: the draw is reproducible from the seed and pool a
- * transcript records, and nothing withheld reaches the pre-start briefing.
+ * The draw is the one place a learner has nothing but the pre-start briefing to
+ * judge a case by, so it waited on the content-note screen of every lesson. That
+ * screen is done, and each module's catalogue now offers the draw at
+ * `/<module>?draw` (`BlindDrawBriefing` in the module route). This file holds
+ * its two properties, each pinned by a test: the draw is reproducible from the
+ * seed and pool a transcript records, and nothing withheld reaches the pre-start
+ * briefing.
  */
 import { createRng } from '@platform/kernel/rng';
+import type { BlindDrawRecord } from '@platform/transcript/transcript';
 import type { Scenario } from '@anesthesia/scenarios/types';
 import { attemptIsOf, type PracticeAttempt } from './practice-history';
 
@@ -19,13 +19,7 @@ export interface PoolEntry {
   readonly scenario: Scenario;
 }
 
-/** What a transcript records so the draw can be reproduced. */
-export interface BlindDrawRecord {
-  readonly seed: number;
-  /** The pool as `module:scenario` keys, in the canonical order the draw used. */
-  readonly pool: readonly string[];
-  readonly unseenOnly: boolean;
-}
+export type { BlindDrawRecord };
 
 const keyOf = (entry: PoolEntry) => `${entry.moduleId}:${entry.scenario.metadata.id}`;
 

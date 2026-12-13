@@ -218,6 +218,7 @@ export const SESSION_MESSAGES = {
   'patient.asa': { class: 'interface', text: 'ASA physical status' },
   'patient.diagnosis': { class: 'interface', text: 'Diagnosis' },
   'patient.procedure': { class: 'interface', text: 'Procedure' },
+  'patient.withheld': { class: 'interface', text: 'Withheld until the debrief: this lesson was drawn blind' },
   'patient.comorbidities': { class: 'interface', text: 'Comorbidities' },
   'patient.medications': { class: 'interface', text: 'Medications' },
   'patient.allergies': { class: 'interface', text: 'Allergies' },
@@ -439,6 +440,20 @@ export const SESSION_MESSAGES = {
   'route.anesthesia-heading': { class: 'interface', text: 'Anesthesia simulator' },
   'route.index-intro': { class: 'interface', text: 'Each scenario is a patient and a problem. Start at the top if this is your first one.' },
   'route.sandbox-link': { class: 'interface', text: 'Or explore the drugs without a case: the pharmacology sandbox' },
+  'draw.link': { class: 'interface', text: 'Or draw one of these blind, and learn which it was in the debrief' },
+  'draw.heading': { class: 'interface', text: 'A lesson drawn blind' },
+  'draw.intro': { class: 'interface', text: 'The title, the patient\'s problem and what the lesson teaches stay hidden until the debrief, the way a real shift does not announce itself. This is what you need to decide whether to take it now.' },
+  'draw.pool': { class: 'interface', text: 'Drawn from {count} lessons in {module}.' },
+  'draw.note': { class: 'interface', text: 'Content note: {note}' },
+  'draw.no-note': { class: 'interface', text: 'No content note. That is not an assurance: lessons are screened for an arrest, a death or a child\'s resuscitation, not read for everything that could upset someone.' },
+  'draw.minutes': { class: 'interface', text: 'About {minutes} simulated minutes.' },
+  'draw.unseen': { class: 'interface', text: 'Only lessons I have not finished on this device' },
+  'draw.start': { class: 'interface', text: 'Start the drawn lesson' },
+  'draw.again': { class: 'interface', text: 'Draw again' },
+  'draw.again-hint': { class: 'interface', text: 'Drawing again records nothing about this one.' },
+  'draw.exhausted': { class: 'interface', text: 'You have finished every lesson in this module on this device. Include finished lessons to draw from all of them.' },
+  'draw.starting': { class: 'interface', text: 'Starting the drawn lesson.' },
+  'draw.back': { class: 'interface', text: 'Back to the list' },
 } as const satisfies Readonly<Record<string, SourceMessage>>;
 
 registerMessages(SESSION_MESSAGES);

@@ -42,6 +42,11 @@ export interface AnalysisRegionProps {
   readonly onMarkLogRead: () => void;
   readonly initialTab?: AnalysisTab;
   readonly moduleId?: string;
+  /**
+   * A lesson drawn blind: the working diagnosis and the procedure can name what the lesson is
+   * about, so the patient tab withholds both until the debrief.
+   */
+  readonly withheld?: boolean;
 }
 
 export function AnalysisRegion(props: AnalysisRegionProps) {
@@ -107,7 +112,7 @@ export function AnalysisRegion(props: AnalysisRegionProps) {
         </TabPanel>
 
         <TabPanel id="patient" active={tab}>
-          <PatientPanel scenario={props.scenario} moduleId={props.moduleId} />
+          <PatientPanel scenario={props.scenario} moduleId={props.moduleId} withheld={props.withheld === true} />
         </TabPanel>
 
         <TabPanel id="learn" active={tab}>
@@ -118,7 +123,7 @@ export function AnalysisRegion(props: AnalysisRegionProps) {
   );
 }
 
-function PatientPanel({ scenario, moduleId }: { scenario: Scenario; moduleId?: string }) {
+function PatientPanel({ scenario, moduleId, withheld }: { scenario: Scenario; moduleId?: string; withheld: boolean }) {
   const patient = scenario.patient;
   const perioperativeProfile = moduleId !== 'respiratory-medicine' && moduleId !== 'pediatrics' && moduleId !== 'neonatology' && moduleId !== 'endocrine-metabolic';
   const rows: [string, string][] = [
@@ -128,8 +133,8 @@ function PatientPanel({ scenario, moduleId }: { scenario: Scenario; moduleId?: s
     [t('patient.weight'), t('status.weight', { kg: patient.weightKg })],
     [t('patient.bmi'), (patient.weightKg / (patient.heightCm / 100) ** 2).toFixed(1)],
     ...(perioperativeProfile ? [[t('patient.asa'), String(patient.asaClass)] as [string, string]] : []),
-    [t('patient.diagnosis'), patient.diagnosis],
-    [t('patient.procedure'), patient.procedure],
+    [t('patient.diagnosis'), withheld ? t('patient.withheld') : patient.diagnosis],
+    [t('patient.procedure'), withheld ? t('patient.withheld') : patient.procedure],
     [t('patient.comorbidities'), (patient.comorbidities ?? []).join(', ') || t('patient.none-recorded')],
     [t('patient.medications'), (patient.medications ?? []).join(', ') || t('patient.none-recorded')],
     [t('patient.allergies'), (patient.allergies ?? []).join(', ') || t('patient.none-documented')],
