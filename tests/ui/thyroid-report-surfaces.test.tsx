@@ -7,6 +7,7 @@
  * request is intercepted locally; no Turnstile service, Worker, or D1 is called.
  */
 import { act } from 'react';
+import { settleRoute } from './settle-route';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionState } from '@platform/session/session-store';
@@ -97,7 +98,7 @@ describe('exact-version thyroid reporting through shared route surfaces', () => 
     localStorage.clear(); vi.unstubAllGlobals(); vi.restoreAllMocks();
   });
 
-  const render = async () => { await act(async () => { root.render(<EndocrineMetabolicRoute path={path} />); }); };
+  const render = async () => { await act(async () => { root.render(<EndocrineMetabolicRoute path={path} />); }); await settleRoute(container); };
   const button = (label: string) => [...container.querySelectorAll('button')].find((entry) => entry.textContent === label)!;
   const click = async (target: HTMLElement) => { expect(target).toBeTruthy(); await act(async () => { target.click(); }); };
   const openReport = async () => {

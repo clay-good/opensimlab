@@ -176,7 +176,7 @@
       },
       {
         "path": "src/routes/AnesthesiaRoute.tsx",
-        "sha256": "e8563f140279bca4e4fd018a230e9e3a75a858d2756b7563c50744d1378dd31e"
+        "sha256": "c906df59503c97f6188fa66ab5366551813351c945c5ed2a5a88ace68882b4b8"
       },
       {
         "path": "tests/integration/demonstration-runs.test.tsx",
@@ -196,7 +196,7 @@
       },
       {
         "path": "tests/ui/hypocalcemia-report-surfaces.test.tsx",
-        "sha256": "b461f3b8729fe3f103829b50da9060222dc9bc2a7398ebb874ddb5c327d55511"
+        "sha256": "aaed9c58bf15225b3f18d136edb7a9e78053aa138155be8c46b9014a45e420b6"
       },
       {
         "path": "tests/unit/endocrine-hypocalcemia.test.ts",
@@ -437,7 +437,7 @@
       },
       {
         "path": "src/routes/AnesthesiaRoute.tsx",
-        "sha256": "e8563f140279bca4e4fd018a230e9e3a75a858d2756b7563c50744d1378dd31e"
+        "sha256": "c906df59503c97f6188fa66ab5366551813351c945c5ed2a5a88ace68882b4b8"
       },
       {
         "path": "tests/integration/hyponatremia-correction-runs.test.ts",
@@ -457,7 +457,7 @@
       },
       {
         "path": "tests/ui/hyponatremia-correction-report-surfaces.test.tsx",
-        "sha256": "499282723e57b554f5f9f7d2debef3ae74daaaa4bd129f2a296f42768eb4927a"
+        "sha256": "1f6acef165ace1cc8c8deff412a9e39d8a7472fb5b366aec1e67539ce27f50d9"
       },
       {
         "path": "tests/unit/endocrine-hyponatremia-correction.test.ts",
@@ -706,7 +706,7 @@
       },
       {
         "path": "src/routes/AnesthesiaRoute.tsx",
-        "sha256": "e8563f140279bca4e4fd018a230e9e3a75a858d2756b7563c50744d1378dd31e"
+        "sha256": "c906df59503c97f6188fa66ab5366551813351c945c5ed2a5a88ace68882b4b8"
       },
       {
         "path": "tests/integration/avp-deficiency-demonstration-session.test.tsx",
@@ -722,7 +722,7 @@
       },
       {
         "path": "tests/ui/avp-deficiency-report-surfaces.test.tsx",
-        "sha256": "5ffbbff3dea5575fba3d74c8eb1189a3dc409f28bf164b989ceb81c8d7b8c671"
+        "sha256": "cc26b6243e434c345c1efbd4814e5d429d4374fa7a98189d5f39f8c17e59c78f"
       },
       {
         "path": "tests/ui/endocrine-avp-deficiency.test.tsx",

@@ -13,6 +13,7 @@
  * pool is the learner's own choice of module.
  */
 import { act, type ComponentType } from 'react';
+import { settleRoute } from './settle-route';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionState } from '@platform/session/session-store';
@@ -148,12 +149,13 @@ describe('a blind draw from a module catalogue', () => {
   });
   afterEach(() => { act(() => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 
-  const render = (moduleId: string, search: string) => {
+  const render = async (moduleId: string, search: string) => {
     const Route = ROUTES[moduleId]!;
     history.replaceState({}, '', `/${moduleId}${search}`);
     document.title = 'Open Sim Lab';
     // Keyed by the link, so each render is a fresh visit rather than the last one's state.
     act(() => root.render(<Route key={search} path={`/${moduleId}`} />));
+    await settleRoute(container);
   };
 
   it('covers every module that ships lessons', () => {
@@ -169,9 +171,9 @@ describe('a blind draw from a module catalogue', () => {
   });
 
   for (const moduleId of Object.keys(ROUTES)) {
-    it(`names none of ${moduleId}'s drawable labs before the start, or says there are none`, () => {
+    it(`names none of ${moduleId}'s drawable labs before the start, or says there are none`, async () => {
       const lessons = drawableOf(moduleId);
-      render(moduleId, '?draw=1');
+      await render(moduleId, '?draw=1');
       if (lessons.length === 0) {
         expect(container.textContent).toContain('No lab in this module can be drawn blind yet.');
         expect([...container.querySelectorAll('button')].some((button) => button.textContent === 'Start the drawn lesson')).toBe(false);
@@ -181,7 +183,7 @@ describe('a blind draw from a module catalogue', () => {
       const fixedProse = perceivable(container);
       for (const scenario of lessons) {
         const seed = seedFor(moduleId, scenario);
-        render(moduleId, `?draw=${seed}`);
+        await render(moduleId, `?draw=${seed}`);
         const page = perceivable(container);
         const lower = page.toLowerCase();
         const leaked = [
@@ -199,11 +201,11 @@ describe('a blind draw from a module catalogue', () => {
     });
   }
 
-  it('starts the drawn lesson without its briefing, records the draw, and withholds the patient problem', () => {
+  it('starts the drawn lesson without its briefing, records the draw, and withholds the patient problem', async () => {
     const lessons = drawableOf('anesthesia');
     const target = lessons[3]!;
     const seed = seedFor('anesthesia', target);
-    render('anesthesia', `?draw=${seed}`);
+    await render('anesthesia', `?draw=${seed}`);
     const start = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Start the drawn lesson')!;
     act(() => start.click());
     expect(harness.session.begin).toHaveBeenCalledTimes(1);
@@ -224,8 +226,8 @@ describe('a blind draw from a module catalogue', () => {
     expect(location.search).toBe(`?draw=${seed}`);
   });
 
-  it('draws again without recording the declined lesson, and says when nothing unseen is left', () => {
-    render('anesthesia', '?draw=7');
+  it('draws again without recording the declined lesson, and says when nothing unseen is left', async () => {
+    await render('anesthesia', '?draw=7');
     const before = location.search;
     const again = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Draw again')!;
     act(() => again.click());
@@ -239,9 +241,9 @@ describe('a blind draw from a module catalogue', () => {
       contentVersion: scenario.metadata.version, goalId: null, completedAt: '2026-11-01T00:00:00.000Z',
       simulatedSeconds: 60, objectives: [{ objectiveId: scenario.metadata.objectives[0]!.id, outcome: 'met' }],
     }));
-    return import('@anesthesia/catalog/practice-history').then(({ PRACTICE_HISTORY_KEY }) => {
+    return import('@anesthesia/catalog/practice-history').then(async ({ PRACTICE_HISTORY_KEY }) => {
       localStorage.setItem(PRACTICE_HISTORY_KEY, JSON.stringify(finished));
-      render('anesthesia', '?draw=8');
+      await render('anesthesia', '?draw=8');
       expect(container.textContent).toContain('You have finished every lab here that can be drawn blind');
       expect([...container.querySelectorAll('button')].some((button) => button.textContent === 'Start the drawn lesson')).toBe(false);
       const toggle = container.querySelector('[role="switch"]') as HTMLButtonElement;

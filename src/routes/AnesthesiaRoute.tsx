@@ -112,7 +112,6 @@ import { offersWorkedExample } from '@anesthesia/demo/worked-examples';
 import type { LessonDemonstration } from '@anesthesia/demo/lesson-demonstration';
 import type { LessonTray } from '@anesthesia/ui/lesson-tray';
 import { Cockpit } from '@anesthesia/ui/Cockpit';
-import { Debrief } from '@anesthesia/ui/Debrief';
 import { assertTranscriptIsAnonymous, NOT_FOR_CLINICAL_USE } from '@platform/transcript/transcript';
 import { patientPersonNoun } from '@anesthesia/scenarios/patient-label';
 import { MaturityMarker } from '@platform/governance/MaturityMarker';
@@ -123,8 +122,9 @@ import { MaturityMarker } from '@platform/governance/MaturityMarker';
 import { readCatalogQuery } from '@anesthesia/catalog/query';
 import { preparationPath, recommendNextScenario } from '@anesthesia/catalog/preparation-paths';
 import { completedScenarioIds, loadPracticeHistory } from '@anesthesia/catalog/practice-history';
-import { blindBriefing, blindDraw, type BlindDrawRecord } from '@anesthesia/catalog/blind-draw';
-import { BlindDrawBriefing } from '@anesthesia/ui/BlindDrawBriefing';
+import type { BlindDrawRecord } from '@anesthesia/catalog/blind-draw';
+import type * as DrawPageModule from '@anesthesia/ui/BlindDrawBriefing';
+import type * as DebriefModule from '@anesthesia/ui/Debrief';
 import { isRecognitionLab } from '@anesthesia/catalog/recognition-labs';
 // The goal-path and catalog features below are anesthesia-only; the other twelve
 // modules no longer reach this file, so their catalogues stay in their own chunks.
@@ -853,6 +853,30 @@ function freshDrawSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0]! % 1_000_000_000;
 }
 
+/**
+ * The debrief, loaded beside the lesson rather than before it. It is the largest single piece of
+ * the cockpit and nobody sees it until a run ends, so it is not part of what a learner downloads
+ * to start one (tests/unit/module-chunking.test.ts). A lesson page asks for it when it mounts,
+ * so it has normally arrived long before the run is over; the cache spares a remount the wait.
+ */
+type DrawPage = typeof DrawPageModule;
+let loadedDrawPage: DrawPage | null = null;
+type DebriefComponent = typeof DebriefModule.Debrief;
+let loadedDebrief: DebriefComponent | null = null;
+function loadDebrief(): Promise<DebriefComponent> {
+  return import('@anesthesia/ui/Debrief').then((module) => (loadedDebrief = module.Debrief));
+}
+function useDebrief(wanted: boolean): DebriefComponent | null {
+  const [component, setComponent] = useState<DebriefComponent | null>(() => loadedDebrief);
+  useEffect(() => {
+    if (!wanted || component) return;
+    let live = true;
+    void loadDebrief().then((loaded) => { if (live) setComponent(() => loaded); });
+    return () => { live = false; };
+  }, [wanted, component]);
+  return component;
+}
+
 export function ClinicalModuleRoute({ path, config }: { path: string; config: ClinicalModuleConfig }) {
   const session = useSession();
   const reasoningNotes = useReasoningNotes((state) => state.notes);
@@ -877,10 +901,19 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
   // Only labs whose controls and narration never name them can be drawn blind.
   const drawPool = useMemo(() => config.scenarios.filter((candidate) => isRecognitionLab(candidate, config.trays ?? [])),
     [config]);
-  const drawn = useMemo(() => (drawSeed === null || blindEntry ? null : blindDraw(
+  // The draw's page and logic load only when a link asks for one: they are not part of what a
+  // learner downloads to start an ordinary lesson (tests/unit/module-chunking.test.ts).
+  const [drawPage, setDrawPage] = useState<DrawPage | null>(() => loadedDrawPage);
+  useEffect(() => {
+    if (drawSeed === null || drawPage) return;
+    let live = true;
+    void import('@anesthesia/ui/BlindDrawBriefing').then((page) => { loadedDrawPage = page; if (live) setDrawPage(page); });
+    return () => { live = false; };
+  }, [drawSeed, drawPage]);
+  const drawn = useMemo(() => (drawSeed === null || blindEntry || !drawPage ? null : drawPage.blindDraw(
     drawPool.map((candidate) => ({ moduleId: config.id, scenario: candidate })),
     drawSeed, loadPracticeHistory(), { unseenOnly },
-  )), [drawSeed, unseenOnly, config.id, drawPool, blindEntry]);
+  )), [drawSeed, unseenOnly, config.id, drawPool, blindEntry, drawPage]);
   useEffect(() => {
     if (drawSeed === null || typeof history === 'undefined') return;
     history.replaceState(history.state, '', `${config.basePath}?draw=${drawSeed}`);
@@ -903,6 +936,8 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
   // The index at /anesthesia lists what there is to do rather than dropping the
   // learner into whichever scenario happened to be first.
   const isIndex = !path.startsWith(`${config.basePath}/scenario/`) && blindEntry === null;
+  // Asked for as soon as a lesson page mounts, so it is normally ready before the run ends.
+  const Debrief = useDebrief(!isIndex);
   const [acknowledged, setAcknowledged] = useState(() => hasAcknowledged());
   // Whether the scripted demonstration is driving this session. Deliberately not
   // in the URL: a demonstration is something you start, not somewhere you are.
@@ -1097,6 +1132,8 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
   }, [session, reasoningNotes]);
 
   if (drawSeed !== null && blindEntry === null) {
+    if (!drawPage) return <main className="reading" id="main" aria-busy="true"><h1>{t('draw.heading')}</h1></main>;
+    const { BlindDrawBriefing, blindBriefing } = drawPage;
     return (
       <BlindDrawBriefing
         moduleHeading={config.heading}
@@ -1140,6 +1177,14 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
   if (missingId !== null) return <UnknownScenario id={missingId} config={config} />;
 
   if (session.phase === 'ended') {
+    if (!Debrief) {
+      return (
+        <main className="reading" id="main" aria-busy="true">
+          <h1>{t('debrief.heading')}</h1>
+          <p role="status" aria-live="polite">{t('debrief.loading')}</p>
+        </main>
+      );
+    }
     const internals = sessionInternals();
     const nextRecommendation = config.id !== 'anesthesia' || selectedGoal === 'all' ? undefined : (() => {
       const goal = preparationPath(selectedGoal);

@@ -148,9 +148,17 @@ describe('Requirement: One Module Downloads One Catalogue', () => {
     // cockpit props rather than fields of the resuscitation snapshot a tray is handed. Moving
     // it would mean widening the seam for one lesson.
     //
+    // The debrief was the next lever, and it was never part of starting a lesson. CI caught the
+    // graph at 576.3 when the blind draw added its briefing, with the guard at 575; the debrief
+    // (Debrief.tsx and what only it reaches) was 156 KB gz of the 577.8 it then measured. The
+    // route now loads it with a dynamic import as soon as a lesson page mounts, so it has arrived
+    // long before a run ends, and shows a "preparing" status in the rare case it has not. The
+    // blind draw's briefing, logic and strings load the same way, only for a `?draw` link. The
+    // graph is 421.8 KB gz, so the guard comes down to 450.
+    //
     // Note `React.lazy` is NOT available for any of this: 294 test files render `ActionCockpit`
     // through `renderToStaticMarkup`, which will not serve Suspense. Raising this number is not
     // the answer; measure and move the boundary.
-    expect(gzipBytes(anesthesia) / 1024).toBeLessThan(575);
+    expect(gzipBytes(anesthesia) / 1024).toBeLessThan(450);
   });
 });

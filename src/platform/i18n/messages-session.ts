@@ -105,6 +105,7 @@ export const SESSION_MESSAGES = {
   'status.more': { class: 'interface', text: 'More options' },
   'status.update-ready': { class: 'interface', text: 'An update is ready in More options.' },
   'debrief.heading': { class: 'interface', text: 'Debrief' },
+  'debrief.loading': { class: 'interface', text: 'Preparing the debrief.' },
   'debrief.phases': { class: 'interface', text: 'Debrief phases' },
   'debrief.account': { class: 'interface', text: 'Your account' },
   'debrief.account-placeholder': { class: 'interface', text: 'What stood out? What were you trying to do?' },
@@ -447,19 +448,7 @@ export const SESSION_MESSAGES = {
   'route.sandbox-link': { class: 'interface', text: 'Or explore the drugs without a case: the pharmacology sandbox' },
   'draw.link': { class: 'interface', text: 'Or draw one of these blind, and learn which it was in the debrief' },
   'draw.heading': { class: 'interface', text: 'A lesson drawn blind' },
-  'draw.intro': { class: 'interface', text: 'The title, the patient\'s problem and what the lesson teaches stay hidden until the debrief, the way a real shift does not announce itself. This is what you need to decide whether to take it now.' },
-  'draw.pool': { class: 'interface', text: 'Drawn from {count} of the {total} labs in {module}: the ones whose controls and narration never name the problem, so you have to recognize it yourself.' },
-  'draw.none': { class: 'interface', text: 'No lab in this module can be drawn blind yet. Each one names its problem on its own controls or in its narration, because recognizing it is not what that lab teaches.' },
-  'draw.note': { class: 'interface', text: 'Content note: {note}' },
-  'draw.no-note': { class: 'interface', text: 'No content note. That is not an assurance: lessons are screened for an arrest, a death or a child\'s resuscitation, not read for everything that could upset someone.' },
-  'draw.minutes': { class: 'interface', text: 'About {minutes} simulated minutes.' },
-  'draw.unseen': { class: 'interface', text: 'Only lessons I have not finished on this device' },
-  'draw.start': { class: 'interface', text: 'Start the drawn lesson' },
-  'draw.again': { class: 'interface', text: 'Draw again' },
-  'draw.again-hint': { class: 'interface', text: 'Drawing again records nothing about this one.' },
-  'draw.exhausted': { class: 'interface', text: 'You have finished every lab here that can be drawn blind, on this device. Include finished labs to draw from all of them again.' },
   'draw.starting': { class: 'interface', text: 'Starting the drawn lesson.' },
-  'draw.back': { class: 'interface', text: 'Back to the list' },
 } as const satisfies Readonly<Record<string, SourceMessage>>;
 
 registerMessages(SESSION_MESSAGES);

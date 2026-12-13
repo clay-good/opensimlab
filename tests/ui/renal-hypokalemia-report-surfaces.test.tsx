@@ -5,6 +5,7 @@
  * Requests are intercepted. No production Turnstile, Worker, or D1 is contacted.
  */
 import { act } from 'react';
+import { settleRoute } from './settle-route';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionState } from '@platform/session/session-store';
@@ -82,7 +83,7 @@ describe('Renal hypokalemia reports through the shared centered form and exact-v
     act(() => root.unmount()); container.remove(); delete window.turnstile;
     localStorage.clear(); vi.unstubAllGlobals(); vi.restoreAllMocks();
   });
-  const render = async () => { await act(async () => { root.render(<RenalElectrolyteRoute path={path} />); }); };
+  const render = async () => { await act(async () => { root.render(<RenalElectrolyteRoute path={path} />); }); await settleRoute(container); };
   const button = (label: string) => [...container.querySelectorAll('button')].find((entry) => entry.textContent === label)!;
   const click = async (target: HTMLElement) => { expect(target).toBeTruthy(); await act(async () => { target.click(); }); };
   const openReport = async () => {
