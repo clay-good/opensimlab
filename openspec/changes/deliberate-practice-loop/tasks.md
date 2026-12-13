@@ -105,6 +105,16 @@ its own, none changes the engine, and none produces a score.
   residual blockade" whatever the ratio shows. A second test re-proves that line exists, so the
   exclusion cannot go stale. Nine labs remain drawable. Still open: tutor prompts, which run on
   the guidance level and were not part of this run.
+  Tutor prompts are now handled too. The drawable labs share one rule set, and checking every
+  prompt's suggestion and "because" line found one that names a lab. The guided
+  `wait-for-effect-site` warning says a second dose "is how a routine induction becomes a
+  profound hypotension", which foretells the hypotension lab. In a blind session the cockpit now
+  holds back any prompt that `namesLab` flags. It counts as shown, so the guidance ladder moves
+  on. The test pins exactly which prompts that covers. "Induction" is now a generic title word,
+  because every anesthesia lab begins with one. That let two routine-induction labs (geriatric,
+  pediatric inhalational) pass the static rule. Both passed the engine log check, so eleven labs
+  are drawable. What remains unchecked in session is only what the learner's own actions
+  produce.
 - [x] Test reproducibility of the draw from the transcript seed and pool.
   `tests/unit/blind-draw.test.ts` rebuilds the pool from the draw's own record and gets the same
   lesson, and checks that 4,000 seeds reach every lesson of a small pool roughly evenly. The same

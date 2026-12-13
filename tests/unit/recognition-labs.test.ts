@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { FACILITATED_SCENARIOS } from '@platform/facilitation/scenario-catalog';
-import { NAMES_ITSELF_IN_SESSION, isRecognitionLab, namingWords } from '@anesthesia/catalog/recognition-labs';
+import { NAMES_ITSELF_IN_SESSION, isRecognitionLab, namesLab, namingWords } from '@anesthesia/catalog/recognition-labs';
+import { TUTOR_RULES } from '@anesthesia/tutor/guidance';
 import { AnesthesiaEngine } from '@anesthesia/engine';
 import type { LearnerAction } from '@platform/kernel/protocol';
 import type { Scenario } from '@anesthesia/scenarios/types';
@@ -19,6 +20,8 @@ import { AWARENESS_UNDER_PARALYSIS_FIXTURES } from '../../src/modules/anesthesia
 import { EMERGENCE_RESIDUAL_BLOCKADE_FIXTURES } from '../../src/modules/anesthesia/emergence-with-residual-blockade-fixtures';
 import { OPIOID_INDUCED_VENTILATORY_IMPAIRMENT_FIXTURES } from '../../src/modules/anesthesia/opioid-induced-ventilatory-impairment-fixtures';
 import { HYPOTHERMIA_AND_REWARMING_FIXTURES } from '../../src/modules/anesthesia/hypothermia-and-rewarming-fixtures';
+import { ROUTINE_GERIATRIC_INDUCTION_FIXTURES } from '../../src/modules/anesthesia/routine-geriatric-induction-fixtures';
+import { ROUTINE_PEDIATRIC_INHALATIONAL_INDUCTION_FIXTURES } from '../../src/modules/anesthesia/routine-pediatric-inhalational-induction-fixtures';
 import type { LessonTray } from '@anesthesia/ui/lesson-tray';
 import { ANESTHESIA_TRAYS } from '@anesthesia/trays';
 import { CARDIOLOGY_TRAYS } from '../../src/modules/cardiology/trays';
@@ -46,12 +49,13 @@ const TRAYS: Readonly<Record<string, readonly LessonTray[]>> = {
   'respiratory-medicine': RESPIRATORY_MEDICINE_TRAYS, 'surgery-trauma': SURGERY_TRAUMA_TRAYS, toxicology: TOXICOLOGY_TRAYS,
 };
 
-/** What the rule gives on December 13, 2026. */
+/** What the rule gives on December 13, 2026: eleven labs. */
 const DRAWABLE = [
   'anesthesia:routine-induction', 'anesthesia:rapid-desaturation', 'anesthesia:hypotension-after-induction',
   'anesthesia:bronchospasm', 'anesthesia:unexpected-intraoperative-hemorrhage', 'anesthesia:rapid-sequence-induction',
   'anesthesia:awareness-under-paralysis',
   'anesthesia:opioid-induced-ventilatory-impairment', 'anesthesia:hypothermia-and-rewarming',
+  'anesthesia:routine-geriatric-induction', 'anesthesia:routine-pediatric-inhalational-induction',
 ];
 
 interface Fixtures {
@@ -63,6 +67,7 @@ const FIXTURES = [
   ROUTINE_INDUCTION_FIXTURES, RAPID_DESATURATION_FIXTURES, HYPOTENSION_AFTER_INDUCTION_FIXTURES, BRONCHOSPASM_FIXTURES,
   UNEXPECTED_HEMORRHAGE_FIXTURES, RAPID_SEQUENCE_INDUCTION_FIXTURES, AWARENESS_UNDER_PARALYSIS_FIXTURES,
   EMERGENCE_RESIDUAL_BLOCKADE_FIXTURES, OPIOID_INDUCED_VENTILATORY_IMPAIRMENT_FIXTURES, HYPOTHERMIA_AND_REWARMING_FIXTURES,
+  ROUTINE_GERIATRIC_INDUCTION_FIXTURES, ROUTINE_PEDIATRIC_INHALATIONAL_INDUCTION_FIXTURES,
 ] as unknown as readonly Fixtures[];
 
 /**
@@ -134,6 +139,20 @@ describe('the labs a blind draw may hand out', () => {
       expect(unasked.length, id).toBeGreaterThan(0);
       expect(isRecognitionLab(scenarioOf(id), ANESTHESIA_TRAYS)).toBe(false);
     }
+  });
+
+  /**
+   * The tutor speaks on the guided and coached settings, which a drawn lab keeps. In a blind
+   * session the cockpit holds back any prompt that `namesLab` flags; this pins which prompts
+   * those are, so a new prompt that names a drawable lab is seen rather than shown.
+   */
+  it('knows exactly which tutor prompts would name a drawable lab, so the cockpit can hold them back', () => {
+    const naming = DRAWABLE.flatMap((key) => {
+      const scenario = scenarioOf(key.split(':')[1]!);
+      return TUTOR_RULES.filter((rule) => namesLab(`${rule.prompt.suggestion} ${rule.prompt.because}`, scenario))
+        .map((rule) => `${scenario.metadata.id}:${rule.prompt.id}`);
+    });
+    expect(naming).toEqual(['hypotension-after-induction:wait-for-effect-site']);
   });
 
   it('does not count a general title word as naming', () => {

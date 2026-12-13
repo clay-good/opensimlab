@@ -52,11 +52,12 @@ obstetrics, respiratory-medicine, pediatrics, cardiology, critical-care, emergen
 anesthesia, and surgery and trauma, whose ten labs are the newest.
 
 The anesthesia catalogue can also hand you a lab **drawn blind**, the way a real shift does not
-announce itself. Only labs that never name their own problem can be drawn: nine today. A lab is
+announce itself. Only labs that never name their own problem can be drawn: eleven today. A lab is
 left out if a lesson tray serves it, because trays name their pathway on their buttons, or if
 any of its narration uses a word from its title. A test also runs each drawable lab through the
 engine and fails if a log line names it before the learner has; that check removed the
-residual-blockade lab, whose monitor review says the answer outright. Every other module's labs are rehearsals of a
+residual-blockade lab, whose monitor review says the answer outright. In a drawn session the
+tutor also holds back any prompt that would name the lab. Every other module's labs are rehearsals of a
 named protocol, so none qualify yet, and their catalogues say so instead of offering the link.
 Before you start you see only what you need to decline the lab: its content note, if it has one,
 its length, and its review status. The title, the patient's problem and the objectives stay

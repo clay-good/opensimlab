@@ -32,7 +32,9 @@ export const NAMES_ITSELF_IN_SESSION: Readonly<Record<string, string>> = {
 };
 
 /** Title words too general to name anything. */
-const GENERIC_TITLE_WORDS = new Set(['patient', 'during', 'after', 'under', 'routine', 'early', 'general']);
+// "Induction" is here because every anesthesia lab begins with one: the word says nothing about
+// which lab this is.
+const GENERIC_TITLE_WORDS = new Set(['patient', 'during', 'after', 'under', 'routine', 'early', 'general', 'induction']);
 
 /** The distinctive words of a title that a message must not repeat. */
 export function namingWords(title: string): string[] {
@@ -40,13 +42,15 @@ export function namingWords(title: string): string[] {
     .filter((word) => !GENERIC_TITLE_WORDS.has(word));
 }
 
+/** Does this text use a distinctive word of the lab's title? */
+export function namesLab(text: string, scenario: Scenario): boolean {
+  const lower = text.toLowerCase();
+  return namingWords(scenario.metadata.title).some((word) => new RegExp(`\\b${word}`).test(lower));
+}
+
 export function isRecognitionLab(scenario: Scenario, trays: readonly LessonTray[]): boolean {
   if (scenario.metadata.id in NAMES_ITSELF_IN_SESSION) return false;
   if (trays.some((tray) => tray.supports(scenario))) return false;
   if (supportsObstructivePleuralShock(scenario)) return false;
-  const words = namingWords(scenario.metadata.title);
-  return !scenario.timeline.some((event) => {
-    const message = (event.message ?? '').toLowerCase();
-    return words.some((word) => new RegExp(`\\b${word}`).test(message));
-  });
+  return !scenario.timeline.some((event) => namesLab(event.message ?? '', scenario));
 }

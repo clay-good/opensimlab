@@ -145,6 +145,7 @@ import '@platform/i18n/messages-session';
 import { useReasoningNotes } from '@platform/session/reasoning-notes';
 import type { BookmarkTranscript, ScenarioPausePoint, ScenarioRapidCycle } from '../scenarios/types';
 import type { RapidCycleStatus } from '../catalog/rapid-cycle';
+import { namesLab } from '../catalog/recognition-labs';
 import {
   DEFAULT_NARRATION_SETTINGS, NarrationEngine, isNarrationSettings,
   type SpeechTarget, type UtteranceLike,
@@ -1546,6 +1547,13 @@ export function Cockpit({
       return;
     }
     const next = promptFor(session.guidance, input, promptsShown.current);
+    // Drawn blind, a prompt that uses a word of the lab's own title would name it (the guided
+    // "a second dose … becomes a profound hypotension" warning, in the hypotension lab). It counts
+    // as shown, so the ladder moves on, but it is not displayed until the debrief has named the lab.
+    if (next && withheld && namesLab(`${next.suggestion} ${next.because}`, scenario)) {
+      promptsShown.current.set(next.id, session.tick);
+      return;
+    }
     if (next) {
       promptsShown.current.set(next.id, session.tick);
       setPromptWhyOpen(false);
@@ -1553,7 +1561,7 @@ export function Cockpit({
       setPrompt(next);
     }
   }, [session.tick, session.guidance, session.state, session.alarms.length, prompt,
-    tutorIntroductionOpen, invalidParameters, demonstrating]);
+    tutorIntroductionOpen, invalidParameters, demonstrating, withheld, scenario]);
 
   const speak = useCallback((text: string) => {
     setAnnouncement(text);
