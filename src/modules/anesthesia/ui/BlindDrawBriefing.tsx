@@ -35,6 +35,7 @@ export function BlindDrawBriefing({
         <p className="catalog-path__eyebrow">{t('route.eyebrow')}</p>
         <h1>{t('draw.heading')}</h1>
         <p>{t('draw.intro')}</p>
+        <p className="field__hint">{t('draw.controls')}</p>
         <p className="reading__aside">{t('draw.pool', { count: poolSize, module: moduleHeading })}</p>
         {briefing === null ? (
           <p role="status">{t('draw.exhausted')}</p>

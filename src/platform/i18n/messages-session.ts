@@ -448,6 +448,7 @@ export const SESSION_MESSAGES = {
   'draw.link': { class: 'interface', text: 'Or draw one of these blind, and learn which it was in the debrief' },
   'draw.heading': { class: 'interface', text: 'A lesson drawn blind' },
   'draw.intro': { class: 'interface', text: 'The title, the patient\'s problem and what the lesson teaches stay hidden until the debrief, the way a real shift does not announce itself. This is what you need to decide whether to take it now.' },
+  'draw.controls': { class: 'interface', text: 'The hiding holds until the clock starts. Once it runs, many labs\' controls name the problem they rehearse, so a drawn lab tests whether you would take the case and how you run it more than whether you can name it.' },
   'draw.pool': { class: 'interface', text: 'Drawn from {count} lessons in {module}.' },
   'draw.note': { class: 'interface', text: 'Content note: {note}' },
   'draw.no-note': { class: 'interface', text: 'No content note. That is not an assurance: lessons are screened for an arrest, a death or a child\'s resuscitation, not read for everything that could upset someone.' },

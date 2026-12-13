@@ -76,6 +76,13 @@ its own, none changes the engine, and none produces a score.
   the cockpit to withhold. Open: the session half. The cockpit's own text (tutor prompts, log
   lines, tray labels) is not yet checked over the catalogue, and the lessons are not marked for
   which of them a recognition objective is.
+  Measured before building that check: it would fail on most lessons, by design rather than
+  by accident. A protocol lesson's tray names its pathway on its buttons from the first second
+  (emergency STEMI: "Activate STEMI pathway + primary PCI"), because recognizing the condition is
+  not what those lessons teach. Hiding that would mean a second, generic label for every control
+  in 200-plus trays. Until someone decides that is worth it, or decides that the draw's pool
+  should be limited to lessons that do teach recognition, the draw's own page says so
+  (`draw.controls`), and the README repeats it. This item stays open on that decision.
 - [x] Test reproducibility of the draw from the transcript seed and pool.
   `tests/unit/blind-draw.test.ts` rebuilds the pool from the draw's own record and gets the same
   lesson, and checks that 4,000 seeds reach every lesson of a small pool roughly evenly. The same
