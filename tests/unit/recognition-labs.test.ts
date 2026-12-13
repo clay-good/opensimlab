@@ -5,7 +5,20 @@
  */
 import { describe, expect, it } from 'vitest';
 import { FACILITATED_SCENARIOS } from '@platform/facilitation/scenario-catalog';
-import { isRecognitionLab, namingWords } from '@anesthesia/catalog/recognition-labs';
+import { NAMES_ITSELF_IN_SESSION, isRecognitionLab, namingWords } from '@anesthesia/catalog/recognition-labs';
+import { AnesthesiaEngine } from '@anesthesia/engine';
+import type { LearnerAction } from '@platform/kernel/protocol';
+import type { Scenario } from '@anesthesia/scenarios/types';
+import { ROUTINE_INDUCTION_FIXTURES } from '../../src/modules/anesthesia/routine-induction-fixtures';
+import { RAPID_DESATURATION_FIXTURES } from '../../src/modules/anesthesia/rapid-desaturation-fixtures';
+import { HYPOTENSION_AFTER_INDUCTION_FIXTURES } from '../../src/modules/anesthesia/hypotension-after-induction-fixtures';
+import { BRONCHOSPASM_FIXTURES } from '../../src/modules/anesthesia/bronchospasm-fixtures';
+import { UNEXPECTED_HEMORRHAGE_FIXTURES } from '../../src/modules/anesthesia/unexpected-intraoperative-hemorrhage-fixtures';
+import { RAPID_SEQUENCE_INDUCTION_FIXTURES } from '../../src/modules/anesthesia/rapid-sequence-induction-fixtures';
+import { AWARENESS_UNDER_PARALYSIS_FIXTURES } from '../../src/modules/anesthesia/awareness-under-paralysis-fixtures';
+import { EMERGENCE_RESIDUAL_BLOCKADE_FIXTURES } from '../../src/modules/anesthesia/emergence-with-residual-blockade-fixtures';
+import { OPIOID_INDUCED_VENTILATORY_IMPAIRMENT_FIXTURES } from '../../src/modules/anesthesia/opioid-induced-ventilatory-impairment-fixtures';
+import { HYPOTHERMIA_AND_REWARMING_FIXTURES } from '../../src/modules/anesthesia/hypothermia-and-rewarming-fixtures';
 import type { LessonTray } from '@anesthesia/ui/lesson-tray';
 import { ANESTHESIA_TRAYS } from '@anesthesia/trays';
 import { CARDIOLOGY_TRAYS } from '../../src/modules/cardiology/trays';
@@ -37,9 +50,51 @@ const TRAYS: Readonly<Record<string, readonly LessonTray[]>> = {
 const DRAWABLE = [
   'anesthesia:routine-induction', 'anesthesia:rapid-desaturation', 'anesthesia:hypotension-after-induction',
   'anesthesia:bronchospasm', 'anesthesia:unexpected-intraoperative-hemorrhage', 'anesthesia:rapid-sequence-induction',
-  'anesthesia:awareness-under-paralysis', 'anesthesia:emergence-with-residual-blockade',
+  'anesthesia:awareness-under-paralysis',
   'anesthesia:opioid-induced-ventilatory-impairment', 'anesthesia:hypothermia-and-rewarming',
 ];
+
+interface Fixtures {
+  readonly scenarioId: string; readonly seed: number; readonly ticks: number;
+  readonly noAction: readonly LearnerAction[]; readonly expert: readonly LearnerAction[];
+  readonly commonError: readonly LearnerAction[]; readonly recovery: readonly LearnerAction[];
+}
+const FIXTURES = [
+  ROUTINE_INDUCTION_FIXTURES, RAPID_DESATURATION_FIXTURES, HYPOTENSION_AFTER_INDUCTION_FIXTURES, BRONCHOSPASM_FIXTURES,
+  UNEXPECTED_HEMORRHAGE_FIXTURES, RAPID_SEQUENCE_INDUCTION_FIXTURES, AWARENESS_UNDER_PARALYSIS_FIXTURES,
+  EMERGENCE_RESIDUAL_BLOCKADE_FIXTURES, OPIOID_INDUCED_VENTILATORY_IMPAIRMENT_FIXTURES, HYPOTHERMIA_AND_REWARMING_FIXTURES,
+] as unknown as readonly Fixtures[];
+
+/**
+ * Log lines that use a naming word but answer the learner's own act of naming the cause: holding
+ * further opioid, or starting active warming. By then the learner has recognised it; that is the
+ * point of the lab, not a leak.
+ */
+const ANSWERS_THE_LEARNERS_OWN_ACT = new Set(['further-opioid-held', 'forced-air-warming-started']);
+
+/** Every log line, on every reference path, that uses a naming word of the lab's title. */
+function namingLines(scenario: Scenario, fixtures: Fixtures) {
+  const words = namingWords(scenario.metadata.title);
+  const lines: { path: string; id: string; message: string }[] = [];
+  for (const path of ['noAction', 'expert', 'commonError', 'recovery'] as const) {
+    const actions = [...fixtures[path]].sort((a, b) => a.tick - b.tick);
+    const engine = new AnesthesiaEngine({ scenario, seed: fixtures.seed, practiceRegion: 'US' });
+    let next = 0;
+    for (let tick = 0; tick < fixtures.ticks; tick += 1) {
+      while (actions[next] && actions[next]!.tick <= engine.tick) { engine.apply(actions[next]!); next += 1; }
+      for (const event of engine.step().events) {
+        const message = event.message.toLowerCase();
+        if (words.some((word) => new RegExp(`\\b${word}`).test(message))) {
+          lines.push({ path, id: event.eventId.replace(/-\d+$/, ''), message: event.message });
+        }
+      }
+    }
+  }
+  return lines;
+}
+
+const scenarioOf = (id: string) => FACILITATED_SCENARIOS
+  .find(({ moduleRoute, scenario }) => moduleRoute === 'anesthesia' && scenario.metadata.id === id)!.scenario;
 
 describe('the labs a blind draw may hand out', () => {
   it('covers every module', () => {
@@ -59,6 +114,26 @@ describe('the labs a blind draw may hand out', () => {
     const stemi = FACILITATED_SCENARIOS.find(({ moduleRoute, scenario }) => moduleRoute === 'emergency-medicine' && scenario.metadata.id === 'stemi')!;
     expect(EMERGENCY_MEDICINE_TRAYS.some((tray) => tray.supports(stemi.scenario))).toBe(true);
     expect(isRecognitionLab(stemi.scenario, EMERGENCY_MEDICINE_TRAYS)).toBe(false);
+  });
+
+  it('runs every drawable lab through the engine, and no log line names it unless the learner already did', () => {
+    const drawable = DRAWABLE.map((key) => key.split(':')[1]!);
+    expect(FIXTURES.map((fixtures) => fixtures.scenarioId).filter((id) => drawable.includes(id)).sort()).toEqual([...drawable].sort());
+    for (const fixtures of FIXTURES.filter((entry) => drawable.includes(entry.scenarioId))) {
+      const lines = namingLines(scenarioOf(fixtures.scenarioId), fixtures);
+      // With nobody acting, the problem unfolds and nothing names it.
+      expect(lines.filter((line) => line.path === 'noAction'), fixtures.scenarioId).toEqual([]);
+      expect(lines.filter((line) => !ANSWERS_THE_LEARNERS_OWN_ACT.has(line.id)), fixtures.scenarioId).toEqual([]);
+    }
+  });
+
+  it('keeps out each lab listed as naming itself in session, and still finds the line that does', () => {
+    for (const id of Object.keys(NAMES_ITSELF_IN_SESSION)) {
+      const fixtures = FIXTURES.find((entry) => entry.scenarioId === id)!;
+      const unasked = namingLines(scenarioOf(id), fixtures).filter((line) => !ANSWERS_THE_LEARNERS_OWN_ACT.has(line.id));
+      expect(unasked.length, id).toBeGreaterThan(0);
+      expect(isRecognitionLab(scenarioOf(id), ANESTHESIA_TRAYS)).toBe(false);
+    }
   });
 
   it('does not count a general title word as naming', () => {

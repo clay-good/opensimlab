@@ -13,12 +13,23 @@
  *   1. no lesson tray serves the lab (a tray names its pathway), including the one tray the
  *      action cockpit still draws inline;
  *   2. no timeline message, at any tick, uses a distinctive word of the lab's title.
+ *   3. the lab is not one whose own in-session feedback names it, which only running the engine
+ *      can show, so those are listed below with their reason and a test re-proves each.
  * The working diagnosis and procedure are withheld by the cockpit itself, so they are not part of
- * the rule. `tests/unit/recognition-labs.test.ts` pins the set the rule gives today.
+ * the rule. `tests/unit/recognition-labs.test.ts` pins the set the rule gives today, and runs every
+ * drawable lab's four reference paths through the engine to check no log line names it unasked.
  */
 import type { Scenario } from '@anesthesia/scenarios/types';
 import type { LessonTray } from '@anesthesia/ui/lesson-tray';
 import { supportsObstructivePleuralShock } from '../../emergency-medicine/obstructive-shock-tension-pneumothorax';
+
+/**
+ * Labs that pass the static rule but name themselves in their own feedback during the run. Keyed
+ * by scenario id; the test fails if a listed lab stops doing so, so the list cannot go stale.
+ */
+export const NAMES_ITSELF_IN_SESSION: Readonly<Record<string, string>> = {
+  'emergence-with-residual-blockade': 'Reviewing the quantitative monitor answers that clinical signs "do not exclude residual blockade", whatever the ratio shows.',
+};
 
 /** Title words too general to name anything. */
 const GENERIC_TITLE_WORDS = new Set(['patient', 'during', 'after', 'under', 'routine', 'early', 'general']);
@@ -30,6 +41,7 @@ export function namingWords(title: string): string[] {
 }
 
 export function isRecognitionLab(scenario: Scenario, trays: readonly LessonTray[]): boolean {
+  if (scenario.metadata.id in NAMES_ITSELF_IN_SESSION) return false;
   if (trays.some((tray) => tray.supports(scenario))) return false;
   if (supportsObstructivePleuralShock(scenario)) return false;
   const words = namingWords(scenario.metadata.title);

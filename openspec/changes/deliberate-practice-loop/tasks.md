@@ -96,6 +96,15 @@ its own, none changes the engine, and none produces a score.
   `tests/unit/recognition-labs.test.ts` pins the ten in both directions. The route test now
   draws only from that pool and checks the empty-module message. Still not checked: tutor
   prompts and engine log lines inside those ten labs, which this item keeps open.
+  Log lines are now checked. The test runs all four reference paths of each drawable lab
+  through the engine for its full length and collects every line that uses a naming word. With
+  nobody acting, none of them does. Two lines name the cause only in answer to the learner's own
+  act of naming it (holding further opioid, starting active warming) and are allowed by event id.
+  One lab failed and is now excluded with its reason (`NAMES_ITSELF_IN_SESSION`): reviewing the
+  quantitative monitor in the residual-blockade lab answers that clinical signs "do not exclude
+  residual blockade" whatever the ratio shows. A second test re-proves that line exists, so the
+  exclusion cannot go stale. Nine labs remain drawable. Still open: tutor prompts, which run on
+  the guidance level and were not part of this run.
 - [x] Test reproducibility of the draw from the transcript seed and pool.
   `tests/unit/blind-draw.test.ts` rebuilds the pool from the draw's own record and gets the same
   lesson, and checks that 4,000 seeds reach every lesson of a small pool roughly evenly. The same
