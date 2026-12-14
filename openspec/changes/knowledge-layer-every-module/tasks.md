@@ -198,8 +198,10 @@
 
 ## 3. Sandbox
 
-- [ ] Build the pharmacology sandbox as the capability specifies: any modeled drug, any in-envelope
+- [x] Build the pharmacology sandbox as the capability specifies: any modeled drug, any in-envelope
   preset, hold/vary one covariate, overlay curves, envelope enforcement.
+  Done: `tests/unit/pharmacology-sandbox.test.ts` and `tests/ui/sandbox-route.test.tsx` ("Scenario:
+  A learner can isolate one variable"); all six registry models had an offered dose when ticked.
   Built. The page is `/anesthesia/sandbox`, linked from the
   anesthesia lesson index. It has two SVG plots and a table that doubles as their key and
   carries the numbers for anyone not reading the plots. It lives under the anesthesia module and

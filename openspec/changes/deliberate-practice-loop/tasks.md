@@ -125,8 +125,11 @@ its own, none changes the engine, and none produces a score.
 
 ## 2. Expert overlay
 
-- [ ] Replay the expert fixture through the replay worker under the learner's seed, engine, and
+- [x] Replay the expert fixture through the replay worker under the learner's seed, engine, and
   content version; compare against the fixture's declared tolerance and withhold on mismatch.
+  Done: `ExpertOverlayPanel` replays through `workerReplay(createReplayWorker)` under the
+  learner's replay options, and `tests/unit/expert-overlay.test.ts` ("withholds the trace when the
+  replay drifts, and says which parameter and when") holds the withholding.
   **Unblocked, and half built.** The earlier reading of this line was that it needed a person to
   choose a tolerance, because no fixture declares one - all 256 export only `scenarioId`,
   `contentVersion`, `seed`, `noAction`, `expert`, `commonError` and `recovery`. That was the wrong
