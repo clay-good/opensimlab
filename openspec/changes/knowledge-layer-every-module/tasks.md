@@ -251,7 +251,8 @@
   with weight and stop isolating one variable, and the page says so beside the conversion.
 - [ ] Add physiology inputs from the shared respiratory, hemodynamic, fluid, and electrolyte
   capabilities with a published/teaching label per input.
-  Respiratory and hemodynamic are done; fluid and electrolyte are not. The circulation view
+  Respiratory, hemodynamic and fluid are done. Electrolyte is not, and cannot be yet: there is
+  no electrolyte capability to drive (last paragraph). The circulation view
   (`?view=circulation`, `src/modules/anesthesia/sandbox/circulation-sandbox.ts`) takes one lesson's
   authored patient baseline. At time zero it applies vasodilation, blood loss, a vasopressor or a
   mix, and runs the engine's `stepHemodynamics`, so the baroreflex answers. Its labels are read
@@ -270,6 +271,36 @@
   the model drives oxygen to zero in a patient whose circulation it never lets fail. The other
   three capabilities each need their own inputs, labels and stopping rule, and are left for
   their own pass.
+  Fluid: the fluid view (`?view=fluid`, `src/modules/anesthesia/sandbox/fluid-sandbox.ts`) takes
+  one lesson's authored patient. At time zero it removes 0 to 30% of the blood, gives 0, 250, 500
+  or 1000 mL of crystalloid, and gives 0, 1 or 2 units of packed red cells. Those are the
+  circulation view's losses and the presets in `content/fluids.ts` and `content/blood-products.ts`.
+  It then steps the engine's own `VirtualPatient`, awake, breathing room air, with no drug on board,
+  and plots mean pressure and calculated oxygen delivery. The run happens in its own worker
+  (`fluid.worker.ts`). Every lesson already loads the physiology module, so a page-side import of
+  the virtual patient, even a lazy one, put about 5 KB gzipped of it into chunks the cockpit
+  loads. The worker is left out of the first-visit precache with the sandbox page. A child's lesson offers no red cells,
+  because the engine stocks them for adults only. Blood loss's label is read from the engine's
+  attribution and comes back "not marked as a teaching term". The virtual patient does not flag
+  crystalloid or red cells. The engine flags both `teachingModel: true` when a lesson gives them,
+  so the view labels both "teaching calibration" and names the limitation record each rests on
+  (`crystalloid-volume-model`, `prbc-fixed-unit-model`). `tests/unit/fluid-sandbox.test.ts` holds
+  that label to the engine's own log. The stopping rule is volume, not time. The model's only
+  volume term is a shortfall: above the patient's own volume the circulation answers nothing, so
+  a flat line there would read as "more fluid is harmless". A run that would end above the
+  patient's own volume draws time zero and says why. The other edge, circulatory arrest, cannot
+  be reached from these inputs: the lowest mean pressure across all lessons at 30% loss is
+  56 mmHg. So it has no rule. Plasma is left out because its outputs (PT ratio, fibrinogen)
+  belong to coagulation, not volume. No explainer points at this view yet, so it shows no
+  reverse link.
+  Electrolyte: nothing to drive. The engine's state vector (`physiology/state.ts`) has no
+  electrolyte field. The crystalloid limitation states that electrolyte effect is not modeled.
+  Each of the twelve renal-electrolyte labs is its own state machine that reports authored
+  values, and `hyperkalemia.ts` says its intervals are "not … potassium
+  kinetics". The emergency-medicine and cardiology potassium labs say the same in their
+  own words. A potassium or sodium input here would need a model nobody has written or
+  validated. Inventing one for the sandbox would break the rule that each input says what it
+  rests on. This item stays open until an electrolyte capability exists in the engine.
 - [x] Make sandbox state addressable by URL (model, preset, inputs only); test that the URL
   carries no transcript, progress, or identifier.
   `sandboxQuery` writes exactly `model`, `patient`, `dose`, `minutes` and `vary`.

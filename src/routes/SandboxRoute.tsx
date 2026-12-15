@@ -7,7 +7,7 @@
  * names its model's envelope verdict, and an out-of-range one is drawn dimmed and
  * dashed rather than hidden. The state lives in the URL and nowhere else.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Badge, Panel, SegmentedControl, Select } from '@platform/ui';
 import { SiteBar } from '@platform/ui/SiteBar';
 import { t, type MessageKey } from '@platform/i18n/messages';
@@ -15,6 +15,8 @@ import '@platform/i18n/messages-sandbox';
 import { SCENARIOS } from '@anesthesia/scenarios';
 import { EXPLAINERS } from '@anesthesia/content/explainers';
 import { MODELS_BY_ID } from '@anesthesia/pharmacology/registry';
+import { FLUIDS } from '@anesthesia/content/fluids';
+import { PACKED_RED_BLOOD_CELLS } from '@anesthesia/content/blood-products';
 import { CONFIDENCE_LABEL_TEXT } from '@anesthesia/pharmacology/envelope';
 import {
   absoluteDose, authoredValues, MAX_CURVES, parseSandboxQuery, SANDBOX_MINUTES, sandboxCatalogue, sandboxCurves, sandboxQuery,
@@ -28,6 +30,10 @@ import {
   BLOOD_LOSS_PERCENT, CIRCULATION_MINUTES, circulationQuery, parseCirculationQuery, runCirculation, VASODILATION_LEVELS,
   VASOPRESSOR_LEVELS, type CirculationInput, type CirculationState,
 } from '@anesthesia/sandbox/circulation-sandbox';
+import {
+  CRYSTALLOID_ML, FLUID_BLOOD_LOSS_PERCENT, FLUID_MINUTES, fluidQuery, parseFluidQuery, patientProfileFor, RED_CELL_UNITS,
+  type FluidRun, type FluidState,
+} from '@anesthesia/sandbox/fluid-sandbox';
 
 const CATALOGUE = sandboxCatalogue(SCENARIOS);
 const DEFAULT_STATE: SandboxState = { modelId: 'propofol-eleveld-2018', patientId: 'routine-induction', dose: 100, minutes: 10 };
@@ -49,7 +55,7 @@ const OFFERED_MODELS = [...MODELS_BY_ID.values()].filter((model) => doseChoices(
  * the lesson that explainer demonstrates. Drawn from the explainers rather than
  * listed here, so a new explainer pointing at a view shows up on its own.
  */
-function ExplainerLink({ view }: { view: 'pharmacology' | 'physiology' | 'circulation' }) {
+function ExplainerLink({ view }: { view: 'pharmacology' | 'physiology' | 'circulation' | 'fluid' }) {
   const explainer = EXPLAINERS.find((candidate) => candidate.showMe.sandbox !== undefined
     && (new URLSearchParams(candidate.showMe.sandbox).get('view') ?? 'pharmacology') === view);
   if (!explainer) return null;
@@ -411,10 +417,158 @@ function CirculationSandbox() {
   );
 }
 
+const FLUID_DEFAULT: FluidState = {
+  scenarioId: 'routine-induction', bloodLossPercent: 30, crystalloidMl: 1000, redCellUnits: 0, minutes: 5,
+};
+/** The fixed amounts the source note names, read from the stock the engine gives. */
+const FLUID_SOURCE_VALUES = {
+  retained: Math.round(FLUIDS[0]!.retainedFraction * 100),
+  unitMl: PACKED_RED_BLOOD_CELLS.volumeMlPerUnit, unitG: PACKED_RED_BLOOD_CELLS.hemoglobinGPerUnit,
+};
+let fluidWorker: Worker | null = null;
+let fluidRequest = 0;
+/**
+ * Run a fluid state in its worker. The run needs the whole virtual patient, and
+ * any page-side import of it lands in a chunk every lesson downloads, so it is
+ * computed off the page. Only the newest request is answered; an older one is
+ * dropped rather than drawn over a newer choice.
+ */
+function runFluidInWorker(state: FluidState): Promise<FluidRun | null> {
+  fluidWorker ??= new Worker(new URL('../modules/anesthesia/sandbox/fluid.worker.ts', import.meta.url), { type: 'module' });
+  const worker = fluidWorker;
+  const id = (fluidRequest += 1);
+  const profile = patientProfileFor(SCENARIOS.find((scenario) => scenario.metadata.id === state.scenarioId)!);
+  return new Promise((resolve, reject) => {
+    const answer = (event: MessageEvent<{ id: number; run?: FluidRun; error?: string }>) => {
+      if (event.data.id !== id) return;
+      worker.removeEventListener('message', answer);
+      worker.removeEventListener('error', failed);
+      if (event.data.run) resolve(fluidRequest === id ? event.data.run : null);
+      else reject(new Error(event.data.error ?? 'The fluid run failed.'));
+    };
+    const failed = () => {
+      worker.removeEventListener('message', answer);
+      worker.removeEventListener('error', failed);
+      reject(new Error('The fluid run could not start.'));
+    };
+    worker.addEventListener('message', answer);
+    worker.addEventListener('error', failed);
+    worker.postMessage({ id, profile, state });
+  });
+}
+const ADULT = new Set(SCENARIOS.filter((scenario) => scenario.patient.ageYears >= 18).map((scenario) => scenario.metadata.id));
+
+function FluidSandbox() {
+  const [{ state, problem }, setView] = useState(() => {
+    const parsed = parseFluidQuery(SCENARIOS, typeof location === 'undefined' ? '' : location.search);
+    return 'state' in parsed ? { state: parsed.state, problem: null } : { state: FLUID_DEFAULT, problem: parsed.problem };
+  });
+  // The run that matches the current state, or null while it is computed; never a stale one.
+  const [result, setResult] = useState<{ state: FluidState; run: FluidRun } | null>(null);
+  const [failedFor, setFailedFor] = useState<FluidState | null>(null);
+  useEffect(() => {
+    let live = true;
+    runFluidInWorker(state).then((run) => { if (live && run) setResult({ state, run }); }, () => { if (live) setFailedFor(state); });
+    return () => { live = false; };
+  }, [state]);
+  const run = result?.state === state ? result.run : null;
+  const failed = failedFor === state;
+  const update = (next: FluidState) => {
+    // Red cells are adults-only, as in the lessons: choosing a child's lesson drops them rather than refusing.
+    const fixed = ADULT.has(next.scenarioId) ? next : { ...next, redCellUnits: 0 };
+    setView({ state: fixed, problem: null });
+    if (typeof history !== 'undefined') history.replaceState(null, '', `${location.pathname}?${fluidQuery(fixed)}`);
+  };
+  const adult = ADULT.has(state.scenarioId);
+  const teaching = <Badge kind="teaching">{t('sandbox.basis-teaching')}</Badge>;
+  const own = SCENARIOS.find((scenario) => scenario.metadata.id === state.scenarioId)!.patient.baseline.bloodVolumeMl;
+  return (
+    <>
+      <p>{t('sandbox.fluid-intro')}</p>
+      {problem && <p role="alert">{t('sandbox.link-problem', { problem })}</p>}
+      <Panel title={t('sandbox.physiology-inputs')}>
+        <Select label={t('sandbox.lesson-patient')} value={state.scenarioId}
+          onChange={(event) => update({ ...state, scenarioId: event.target.value })}
+          options={SCENARIOS.map((scenario) => ({ value: scenario.metadata.id, label: scenario.metadata.title }))} />
+        <p className="field__label">{t('sandbox.blood-loss')}{' '}
+          {run?.bloodLossTeaching !== undefined && (
+            <Badge kind={run.bloodLossTeaching ? 'teaching' : 'default'}>
+              {t(run.bloodLossTeaching ? 'sandbox.term-teaching' : 'sandbox.term-engine')}
+            </Badge>
+          )}
+        </p>
+        <SegmentedControl label={t('sandbox.blood-loss')} value={state.bloodLossPercent}
+          onChange={(bloodLossPercent) => update({ ...state, bloodLossPercent })}
+          options={FLUID_BLOOD_LOSS_PERCENT.map((value) => ({ value, label: `${value}%` }))} />
+        <p className="field__label">{t('sandbox.crystalloid')} {teaching}</p>
+        <SegmentedControl label={t('sandbox.crystalloid')} value={state.crystalloidMl}
+          onChange={(crystalloidMl) => update({ ...state, crystalloidMl })}
+          options={CRYSTALLOID_ML.map((value) => ({ value, label: `${value} mL` }))} />
+        <p className="field__label">{t('sandbox.red-cells')} {teaching}</p>
+        {adult ? (
+          <SegmentedControl label={t('sandbox.red-cells')} value={state.redCellUnits}
+            onChange={(redCellUnits) => update({ ...state, redCellUnits })}
+            options={RED_CELL_UNITS.map((units) => ({ value: units, label: t('sandbox.red-cells-option', { units }) }))} />
+        ) : <p className="field__hint">{t('sandbox.red-cells-adult-only')}</p>}
+        <p className="field__label">{t('sandbox.minutes')}</p>
+        <SegmentedControl label={t('sandbox.minutes')} value={state.minutes} onChange={(minutes) => update({ ...state, minutes })}
+          options={FLUID_MINUTES.map((minutes) => ({ value: minutes, label: t('sandbox.minutes-option', { minutes }) }))} />
+      </Panel>
+      {run === null ? <p role="status">{t(failed ? 'sandbox.fluid-load-failed' : 'sandbox.fluid-loading')}</p>
+        : <FluidResult run={run} state={state} own={own} />}
+      <p>{t('sandbox.physiology-suggest')} <a href="/anesthesia/scenario/unexpected-intraoperative-hemorrhage">{t('sandbox.fluid-case')}</a></p>
+    </>
+  );
+}
+
+function FluidResult({ run, state, own }: { run: FluidRun; state: FluidState; own: number }) {
+  const first = run.samples[0]!;
+  const last = run.samples.at(-1)!;
+  const trace = (which: 'meanArterialMmHg' | 'oxygenDeliveryMlPerMin', token: string): Line => ({
+    id: which, label: which, colorToken: token, dashed: false,
+    points: run.samples.map((sample) => [sample.minutes * 60, sample[which]] as const),
+  });
+  const yMax = (which: 'meanArterialMmHg' | 'oxygenDeliveryMlPerMin') => Math.max(...run.samples.map((sample) => sample[which])) * 1.1;
+  const yMin = (which: 'meanArterialMmHg' | 'oxygenDeliveryMlPerMin') => Math.min(...run.samples.map((sample) => sample[which])) * 0.9;
+  return run.stopped === null ? (
+    <>
+      <section aria-labelledby="sandbox-fluid-map">
+        <h2 id="sandbox-fluid-map">{t('sandbox.map')}</h2>
+        <SandboxPlot lines={[trace('meanArterialMmHg', '--arterial')]} xMax={state.minutes * 60}
+          yMax={yMax('meanArterialMmHg')} yMin={yMin('meanArterialMmHg')}
+          label={t('sandbox.plot-label-one', { what: t('sandbox.map'), minutes: state.minutes })} />
+      </section>
+      <section aria-labelledby="sandbox-do2">
+        <h2 id="sandbox-do2">{t('sandbox.do2')}</h2>
+        <SandboxPlot lines={[trace('oxygenDeliveryMlPerMin', '--spo2')]} xMax={state.minutes * 60}
+          yMax={yMax('oxygenDeliveryMlPerMin')} yMin={yMin('oxygenDeliveryMlPerMin')}
+          label={t('sandbox.plot-label-one', { what: t('sandbox.do2'), minutes: state.minutes })} />
+      </section>
+      <p role="status">{t('sandbox.fluid-values', {
+        minutes: state.minutes,
+        vol0: Math.round(first.bloodVolumeMl), vol1: Math.round(last.bloodVolumeMl),
+        hb0: first.hemoglobinGPerDl.toFixed(1), hb1: last.hemoglobinGPerDl.toFixed(1),
+        map0: Math.round(first.meanArterialMmHg), map1: Math.round(last.meanArterialMmHg),
+        hr0: Math.round(first.heartRateBpm), hr1: Math.round(last.heartRateBpm),
+        do20: Math.round(first.oxygenDeliveryMlPerMin), do21: Math.round(last.oxygenDeliveryMlPerMin),
+      })}</p>
+      <p className="field__hint">{t('sandbox.axis-note')} {t('sandbox.fluid-source', FLUID_SOURCE_VALUES)}</p>
+    </>
+  ) : (
+    <>
+      <p role="status">{t('sandbox.fluid-stopped', {
+        vol: Math.round(last.bloodVolumeMl), own: Math.round(own), hb: last.hemoglobinGPerDl.toFixed(1),
+      })}</p>
+      <p className="field__hint">{t('sandbox.fluid-source', FLUID_SOURCE_VALUES)}</p>
+    </>
+  );
+}
+
 export function SandboxRoute() {
   const view = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('view');
   const physiology = view === 'physiology';
   const circulation = view === 'circulation';
+  const fluid = view === 'fluid';
   return (
     <div className="document">
       <SiteBar />
@@ -422,7 +576,7 @@ export function SandboxRoute() {
         <h1>{t('sandbox.heading')}</h1>
         <p className="field__hint">{t('sandbox.boundary')}</p>
         <nav aria-label={t('sandbox.views')}>
-          <a href="/anesthesia/sandbox" aria-current={physiology || circulation ? undefined : 'page'}>{t('sandbox.view-pharmacology')}</a>
+          <a href="/anesthesia/sandbox" aria-current={physiology || circulation || fluid ? undefined : 'page'}>{t('sandbox.view-pharmacology')}</a>
           {' · '}
           <a href={`/anesthesia/sandbox?${physiologyQuery(PHYSIOLOGY_DEFAULT)}`} aria-current={physiology ? 'page' : undefined}>
             {t('sandbox.view-physiology')}
@@ -431,9 +585,13 @@ export function SandboxRoute() {
           <a href={`/anesthesia/sandbox?${circulationQuery(CIRCULATION_DEFAULT)}`} aria-current={circulation ? 'page' : undefined}>
             {t('sandbox.view-circulation')}
           </a>
+          {' · '}
+          <a href={`/anesthesia/sandbox?${fluidQuery(FLUID_DEFAULT)}`} aria-current={fluid ? 'page' : undefined}>
+            {t('sandbox.view-fluid')}
+          </a>
         </nav>
-        {physiology ? <PhysiologySandbox /> : circulation ? <CirculationSandbox /> : <PharmacologySandbox />}
-        <ExplainerLink view={physiology ? 'physiology' : circulation ? 'circulation' : 'pharmacology'} />
+        {physiology ? <PhysiologySandbox /> : circulation ? <CirculationSandbox /> : fluid ? <FluidSandbox /> : <PharmacologySandbox />}
+        <ExplainerLink view={physiology ? 'physiology' : circulation ? 'circulation' : fluid ? 'fluid' : 'pharmacology'} />
       </main>
     </div>
   );

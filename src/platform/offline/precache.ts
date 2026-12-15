@@ -48,6 +48,12 @@ export const FIRST_VISIT_PRECACHE_EXCLUSIONS: readonly PrecacheExclusion[] = [
       + 'offline whether this chunk is there or not. Every scenario stays offline-complete; a '
       + 'learner who opens the sandbox online once has it in the runtime cache after that.',
   },
+  {
+    chunk: 'fluid.worker',
+    reason: 'The sandbox fluid view\'s run: the virtual patient bundled on its own so that no '
+      + 'lesson chunk carries it. Only the sandbox page starts it, and that page is excluded '
+      + 'above, so a first visit that cannot open the sandbox offline has no use for its worker.',
+  },
 ];
 
 /** Is this built asset path one the first visit skips? */
