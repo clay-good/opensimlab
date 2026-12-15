@@ -119,7 +119,7 @@ import { useObstructivePleuralShockDemonstration } from '../../emergency-medicin
 import { supportsObstructivePleuralShockDemonstration } from '../../emergency-medicine/demo/obstructive-shock-tension-pneumothorax-demonstration';
 import { obstructivePleuralShockProgress } from '../../emergency-medicine/obstructive-shock-tension-pneumothorax';
 import { WhyPanel } from './WhyPanel';
-import { transitionRecord } from './transition-record';
+import { fidelityClassOf, whySource } from './why-source';
 import {
   announcementsFor, arterialLineSummary, breathingCircuitSummary, mechanicalPulseFromState, stateSummary,
   waveformDescriptions, SHORTCUTS,
@@ -2220,7 +2220,12 @@ export function Cockpit({
         field={whyField}
         value={whyField && session.state && !((equipment?.resuscitation.myxedema || equipment?.resuscitation.hypercalcemia || equipment?.resuscitation.hypocalcemia || equipment?.resuscitation.hyponatremiaCorrection || equipment?.resuscitation.avpDeficiency || equipment?.resuscitation.refeeding || equipment?.resuscitation.perioperativeDiabetes || equipment?.resuscitation.renalHyperkalemia || equipment?.resuscitation.renalHypokalemia || equipment?.resuscitation.renalHyponatremia || equipment?.resuscitation.renalHypernatremia || equipment?.resuscitation.renalHypocalcemia || equipment?.resuscitation.renalHypermagnesemia) && invalidParameters.has(whyField))
           ? session.state[whyField] ?? null : null}
-        authoredExplanation={equipment?.resuscitation.renalHypermagnesemia
+        source={whySource({
+          fidelityClass: fidelityClassOf(moduleId),
+          scenario,
+          log: session.log,
+          attribution: session.attribution,
+          authoredExplanation: equipment?.resuscitation.renalHypermagnesemia
           ? 'These are authored breathing, circulation, and magnesium teaching states, not predicted drug or removal kinetics. Magnesium-only and neuromuscular-only checks retain separate historical timestamps and do not refresh the full assessment. Calcium temporarily counters toxicity without removing magnesium. An improved supported respiratory rate is not independent breathing. No ECG interval, new renal clearance, or durable recovery is inferred. Exhaled carbon dioxide and oxygen settings are not supplied.'
           : equipment?.resuscitation.renalHypocalcemia
           ? 'These are authored calcium and symptom teaching states, not predicted drug or mineral kinetics. Ionized-calcium-only and symptom-only checks retain separate historical timestamps and do not refresh the full assessment. The supplied adjusted total estimate does not override measured ionized calcium. The historical QTc is not measured by this waveform. Relief does not establish durable control; continuing care and longer-term follow-up remain necessary. Exhaled carbon dioxide and oxygen settings are not supplied.'
@@ -2246,10 +2251,8 @@ export function Cockpit({
           ? 'These are authored teaching states, not predicted physiology or treatment kinetics. Exhaled carbon dioxide and oxygen settings are not supplied. Calcium is shown only as an explicitly requested historical observation; improved circulation does not prove calcium control.'
           : equipment?.resuscitation.myxedema
           ? 'These are authored teaching states, not predicted physiology or treatment kinetics. Exhaled carbon dioxide and oxygen settings are not supplied; arterial carbon dioxide appears only in a requested bedside assessment.'
-          : undefined}
-        attribution={session.attribution}
-        {...(scenario.stateTransitions
-          ? { transition: transitionRecord(scenario.stateTransitions, session.log, scenario.metadata.objectives) } : {})}
+          : undefined,
+        })}
         onClose={() => setWhyField(null)}
         onOpenExplainer={setExplainerId}
         onOpenDrugCard={setDrugCardId}

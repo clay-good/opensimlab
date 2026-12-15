@@ -8,12 +8,12 @@
  */
 
 import { Badge, Button, Drawer } from '@platform/ui';
-import type { Attribution } from '@platform/kernel/protocol';
 import { FIELDS, type StateField } from '@anesthesia/physiology';
 import { EXPLAINERS } from '@anesthesia/content/explainers';
 import { t } from '@platform/i18n/messages';
 import { formatElapsed } from '@platform/clock/simulation-clock';
 import type { TransitionRecord } from './transition-record';
+import type { BranchRecord, WhySource } from './why-source';
 import '@platform/i18n/messages-session';
 
 /** Which explainer each attribution term links to. */
@@ -84,11 +84,8 @@ export interface WhyPanelProps {
   readonly open: boolean;
   readonly field: StateField | null;
   readonly value: number | null;
-  readonly attribution: readonly Attribution[];
-  /** State-transition lessons must not inherit unrelated physiology attribution. */
-  readonly authoredExplanation?: string;
-  /** A state-transition lesson's current authored state, and what moved it there. */
-  readonly transition?: TransitionRecord;
+  /** What to explain from, picked by the lesson's fidelity class (`whySource`). */
+  readonly source: WhySource;
   /** A lesson drawn blind: name only what the learner has observed until the debrief. */
   readonly withheld?: boolean;
   readonly onClose: () => void;
@@ -97,11 +94,13 @@ export interface WhyPanelProps {
 }
 
 export function WhyPanel({
-  open, field, value, attribution, authoredExplanation, transition, withheld = false, onClose, onOpenExplainer, onOpenDrugCard,
+  open, field, value, source, withheld = false, onClose, onOpenExplainer, onOpenDrugCard,
 }: WhyPanelProps) {
   if (!field) return null;
   const spec = FIELDS[field];
-  const entry = attribution.find((candidate) => candidate.variable === field);
+  const authoredExplanation = source.fidelityClass === 'state_transition' ? source.authoredExplanation : undefined;
+  const contributors = source.fidelityClass === 'branching_encounter' ? [] : source.contributors;
+  const entry = contributors.find((candidate) => candidate.variable === field);
 
   return (
     <Drawer open={open} title={t('why.title', { field: spec.label })} onClose={onClose}>
@@ -110,9 +109,10 @@ export function WhyPanel({
         <span className="vital-tile__unit">{spec.unit}</span>
       </p>
 
-      {transition && <TransitionSection record={transition} withheld={withheld} />}
+      {source.fidelityClass === 'state_transition' && <TransitionSection record={source.transition} withheld={withheld} />}
 
-      {authoredExplanation ? <p className="field__hint">{withheld ? t('why.authored-withheld') : authoredExplanation}</p> : !entry || entry.terms.length === 0 ? (
+      {source.fidelityClass === 'branching_encounter' ? <BranchSection record={source.branch} withheld={withheld} />
+        : authoredExplanation ? <p className="field__hint">{withheld ? t('why.authored-withheld') : authoredExplanation}</p> : !entry || entry.terms.length === 0 ? (
         <p className="field__hint">{t('why.nothing', { field: spec.label.toLowerCase() })}</p>
       ) : (
         <>
@@ -207,6 +207,33 @@ function TransitionSection({ record, withheld }: { readonly record: TransitionRe
       ) : record.sourceLocator ? (
         <p className="reading__aside">{t('why.state-source', { source: record.sourceLocator })}</p>
       ) : null}
+    </section>
+  );
+}
+
+/**
+ * A branching encounter follows an authored branch because of a recorded decision, or because an
+ * expected step was not recorded by a declared threshold. Either way the panel states the record,
+ * never a judgement of the learner. No lesson in the catalogue is a branching encounter yet.
+ */
+function BranchSection({ record, withheld }: { readonly record: BranchRecord; readonly withheld: boolean }) {
+  // Drawn blind, the branch, the expected step and the consequence all say what the lesson is about.
+  const authority = record.teachingConvention ? t('why.state-convention')
+    : withheld ? t('why.state-source-withheld')
+      : record.sourceLocator ? t('why.state-source', { source: record.sourceLocator }) : null;
+  const time = formatElapsed(record.atTick);
+  return (
+    <section className="why-panel__transition" aria-label={withheld ? t('why.branch-withheld') : t('why.branch-now', { branch: record.branch })}>
+      {withheld ? <p>{t('why.branch-withheld')}</p> : (
+        <>
+          <p>{t('why.branch-now', { branch: record.branch })}</p>
+          <p className="field__hint">{record.selectedBy.kind === 'decision'
+            ? t('why.branch-decision', { time, decision: record.selectedBy.decision })
+            : t('why.branch-omission', { time, expected: record.selectedBy.expected })}</p>
+          <p className="field__hint">{t('why.branch-consequence', { consequence: record.consequence })}</p>
+        </>
+      )}
+      {authority && <p className="reading__aside">{authority}</p>}
     </section>
   );
 }

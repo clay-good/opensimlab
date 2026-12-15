@@ -112,6 +112,7 @@ import { offersWorkedExample } from '@anesthesia/demo/worked-examples';
 import type { LessonDemonstration } from '@anesthesia/demo/lesson-demonstration';
 import type { LessonTray } from '@anesthesia/ui/lesson-tray';
 import { Cockpit } from '@anesthesia/ui/Cockpit';
+import { fidelityClassOf } from '@anesthesia/ui/why-source';
 import { assertTranscriptIsAnonymous, NOT_FOR_CLINICAL_USE } from '@platform/transcript/transcript';
 import { patientPersonNoun } from '@anesthesia/scenarios/patient-label';
 import { MaturityMarker } from '@platform/governance/MaturityMarker';
@@ -998,7 +999,7 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
         moduleId: config.id,
         maturity: scenario.metadata.maturity,
         practiceRegion: region.id,
-        fidelityClass: config.id === 'anesthesia' ? 'closed_loop_physiology' : 'state_transition',
+        fidelityClass: fidelityClassOf(config.id),
         surface: reportRequest?.surface ?? (sourceOpen ? 'source' : session.phase === 'ended'
           ? 'debrief'
           : session.phase === 'briefing' || session.phase === 'idle' ? 'prebrief' : 'live'),
