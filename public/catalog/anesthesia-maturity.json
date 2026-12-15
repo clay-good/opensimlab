@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "moduleId": "anesthesia",
-  "recordCount": 86,
+  "recordCount": 87,
   "records": [
     {
       "recordId": "scenario:routine-induction@0.1.0",
@@ -660,6 +660,17 @@
       "evidence": [
         "/catalog/anesthesia-completion-audit.json#perioperative-anaphylaxis-after-antibiotic@0.1.0",
         "Resuscitation Council UK 2024, emergency treatment of peri-operative anaphylaxis: rapid intravenous crystalloid"
+      ]
+    },
+    {
+      "recordId": "tutor-rule:early-malignant-hyperthermia-during-volatile-anesthesia-trigger-off-and-hyperventilate-within-sixty-seconds@0.1.0",
+      "subjectKind": "tutor-rule",
+      "subjectId": "early-malignant-hyperthermia-during-volatile-anesthesia-trigger-off-and-hyperventilate-within-sixty-seconds",
+      "contentVersion": "0.1.0",
+      "status": "preview",
+      "evidence": [
+        "/catalog/anesthesia-completion-audit.json#early-malignant-hyperthermia-during-volatile-anesthesia@0.1.0",
+        "Malignant Hyperthermia Association of the United States, Managing a Crisis, consulted 2026-08-23: stop the trigger, hyperventilate on 100% oxygen at high flow"
       ]
     },
     {

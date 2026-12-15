@@ -321,13 +321,50 @@ its own, none changes the engine, and none produces a score.
   history has dropped the onset. Two measures remain, each named with its reason: MH's trigger
   step requires minute ventilation at twice baseline, a product of two settings no matcher
   compares, and coagulation reassessment measures a lab result rather than an action.
+  **Thirty-six points, 39 of 40 timed objectives: the product was a format gap, and is closed.
+  The last one is not, and is left on purpose.** A point may declare `productAtLeast`, a minimum
+  on the product of two or more fields, and `settingsFromStart`, which starts the settings in
+  effect from the lesson's own starting ventilator and every earlier action of that type rather
+  than from the window's first action. Malignant hyperthermia's trigger step needed both, and the
+  second one is the one that mattered. Its debrief reads the machine as it stood when the window
+  closed, built from every ventilator action since the run began, while the high-spinal debrief
+  reads only what was set inside its window - so the two cycles read differently, each the way
+  its own objective does, and `cumulativeSettings` alone keeps its old meaning. Without the
+  second flag a learner who raised the rate on the 500 mL tidal volume set at induction would
+  have been told they missed a step their debrief scored as met. The point opens on the
+  learner's own first modeled rigidity and closes 60 seconds after it, matches the vaporizer at
+  zero with delivery on, oxygen at 95% or more, flow at 10 L/min or more, and tidal volume times
+  rate at 12,000 mL/min or more, twice the lesson's 500 mL x 12 start, and is offered before the
+  dantrolene point, because the protocol stops the trigger first. Twelve transcripts are scored
+  by the debrief and by the cycle in the coverage test and have to agree, met with landed and
+  not met with missed: separate actions, the induction tidal volume, the untouched starting one,
+  a deeper breath instead of a faster rate, the last tick, one tick late, 11.5 L/min, the
+  vaporizer at 0.5%, oxygen at 90%, 8 L/min, no delivery, and delivery stopped. Removing
+  `settingsFromStart` fails four of them. The validator refuses a product without settings in
+  effect, of one field, naming a field twice, without a positive minimum, or with a factor also
+  matched exactly, and refuses `settingsFromStart` without `cumulativeSettings`.
+  Coagulation reassessment stays pinned, and the reason is now a test rather than a sentence.
+  Its measure is "a second accepted panel within 60 seconds of plasma showed a lower PT ratio and
+  higher fibrinogen concentration", and its debrief scores the result. Run through the engine,
+  three plasma units, two red-cell units and an accepted panel ten seconds later is a repeat
+  panel well inside the window that the debrief scores not met, because the red cells diluted
+  the plasma back (the repeat panel reads PT ratio 1.68 and fibrinogen 1.8 g/L). A cycle landing on the panel would
+  call that a success, which measures less than the objective. A cycle judging the result would
+  measure the same thing, but its directive would tell a learner who did repeat the panel to
+  repeat it, and nothing it could say names what they missed: the measure joins an action to a
+  physiological result. Its window also opens on the accepted plasma, which no state sample a
+  `when` anchor reads carries, and which shares its action type with the plasma the engine
+  refuses on the error path. What would make it rehearsable is a change to the objective - a
+  measure on the repeat panel alone, with the result reported as its finding - and that is a
+  content decision for the lesson's clinical review, not something a cycle should paper over.
+  The box stays open on that one item.
 - [x] Build test: every timed-protocol objective has at least one rapid-cycle decision point.
   Built, with its exceptions named rather than waived. `tests/unit/rapid-cycle-coverage.test.ts`
   requires every lesson that measures a window to declare a point unless it is in
   `NOT_SCHEDULABLE` (now empty: an unscheduled crisis anchors its point with `when`), and every
-  timed objective to be rehearsed unless it is in `NOT_REHEARSABLE`, which lists the two that a
-  fixed-tick, single-action point cannot serve and why. A new timed objective with no point fails
-  the build until it is rehearsed or named. 38 of 40 timed objectives are rehearsed. The same file holds every point
+  timed objective to be rehearsed unless it is in `NOT_REHEARSABLE`, which lists the one that a
+  point cannot serve and why. A new timed objective with no point fails
+  the build until it is rehearsed or named. 39 of 40 timed objectives are rehearsed. The same file holds every point
   that is authored against its own lesson: the declared action has to land inside the declared
   window on that lesson's expert reference path, the locator has to carry a year one of the
   lesson's own sources carries, the directive may not read as a verdict on the learner, and the

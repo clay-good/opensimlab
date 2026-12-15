@@ -21,13 +21,19 @@ export type RapidCycleStatus = 'waiting' | 'landed' | 'missed';
 
 /**
  * An action that is the declared step: its type, every payload field declared
- * with it, and every declared minimum and maximum met.
+ * with it, and every declared minimum, maximum and product met.
  */
 export function isTheStep(
-  point: ScenarioRapidCycleStep,
+  point: ScenarioRapidCycleStep & Pick<ScenarioRapidCycle, 'productAtLeast'>,
   action: { readonly type: string; readonly payload?: Readonly<Record<string, unknown>> },
 ): boolean {
   if (action.type !== point.actionType) return false;
+  if (point.productAtLeast) {
+    const factors = point.productAtLeast.fields.map((field) => action.payload?.[field]);
+    if (!factors.every((value): value is number => typeof value === 'number')) return false;
+    // Written as "not at least" so a NaN factor fails rather than slipping past a `<`.
+    if (!(factors.reduce((product, value) => product * value, 1) >= point.productAtLeast.minimum)) return false;
+  }
   return Object.entries(point.actionPayload ?? {})
     .every(([field, value]) => action.payload?.[field] === value)
     && Object.entries(point.actionAtLeast ?? {}).every(([field, minimum]) => {
@@ -40,7 +46,13 @@ export function isTheStep(
     });
 }
 
-/** Whether the expected action has landed inside the window, is still possible, or was missed. */
+/**
+ * Whether the expected action has landed inside the window, is still possible, or was missed.
+ *
+ * `startingSettings` are the lesson's own starting values for the action type, which a
+ * `settingsFromStart` point reads before any action has changed them; see
+ * {@link rapidCycleStartingSettings}.
+ */
 export function rapidCycleStatus(
   point: ScenarioRapidCycle,
   actions: readonly {
@@ -48,6 +60,7 @@ export function rapidCycleStatus(
     readonly payload?: Readonly<Record<string, unknown>>;
   }[],
   tick: number,
+  startingSettings: Readonly<Record<string, unknown>> = {},
 ): RapidCycleStatus {
   const closes = point.atTick + point.windowTicks;
   const inWindow = actions.filter((action) => action.tick >= point.atTick && action.tick <= closes);
@@ -57,10 +70,16 @@ export function rapidCycleStatus(
   const outcome = (landed: boolean): RapidCycleStatus =>
     landed && othersLanded ? 'landed' : tick > closes ? 'missed' : 'waiting';
   if (point.cumulativeSettings) {
-    let settings: Readonly<Record<string, unknown>> = {};
-    let met = false;
-    for (const action of inWindow.filter((entry) => entry.type === point.actionType)
-      .sort((a, b) => a.tick - b.tick)) {
+    const ofType = (entries: typeof actions) => entries
+      .filter((entry) => entry.type === point.actionType).sort((a, b) => a.tick - b.tick);
+    // From the start, the window opens on whatever the machine was already set to.
+    let settings: Readonly<Record<string, unknown>> = point.settingsFromStart
+      ? ofType(actions.filter((action) => action.tick < point.atTick))
+        .reduce((current, action) => ({ ...current, ...action.payload }), startingSettings)
+      : {};
+    let met = point.settingsFromStart === true
+      && isTheStep(point, { type: point.actionType, payload: settings });
+    if (!met) for (const action of ofType(inWindow)) {
       settings = { ...settings, ...action.payload };
       if (isTheStep(point, { type: action.type, payload: settings })) { met = true; break; }
     }
@@ -73,6 +92,25 @@ export function rapidCycleStatus(
       return sum + (typeof value === 'number' ? value : 0);
     }, 0) >= minimum);
   return outcome(steps.length > 0 && totalled);
+}
+
+/**
+ * What a `settingsFromStart` point reads before the learner has changed anything:
+ * the lesson's starting ventilator, with the defaults the engine starts from where
+ * the lesson leaves a field out. Only the ventilator has starting settings, so any
+ * other point starts from nothing.
+ */
+export function rapidCycleStartingSettings(
+  scenario: Scenario,
+  point: ScenarioRapidCycle,
+): Readonly<Record<string, unknown>> {
+  if (!point.settingsFromStart || point.actionType !== 'ventilator') return {};
+  const ventilator = scenario.equipment.ventilator;
+  return {
+    ...ventilator,
+    freshGasFlowLPerMin: ventilator.freshGasFlowLPerMin ?? 1,
+    sevofluranePercent: ventilator.sevofluranePercent ?? 0,
+  };
 }
 
 /**

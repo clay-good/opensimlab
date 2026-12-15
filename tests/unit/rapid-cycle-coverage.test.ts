@@ -13,8 +13,11 @@ import { describe, expect, it } from 'vitest';
 import type { LearnerAction } from '@platform/kernel/protocol';
 import type { Scenario } from '@anesthesia/scenarios/types';
 import { isRecognitionObjective, validateScenario } from '@anesthesia/scenarios/schema';
-import { isTheStep, rapidCycleMaturitySubjects, rapidCycleStatus, resolveRapidCycle } from '@anesthesia/catalog/rapid-cycle';
+import {
+  isTheStep, rapidCycleMaturitySubjects, rapidCycleStartingSettings, rapidCycleStatus, resolveRapidCycle,
+} from '@anesthesia/catalog/rapid-cycle';
 import { AnesthesiaEngine } from '@anesthesia/engine';
+import { objectiveFindings } from '@anesthesia/ui/Debrief';
 import { EARLY_MH_FIXTURES } from '../../src/modules/anesthesia/early-malignant-hyperthermia-fixtures';
 import { SCENARIOS } from '@anesthesia/scenarios';
 import { EMERGENCY_MEDICINE_SCENARIOS } from '../../src/modules/emergency-medicine/scenarios';
@@ -160,13 +163,13 @@ describe('rapid-cycle coverage of timed protocol steps', () => {
    * the reason has to stay true.
    */
   const NOT_REHEARSABLE: Readonly<Record<string, string>> = {
-    'early-malignant-hyperthermia-during-volatile-anesthesia:stop-trigger-and-hyperventilate':
-      'Its moment can be anchored with `when`, but its measure cannot be matched: it requires '
-      + 'actively delivered minute ventilation at twice baseline, which is tidal volume times rate, '
-      + 'and a matcher compares fields one at a time rather than their product.',
     'dilutional-coagulopathy:reassess-coagulation-response':
-      'Its window runs from the learner\'s own plasma, so no scheduled tick restores it, and what '
-      + 'it measures is the panel\'s result rather than the panel being sent.',
+      'Its verdict is the repeat panel\'s result, not the panel being sent: three plasma units, two '
+      + 'red-cell units and a panel ten seconds later is a panel inside the window that the debrief '
+      + 'scores not met, because the red cells diluted the plasma back. A cycle landing on the panel '
+      + 'would call that a success, and one judging the result would show a learner who did repeat '
+      + 'the panel the directive to repeat it. Its window also opens on the accepted plasma, which '
+      + 'no state sample carries and which shares its action with the refused one.',
   };
 
   it('names every timed step it does not rehearse, and why', () => {
@@ -179,7 +182,37 @@ describe('rapid-cycle coverage of timed protocol steps', () => {
     for (const reason of Object.values(NOT_REHEARSABLE)) {
       expect(reason.length).toBeGreaterThan(80);
     }
-    expect(rehearsed.size).toBe(38);
+    expect(rehearsed.size).toBe(39);
+  });
+
+  it('holds the coagulation reassessment to the evidence its reason cites', () => {
+    const scenario = ALL_SCENARIOS.find((entry) => entry.metadata.id === 'dilutional-coagulopathy')!;
+    const product = (tick: number, productId: string, units: number): LearnerAction =>
+      ({ tick, type: 'blood-product', payload: { productId, units } });
+    const panel = (tick: number): LearnerAction => ({ tick, type: 'coagulation-labs', payload: {} });
+    const actions: LearnerAction[] = [{ tick: 300, type: 'blood-bank-request', payload: {} }, panel(900),
+      product(1200, 'fresh-frozen-plasma', 3), product(1210, 'packed-red-blood-cells', 2), panel(1300)];
+    const engine = new AnesthesiaEngine({ scenario, seed: DILUTIONAL_COAGULOPATHY_FIXTURES.seed, practiceRegion: 'US' });
+    const history: { tick: number; state: object }[] = [];
+    const log: { tick: number; eventId: string }[] = [];
+    for (let tick = 0; tick <= 1500; tick += 1) {
+      for (const action of actions.filter((entry) => entry.tick === tick)) engine.apply(action);
+      const frame = engine.step();
+      log.push(...frame.events);
+      if (frame.tick % 10 === 0) history.push({ tick: frame.tick, state: frame.state });
+    }
+    const plasma = log.find((entry) => entry.eventId.startsWith('blood-product-fresh-frozen-plasma-'))!;
+    const repeat = log.find((entry) => entry.tick > plasma.tick && entry.eventId.startsWith('coagulation-labs-'))!;
+    // The panel was sent, and accepted, inside the 60 seconds...
+    expect(repeat.tick - plasma.tick).toBeLessThanOrEqual(600);
+    // ...and the objective is still not met, on the result alone.
+    const finding = objectiveFindings(scenario, history as never, 0, 0, actions, log as never)
+      .find((entry) => entry.objectiveId === 'reassess-coagulation-response')!;
+    expect(finding.outcome).toBe('not-met');
+    // The plasma moment is not in the state a `when` anchor reads.
+    expect(Object.keys(history[0]!.state)).not.toContain('freshFrozenPlasmaUnits');
+    // That the error path's plasma at tick 700 is refused, though it is the same action as an
+    // accepted one, is pinned in tests/integration/anesthesia-dilutional-coagulopathy-runs.test.ts.
   });
 });
 
@@ -208,16 +241,17 @@ describe('authored rapid-cycle points', () => {
       .toEqual(Object.keys(EXPERT_PATHS).sort());
   });
 
-  it.each(POINTS.map(([scenarioId, point]) => [`${scenarioId}/${point.id}`, scenarioId, point] as const))(
+  it.each(POINTS.map(([scenarioId, point, scenario]) => [`${scenarioId}/${point.id}`, scenarioId, point, scenario] as const))(
     '%s lands on its lesson\'s expert path inside its own window',
-    (_, scenarioId, declared) => {
+    (_, scenarioId, declared, scenario) => {
       const expert = EXPERT_PATHS[scenarioId]!;
       // A point anchored with `when` opens where the expert run itself reaches the state.
       const point = declared.when === undefined ? declared
         : resolveRapidCycle(declared, expertHistory(scenarioId, expert))!;
       expect(point, `${declared.id} never reaches its anchor on the expert path`).toBeDefined();
       const closes = point.atTick + point.windowTicks;
-      expect(rapidCycleStatus(point, expert, closes + 1)).toBe('landed');
+      expect(rapidCycleStatus(point, expert, closes + 1, rapidCycleStartingSettings(scenario, declared)))
+        .toBe('landed');
       // Not merely present somewhere in the run: the window is what it claims, and a
       // declared payload has to be the one the expert path actually sent.
       expect(expert.some((action) => action.tick >= point.atTick && action.tick <= closes
@@ -278,4 +312,68 @@ describe('authored rapid-cycle points', () => {
       expect(point.cycleCap).toBeLessThanOrEqual(6);
     },
   );
+});
+
+/**
+ * The malignant-hyperthermia trigger step, held against its own debrief.
+ *
+ * Its measure is five settings in effect when the window closes, one of them a
+ * product. Each case below is scored twice, once by the lesson's debrief and once
+ * by the cycle, and the two have to agree: a cycle that landed where the debrief
+ * says not met, or missed where it says met, would teach the wrong thing.
+ */
+describe('the malignant-hyperthermia trigger point measures what its objective measures', () => {
+  const scenario = ALL_SCENARIOS.find((entry) =>
+    entry.metadata.id === 'early-malignant-hyperthermia-during-volatile-anesthesia')!;
+  const declared = scenario.rapidCycle!.find((point) => point.objectiveId === 'stop-trigger-and-hyperventilate')!;
+  const ONSET = 3000;
+  const sample = (tick: number, muscleRigidityFraction: number) => ({
+    tick, state: { muscleRigidityFraction, etco2MmHg: 40, heartRateBpm: 80, coreTemperatureC: 36.7 },
+    concentrations: [], attribution: [], alarms: [],
+  });
+  const history = [sample(0, 0), sample(ONSET, 0.2), sample(ONSET + 1200, 0.2)];
+  const vent = (tick: number, payload: Record<string, unknown>): LearnerAction =>
+    ({ tick, type: 'ventilator', payload: payload as LearnerAction['payload'] });
+  const maintenance = vent(60, { fio2: 1, delivering: true, tidalVolumeMl: 500, respiratoryRateBpm: 12,
+    freshGasFlowLPerMin: 2, sevofluranePercent: 2 });
+  const bundle = (at: number, overrides: Record<string, unknown> = {}) =>
+    vent(at, { sevofluranePercent: 0, fio2: 1, freshGasFlowLPerMin: 10, respiratoryRateBpm: 24, ...overrides });
+
+  it('holds minute ventilation to twice this lesson\'s own starting ventilator', () => {
+    const { tidalVolumeMl, respiratoryRateBpm } = scenario.equipment.ventilator;
+    expect(declared.productAtLeast).toEqual({
+      fields: ['tidalVolumeMl', 'respiratoryRateBpm'], minimum: 2 * tidalVolumeMl * respiratoryRateBpm,
+    });
+  });
+
+  it.each([
+    ['each setting in its own action', [
+      vent(ONSET + 10, { sevofluranePercent: 0 }), vent(ONSET + 20, { fio2: 1 }),
+      vent(ONSET + 30, { freshGasFlowLPerMin: 10 }), vent(ONSET + 40, { tidalVolumeMl: 600 }),
+      vent(ONSET + 50, { respiratoryRateBpm: 20 }), vent(ONSET + 60, { delivering: true }),
+    ], 'met'],
+    ['the rate doubled on the tidal volume set at induction', [maintenance, bundle(ONSET + 20)], 'met'],
+    ['the rate doubled on the starting tidal volume, never touched', [
+      vent(ONSET + 10, { delivering: true }), bundle(ONSET + 20)], 'met'],
+    ['a deeper breath instead of a faster rate', [maintenance,
+      bundle(ONSET + 20, { tidalVolumeMl: 1000, respiratoryRateBpm: 12 })], 'met'],
+    ['the last tick of the window', [maintenance, bundle(ONSET + 600)], 'met'],
+    ['minute ventilation just short of twice', [maintenance, bundle(ONSET + 20, { respiratoryRateBpm: 23 })], 'not-met'],
+    ['one tick late', [maintenance, bundle(ONSET + 601)], 'not-met'],
+    ['the vaporizer turned down, not off', [maintenance, bundle(ONSET + 20, { sevofluranePercent: 0.5 })], 'not-met'],
+    ['oxygen at 90%', [maintenance, bundle(ONSET + 20, { fio2: 0.9 })], 'not-met'],
+    ['flow below 10 L/min', [maintenance, bundle(ONSET + 20, { freshGasFlowLPerMin: 8 })], 'not-met'],
+    ['every setting but no breath delivery', [bundle(ONSET + 20)], 'not-met'],
+    ['delivery stopped before anything else changed', [maintenance,
+      vent(ONSET + 10, { delivering: false }), bundle(ONSET + 20)], 'not-met'],
+  ] as const)('%s: the debrief and the cycle agree', (_, actions, outcome) => {
+    const debrief = objectiveFindings(scenario, history as never, 0, 0, actions)
+      .find((entry) => entry.objectiveId === declared.objectiveId)!;
+    expect(debrief.outcome).toBe(outcome);
+    const point = resolveRapidCycle(declared, history)!;
+    expect(point.atTick + point.windowTicks).toBe(ONSET + 600);
+    const status = rapidCycleStatus(point, actions, point.atTick + point.windowTicks + 1,
+      rapidCycleStartingSettings(scenario, declared));
+    expect(status).toBe(outcome === 'met' ? 'landed' : 'missed');
+  });
 });

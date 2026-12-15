@@ -279,6 +279,30 @@ export interface ScenarioRapidCycle {
    * this type in order, and the cycle lands at the first action that completes them.
    */
   readonly cumulativeSettings?: true;
+  /**
+   * With `cumulativeSettings`, the settings in effect start from the lesson's own
+   * starting equipment and every action of this type since the run began, not
+   * from the window's first action.
+   *
+   * Objectives differ here. One reads only what was set inside its window;
+   * another reads whatever the machine was set to when the window closed, so a
+   * tidal volume set at induction still counts toward minute ventilation after
+   * the crisis. A cycle reads it the way its own objective does.
+   */
+  readonly settingsFromStart?: true;
+  /**
+   * A minimum on the product of two or more numeric fields, read from the same
+   * settings or action the other matchers read.
+   *
+   * Minute ventilation is tidal volume times rate, and an objective that asks for
+   * "minute ventilation at least twice baseline" is met by a deeper breath, a
+   * faster rate, or both. No per-field minimum says that without failing one of
+   * them. Needs `cumulativeSettings`, because the two fields arrive separately.
+   */
+  readonly productAtLeast?: {
+    readonly fields: readonly string[];
+    readonly minimum: number;
+  };
   /** Shown when the window closes: at most 160 characters. */
   readonly directive: string;
   /** Where the directive comes from in the scenario's sources. */

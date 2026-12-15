@@ -289,6 +289,17 @@ export const SCENARIO_SCHEMA: SchemaNode = {
             description: 'Numeric payload fields the landing action must meet or exceed, for an objective that measures a threshold. A field may not also appear in actionPayload.' },
           cumulativeSettings: { type: 'boolean',
             description: 'Match the settings in effect, built up over the window\'s actions of this type in order, rather than any one action.' },
+          settingsFromStart: { type: 'boolean',
+            description: 'With cumulativeSettings, start the settings in effect from the lesson\'s starting equipment and every earlier action of this type, for an objective that reads the settings when its window closes.' },
+          productAtLeast: {
+            type: 'object', description: 'A minimum on the product of two or more numeric fields, such as minute ventilation as tidal volume times rate. Needs cumulativeSettings.',
+            required: ['fields', 'minimum'],
+            properties: {
+              fields: { type: 'array', description: 'The numeric fields multiplied together, at least two.', minItems: 2,
+                items: { type: 'string', description: 'One numeric payload field.', pattern: '^[A-Za-z0-9]+$' } },
+              minimum: { type: 'number', description: 'The least the product may be.' },
+            },
+          },
           actionAtMost: { type: 'object', additionalProperties: true,
             description: 'Numeric payload fields the landing action may not exceed, the top of a range the objective measures.' },
           alsoRequires: {
@@ -696,6 +707,39 @@ export function validateScenarioSemantics(scenario: unknown): ValidationError[] 
     if (point.cumulativeSettings !== undefined && point.windowSumAtLeast !== undefined) {
       errors.push({ pointer: `${pointer}/cumulativeSettings`, rule: 'conflict',
         message: `Rapid-cycle point "${String(point.id)}" reads settings in effect and totals across actions. A setting is replaced, not added: declare one.` });
+    }
+    if (point.settingsFromStart !== undefined && point.settingsFromStart !== true) {
+      errors.push({ pointer: `${pointer}/settingsFromStart`, rule: 'type',
+        message: `Rapid-cycle point "${String(point.id)}" sets settingsFromStart to something other than true. Leave it out to read only the window's settings.` });
+    }
+    if (point.settingsFromStart !== undefined && point.cumulativeSettings === undefined) {
+      errors.push({ pointer: `${pointer}/settingsFromStart`, rule: 'requires',
+        message: `Rapid-cycle point "${String(point.id)}" starts settings from the run's beginning but does not read settings in effect. Declare cumulativeSettings too.` });
+    }
+    // A product is a derived quantity: two fields at least, each named once, a positive floor,
+    // and settings in effect, because a learner sets the factors in separate actions.
+    if (point.productAtLeast !== undefined) {
+      const product = point.productAtLeast as { fields?: unknown; minimum?: unknown };
+      const fields = Array.isArray(product.fields) ? product.fields as unknown[] : [];
+      if (new Set(fields).size !== fields.length) {
+        errors.push({ pointer: `${pointer}/productAtLeast/fields`, rule: 'unique',
+          message: `Rapid-cycle point "${String(point.id)}" names a field twice in a product. A square is not what any objective here measures; name each factor once.` });
+      }
+      if (typeof product.minimum === 'number' && (!Number.isFinite(product.minimum) || product.minimum <= 0)) {
+        errors.push({ pointer: `${pointer}/productAtLeast/minimum`, rule: 'type',
+          message: `Rapid-cycle point "${String(point.id)}" holds a product to a minimum that is not a positive number.` });
+      }
+      for (const field of fields) {
+        if (point.actionPayload !== undefined && typeof field === 'string'
+          && field in (point.actionPayload as Record<string, unknown>)) {
+          errors.push({ pointer: `${pointer}/productAtLeast/fields`, rule: 'conflict',
+            message: `Rapid-cycle point "${String(point.id)}" matches "${field}" exactly and as a factor of a product. Declare one.` });
+        }
+      }
+      if (point.cumulativeSettings === undefined) {
+        errors.push({ pointer: `${pointer}/productAtLeast`, rule: 'requires',
+          message: `Rapid-cycle point "${String(point.id)}" holds a product without reading settings in effect. A learner sets each factor in its own action, so no one action carries both: declare cumulativeSettings.` });
+      }
     }
     // A cycle restores one fixed tick, so it only fits a lesson whose crisis is scheduled.
     // An event at tick 0 is not restorable — the engine has to step once before the state

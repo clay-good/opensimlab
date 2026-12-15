@@ -61,6 +61,23 @@ describe('rapid-cycle decision points', () => {
     ['a field matched exactly and as a total', point({
       actionPayload: { volumeMl: 500 }, windowSumAtLeast: { volumeMl: 1000 },
     }), 'conflict'],
+    ['settings from the start declared false', point({
+      cumulativeSettings: true, settingsFromStart: false as unknown as true,
+    }), 'type'],
+    ['settings from the start without settings in effect', point({ settingsFromStart: true }), 'requires'],
+    ['a product without settings in effect', point({
+      productAtLeast: { fields: ['tidalVolumeMl', 'respiratoryRateBpm'], minimum: 12000 },
+    }), 'requires'],
+    ['a product of one field', point({ cumulativeSettings: true,
+      productAtLeast: { fields: ['tidalVolumeMl'], minimum: 600 } }), 'minItems'],
+    ['a product naming a field twice', point({ cumulativeSettings: true,
+      productAtLeast: { fields: ['tidalVolumeMl', 'tidalVolumeMl'], minimum: 12000 } }), 'unique'],
+    ['a product with no positive minimum', point({ cumulativeSettings: true,
+      productAtLeast: { fields: ['tidalVolumeMl', 'respiratoryRateBpm'], minimum: 0 } }), 'type'],
+    ['a product without its minimum', point({ cumulativeSettings: true,
+      productAtLeast: { fields: ['tidalVolumeMl', 'respiratoryRateBpm'] } as unknown as { fields: string[]; minimum: number } }), 'required'],
+    ['a product factor also matched exactly', point({ cumulativeSettings: true, actionPayload: { tidalVolumeMl: 500 },
+      productAtLeast: { fields: ['tidalVolumeMl', 'respiratoryRateBpm'], minimum: 12000 } }), 'conflict'],
   ])('refuses %s', (_, candidate, rule) => {
     expect(rules(candidate)).toContain(rule);
   });
@@ -103,6 +120,46 @@ describe('rapid-cycle decision points', () => {
       .toBe('missed');
     // Only settings made inside the window count.
     expect(rapidCycleStatus(settings, [vent(2990, { delivering: true }), vent(3100, { fio2: 1 })], closes + 1))
+      .toBe('missed');
+  });
+
+  it('lands a product of two settings at or above its minimum, however the factors are split', () => {
+    const minuteVentilation = point({ cumulativeSettings: true,
+      productAtLeast: { fields: ['tidalVolumeMl', 'respiratoryRateBpm'], minimum: 12000 } });
+    expect(validateScenario(withPoints([minuteVentilation]))).toEqual([]);
+    const vent = (tick: number, payload: Record<string, unknown>) => ({ tick, type: 'ventilator', payload });
+    const closes = minuteVentilation.atTick + minuteVentilation.windowTicks;
+    expect(rapidCycleStatus(minuteVentilation, [vent(3010, { tidalVolumeMl: 500, respiratoryRateBpm: 24 })], closes + 1))
+      .toBe('landed');
+    expect(rapidCycleStatus(minuteVentilation, [vent(3010, { tidalVolumeMl: 1000 }), vent(3100, { respiratoryRateBpm: 12 })], closes + 1))
+      .toBe('landed');
+    expect(rapidCycleStatus(minuteVentilation, [vent(3010, { tidalVolumeMl: 500, respiratoryRateBpm: 23 })], closes + 1))
+      .toBe('missed');
+    // A factor that never arrived is not zero and not a pass: the product is unknown.
+    expect(rapidCycleStatus(minuteVentilation, [vent(3010, { respiratoryRateBpm: 60 })], closes + 1)).toBe('missed');
+    expect(isTheStep(minuteVentilation, { type: 'ventilator', payload: { tidalVolumeMl: '500', respiratoryRateBpm: 24 } }))
+      .toBe(false);
+    expect(isTheStep(minuteVentilation, { type: 'ventilator', payload: { tidalVolumeMl: Number.NaN, respiratoryRateBpm: 24 } }))
+      .toBe(false);
+  });
+
+  it('reads settings from the start when the point says so, and only then', () => {
+    const fromStart = point({ actionPayload: { delivering: true }, actionAtLeast: { fio2: 0.95 },
+      cumulativeSettings: true, settingsFromStart: true });
+    expect(validateScenario(withPoints([fromStart]))).toEqual([]);
+    const vent = (tick: number, payload: Record<string, unknown>) => ({ tick, type: 'ventilator', payload });
+    const closes = fromStart.atTick + fromStart.windowTicks;
+    // Delivery started before the window still counts once the oxygen arrives inside it.
+    expect(rapidCycleStatus(fromStart, [vent(2990, { delivering: true }), vent(3100, { fio2: 1 })], closes + 1))
+      .toBe('landed');
+    // The starting settings count as well, and are overridden by what the learner set.
+    expect(rapidCycleStatus(fromStart, [vent(3100, { fio2: 1 })], closes + 1, { delivering: true })).toBe('landed');
+    expect(rapidCycleStatus(fromStart, [vent(2990, { delivering: false }), vent(3100, { fio2: 1 })], closes + 1,
+      { delivering: true })).toBe('missed');
+    // Already in effect when the window opens: the measure is met with nothing more to do.
+    expect(rapidCycleStatus(fromStart, [vent(2990, { delivering: true, fio2: 1 })], 3001)).toBe('landed');
+    // Nothing after the window counts.
+    expect(rapidCycleStatus(fromStart, [vent(2990, { delivering: true }), vent(closes + 1, { fio2: 1 })], closes + 2))
       .toBe('missed');
   });
 
