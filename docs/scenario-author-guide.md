@@ -8,7 +8,7 @@ the whole objective, it does not belong in the playable catalog.
 ## Authoring order
 
 1. Complete the [evidence brief](evidence-brief.md).
-2. Declare stable identity, learner level, environment, regions, fidelity, prerequisites, 2–5
+2. Declare stable identity, learner level, environment, regions, fidelity, prerequisites, 2–8
    observable objectives, seed policy, stop condition, and bounded outcomes.
 3. Record every starting setting, hidden trait, delay, range, stocked action, and tutor threshold in
    authored defaults with source and educational effect.
@@ -63,7 +63,7 @@ shown at the top of the briefing, above the fiction contract, and it appears in 
 guide.
 
 Write it to be read **without the title**. A blind draw shows the note while withholding the
-title, the module and the objectives, so the note has to warn without identifying the lesson: a
+title and the objectives, so the note has to warn without identifying the lesson: a
 learner who declines should have learned only that something distressing happens. The validator
 refuses a note that repeats a distinctive word (five letters or more) from its own title, which is
 the common way this goes wrong.

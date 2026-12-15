@@ -55,8 +55,9 @@ Where a reviewer has a financial relationship with a drug or device manufacturer
 to what they review, that relationship is stated here and on every item they signed, and a
 second reviewer without that relationship must co-sign the item.
 
-The build fails if a content domain has no qualified reviewer. The domains this module
-needs covered are `adult-general-anaesthesia`, `pharmacology`, and `practice-variation`.
+The `reviewed` release channel refuses to publish while any content domain has no qualified
+reviewer. The domains to cover are one per module (`adult-general-anaesthesia` for anesthesia,
+then `emergency-medicine`, `cardiology` and so on), plus `pharmacology` and `practice-variation`.
 
 ## What review means
 
@@ -69,9 +70,9 @@ threshold and normal-range value carries a machine-readable `clinical_review` re
 - the sources consulted,
 - a `review_by` date no more than 24 months later.
 
-A content item without a current record is **excluded from the release build**, the build
-log names it, and the surface that would have shown it degrades gracefully rather than
-showing unreviewed text. That gate is implemented once, in
+A content item without a current record cannot carry a review claim: it is labeled unreviewed
+wherever it appears, and the `reviewed` release channel refuses to publish while it is included,
+naming it in the build log. That gate is implemented once, in
 [`src/platform/governance/review-gate.ts`](src/platform/governance/review-gate.ts), and
 `tests/unit/governance.test.ts` asserts its behaviour.
 

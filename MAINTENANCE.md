@@ -33,8 +33,9 @@ Deliberately, quite a lot:
 - The code is MIT licensed and the content is openly licensed per item. Anyone may fork it.
 - The build is reproducible from a clean checkout with a pinned toolchain and a committed
   lockfile. `npm ci && npm run build` produces a static directory.
-- There is no server, no database, no account system and no vendor. Nothing can be switched
-  off remotely, and there is nothing to migrate off.
+- The simulator has no server, no database, no account system and no vendor. Nothing can be
+  switched off remotely, and there is nothing to migrate off. The optional problem-report
+  service is a separate Worker with its own database; the simulator runs unchanged without it.
 - Every institution can self-host the built files from any static host, on their own
   domain, indefinitely, with no dependency on this project remaining online.
 
