@@ -94,7 +94,10 @@ describe('the pharmacology sandbox page', () => {
  * with the same run the real worker computes, so the page is tested end to end.
  */
 class SameThreadWorker extends EventTarget {
+  /** Set to make the next runs fail as a worker that cannot start would. */
+  static failing = false;
   postMessage(data: { id: number; profile: Parameters<typeof runFluidOnProfile>[0]; state: Parameters<typeof runFluidOnProfile>[1] }) {
+    if (SameThreadWorker.failing) { setTimeout(() => this.dispatchEvent(new Event('error')), 0); return; }
     setTimeout(() => this.dispatchEvent(new MessageEvent('message', { data: { id: data.id, run: runFluidOnProfile(data.profile, data.state) } })), 0);
   }
 }
@@ -138,6 +141,46 @@ describe('the fluid view', () => {
     const over = await livePage('?view=fluid&lesson=routine-induction&loss=0&crystalloid=500&redcells=0&minutes=5');
     expect((over.match(/<svg[^>]*role="img"/g) ?? []).length).toBe(0);
     expect(text(over)).toContain('Nothing past time zero is drawn');
+  });
+
+  it('announces the run\'s result in the same live region that said it was running', async () => {
+    // A screen reader speaks a live region's changes, not a region that arrives already
+    // filled, so the "running" status must stay in place and take the result's words.
+    for (const search of ['?view=fluid&lesson=routine-induction&loss=30&crystalloid=1000&redcells=0&minutes=5',
+      '?view=fluid&lesson=routine-induction&loss=0&crystalloid=500&redcells=0&minutes=5']) {
+      window.history.replaceState(null, '', `/anesthesia/sandbox${search}`);
+      const container = document.createElement('div');
+      document.body.append(container);
+      const root = createRoot(container);
+      await act(async () => { root.render(createElement(SandboxRoute)); });
+      const status = [...container.querySelectorAll('[role="status"]')].find((node) => node.textContent.includes('Running the volume model'))!;
+      expect(status).toBeDefined();
+      for (let attempt = 0; attempt < 50 && status.textContent.includes('Running the volume model'); attempt += 1) {
+        await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
+      }
+      expect(status.isConnected).toBe(true);
+      expect(status.textContent).toMatch(/blood volume/);
+      expect(container.querySelectorAll('[role="status"]').length).toBe(1);
+      act(() => root.unmount());
+      container.remove();
+    }
+  });
+
+  it('announces a failed run in that same live region', async () => {
+    SameThreadWorker.failing = true;
+    window.history.replaceState(null, '', '/anesthesia/sandbox?view=fluid&lesson=routine-induction&loss=30&crystalloid=1000&redcells=0&minutes=5');
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => { root.render(createElement(SandboxRoute)); });
+    const status = container.querySelector('[role="status"]')!;
+    expect(status.textContent).toContain('Running the volume model');
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(status.isConnected).toBe(true);
+    expect(status.textContent).toContain('The volume model could not be run');
+    act(() => root.unmount());
+    container.remove();
+    SameThreadWorker.failing = false;
   });
 
   it('offers a child\'s lesson no red cells, and refuses a link that asks for them', () => {

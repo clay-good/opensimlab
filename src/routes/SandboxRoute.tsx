@@ -514,23 +514,28 @@ function FluidSandbox() {
         <SegmentedControl label={t('sandbox.minutes')} value={state.minutes} onChange={(minutes) => update({ ...state, minutes })}
           options={FLUID_MINUTES.map((minutes) => ({ value: minutes, label: t('sandbox.minutes-option', { minutes }) }))} />
       </Panel>
-      {run === null ? <p role="status">{t(failed ? 'sandbox.fluid-load-failed' : 'sandbox.fluid-loading')}</p>
-        : <FluidResult run={run} state={state} own={own} />}
+      {/* One live region for the whole run, kept mounted: a screen reader speaks a region's
+          changes, not a region that arrives already filled, so the result replaces "running" in place. */}
+      {run !== null && <FluidPlots run={run} state={state} />}
+      <p role="status">{run === null ? t(failed ? 'sandbox.fluid-load-failed' : 'sandbox.fluid-loading') : fluidSummary(run, state, own)}</p>
+      {run !== null && (
+        <p className="field__hint">{run.stopped === null && <>{t('sandbox.axis-note')} </>}{t('sandbox.fluid-source', FLUID_SOURCE_VALUES)}</p>
+      )}
       <p>{t('sandbox.physiology-suggest')} <a href="/anesthesia/scenario/unexpected-intraoperative-hemorrhage">{t('sandbox.fluid-case')}</a></p>
     </>
   );
 }
 
-function FluidResult({ run, state, own }: { run: FluidRun; state: FluidState; own: number }) {
-  const first = run.samples[0]!;
-  const last = run.samples.at(-1)!;
+/** The two plots, drawn only when the run has a course to draw. */
+function FluidPlots({ run, state }: { run: FluidRun; state: FluidState }) {
+  if (run.stopped !== null) return null;
   const trace = (which: 'meanArterialMmHg' | 'oxygenDeliveryMlPerMin', token: string): Line => ({
     id: which, label: which, colorToken: token, dashed: false,
     points: run.samples.map((sample) => [sample.minutes * 60, sample[which]] as const),
   });
   const yMax = (which: 'meanArterialMmHg' | 'oxygenDeliveryMlPerMin') => Math.max(...run.samples.map((sample) => sample[which])) * 1.1;
   const yMin = (which: 'meanArterialMmHg' | 'oxygenDeliveryMlPerMin') => Math.min(...run.samples.map((sample) => sample[which])) * 0.9;
-  return run.stopped === null ? (
+  return (
     <>
       <section aria-labelledby="sandbox-fluid-map">
         <h2 id="sandbox-fluid-map">{t('sandbox.map')}</h2>
@@ -544,24 +549,24 @@ function FluidResult({ run, state, own }: { run: FluidRun; state: FluidState; ow
           yMax={yMax('oxygenDeliveryMlPerMin')} yMin={yMin('oxygenDeliveryMlPerMin')}
           label={t('sandbox.plot-label-one', { what: t('sandbox.do2'), minutes: state.minutes })} />
       </section>
-      <p role="status">{t('sandbox.fluid-values', {
-        minutes: state.minutes,
-        vol0: Math.round(first.bloodVolumeMl), vol1: Math.round(last.bloodVolumeMl),
-        hb0: first.hemoglobinGPerDl.toFixed(1), hb1: last.hemoglobinGPerDl.toFixed(1),
-        map0: Math.round(first.meanArterialMmHg), map1: Math.round(last.meanArterialMmHg),
-        hr0: Math.round(first.heartRateBpm), hr1: Math.round(last.heartRateBpm),
-        do20: Math.round(first.oxygenDeliveryMlPerMin), do21: Math.round(last.oxygenDeliveryMlPerMin),
-      })}</p>
-      <p className="field__hint">{t('sandbox.axis-note')} {t('sandbox.fluid-source', FLUID_SOURCE_VALUES)}</p>
-    </>
-  ) : (
-    <>
-      <p role="status">{t('sandbox.fluid-stopped', {
-        vol: Math.round(last.bloodVolumeMl), own: Math.round(own), hb: last.hemoglobinGPerDl.toFixed(1),
-      })}</p>
-      <p className="field__hint">{t('sandbox.fluid-source', FLUID_SOURCE_VALUES)}</p>
     </>
   );
+}
+
+/** The run's numbers in words: the plots' text alternative, or why nothing is drawn. */
+function fluidSummary(run: FluidRun, state: FluidState, own: number): string {
+  const first = run.samples[0]!;
+  const last = run.samples.at(-1)!;
+  return run.stopped === null ? t('sandbox.fluid-values', {
+    minutes: state.minutes,
+    vol0: Math.round(first.bloodVolumeMl), vol1: Math.round(last.bloodVolumeMl),
+    hb0: first.hemoglobinGPerDl.toFixed(1), hb1: last.hemoglobinGPerDl.toFixed(1),
+    map0: Math.round(first.meanArterialMmHg), map1: Math.round(last.meanArterialMmHg),
+    hr0: Math.round(first.heartRateBpm), hr1: Math.round(last.heartRateBpm),
+    do20: Math.round(first.oxygenDeliveryMlPerMin), do21: Math.round(last.oxygenDeliveryMlPerMin),
+  }) : t('sandbox.fluid-stopped', {
+    vol: Math.round(last.bloodVolumeMl), own: Math.round(own), hb: last.hemoglobinGPerDl.toFixed(1),
+  });
 }
 
 export function SandboxRoute() {
