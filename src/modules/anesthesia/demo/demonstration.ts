@@ -273,8 +273,6 @@ let pace: NarrationPace = 'read';
 
 export function setNarrationPace(next: NarrationPace): void { pace = next; }
 
-export function narrationPace(): NarrationPace { return pace; }
-
 /**
  * Real milliseconds to hold the clock so a beat can be read.
  *

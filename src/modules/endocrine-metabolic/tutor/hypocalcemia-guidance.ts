@@ -1,9 +1,7 @@
 import type { GuidanceLevel } from '@anesthesia/tutor/guidance';
 import type { HypocalcemiaSnapshot } from '@platform/kernel/protocol';
 
-export const HYPOCALCEMIA_SOURCE_ID = 'sfe-acute-hypocalcemia-2016';
 export const HYPOCALCEMIA_SOURCE_HREF = 'https://doi.org/10.1530/EC-16-0056';
-export const HYPOCALCEMIA_ESE_SOURCE_ID = 'ese-hypoparathyroidism-2025';
 export const HYPOCALCEMIA_ESE_SOURCE_HREF = 'https://doi.org/10.1093/ejendo/lvaf222';
 
 /** Read-only guidance follows accepted decisions and explicit observations. */

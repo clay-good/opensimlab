@@ -2,7 +2,6 @@ import type { GuidanceLevel } from '@anesthesia/tutor/guidance';
 import type { ThyroidStormSnapshot } from '../thyroid-storm';
 
 export const THYROID_SOURCE_HREF = 'https://doi.org/10.1530/ETJ-26-0043';
-export const THYROID_SOURCE_ID = 'eta-bta-sfe-thyroid-emergencies-2026';
 
 /** Quiet, version-bound reading support; never selects or dispatches treatment. */
 export function thyroidInlinePrompt(level: GuidanceLevel, input: {

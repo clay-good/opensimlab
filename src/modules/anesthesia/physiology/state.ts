@@ -98,8 +98,3 @@ export function clampState(state: MutableState): ClampWarning[] {
   }
   return warnings;
 }
-
-/** Round a value to the precision its field supports. Precision never exceeds the model. */
-export function formatValue(field: StateField, value: number): string {
-  return value.toFixed(FIELDS[field].precision);
-}

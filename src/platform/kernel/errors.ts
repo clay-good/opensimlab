@@ -42,14 +42,3 @@ export class MissingCovariate extends EngineError {
     );
   }
 }
-
-/** A parameter a publication does not give is absent, never invented. */
-export class ParameterNotPublished extends EngineError {
-  constructor(readonly modelId: string, readonly parameter: string) {
-    super(
-      'ParameterNotPublished',
-      `Model ${modelId} does not publish "${parameter}". It is treated as absent rather than `
-      + 'borrowed, imputed, or averaged across models.',
-    );
-  }
-}

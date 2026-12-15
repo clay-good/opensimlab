@@ -88,7 +88,3 @@ export function filterCatalog(
     return terms.every((term) => text.includes(term));
   });
 }
-
-export function hasCatalogFilters(query: CatalogQuery): boolean {
-  return catalogQueryString(query) !== '';
-}

@@ -2516,13 +2516,3 @@ export function UnreviewedMarker({
     </>
   );
 }
-
-/** Exposed for the tests: the internals a debrief needs after a session. */
-export function debriefInputs() {
-  const internals = sessionInternals();
-  return {
-    ticks: internals.clock.tick,
-    ticksPerSecond: TICKS_PER_SECOND,
-    explainers: EXPLAINERS.map((explainer) => explainer.id),
-  };
-}

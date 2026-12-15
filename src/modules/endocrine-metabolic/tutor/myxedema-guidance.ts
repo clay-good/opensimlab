@@ -3,7 +3,6 @@ import type { MyxedemaSnapshot } from '@platform/kernel/protocol';
 
 export const MYXEDEMA_SOURCE_HREF = 'https://doi.org/10.1530/ETJ-26-0044';
 export const MYXEDEMA_ATA_SOURCE_HREF = 'https://doi.org/10.1089/thy.2014.0028';
-export const MYXEDEMA_SOURCE_ID = 'eta-bta-sfe-myxedema-coma-2026';
 
 /** Quiet version-bound context; accepted patient state alone selects the next explanation. */
 export function myxedemaInlinePrompt(level: GuidanceLevel, input: {

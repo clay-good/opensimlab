@@ -16,7 +16,7 @@
       },
       {
         "path": "src/modules/anesthesia/catalog/scenario-completion.ts",
-        "sha256": "334a9780001f71fa7527dd5cda5522029fba9acb39f6b8c390c202f057432660"
+        "sha256": "4ed4e5cc7821ef2241c34a2b9eaf70831eb6a67796bbdf2b0b4532837bdde7ea"
       },
       {
         "path": "src/modules/anesthesia/engine.ts",
@@ -56,7 +56,7 @@
       },
       {
         "path": "src/modules/endocrine-metabolic/tutor/hypocalcemia-guidance.ts",
-        "sha256": "1ed3fd056b80acdda021b4304503beef738e1319b58fbdecd68aff4f884da09d"
+        "sha256": "2c6ca7696b864180d8c8c489f7b8f35ee6fe51eadbedada1b9bd9506939a8180"
       },
       {
         "path": "src/platform/catalog/maturity.ts",
@@ -225,7 +225,7 @@
       },
       {
         "path": "src/modules/anesthesia/catalog/scenario-completion.ts",
-        "sha256": "334a9780001f71fa7527dd5cda5522029fba9acb39f6b8c390c202f057432660"
+        "sha256": "4ed4e5cc7821ef2241c34a2b9eaf70831eb6a67796bbdf2b0b4532837bdde7ea"
       },
       {
         "path": "src/modules/anesthesia/demo/useObservedDemonstration.ts",
@@ -249,7 +249,7 @@
       },
       {
         "path": "src/modules/anesthesia/ui/Cockpit.tsx",
-        "sha256": "5c63610894910f5208774e78311148859f5b8e8dd0ba5b9718b6973f21cbc774"
+        "sha256": "3264cf62e47c012817d197abe966718bab970535165514d3548049e6f68e3ec0"
       },
       {
         "path": "src/modules/anesthesia/ui/Debrief.tsx",
@@ -289,7 +289,7 @@
       },
       {
         "path": "src/modules/endocrine-metabolic/hyponatremia-correction-tutor.ts",
-        "sha256": "9d5ff381eac802b3c7134592e85a379ac1ef00ae7e9fb9f35d3cef0697d69160"
+        "sha256": "3b0b0b35c95eeb780658799cbb26d54814dd4d0bfc61b4e710c4d2f5de794321"
       },
       {
         "path": "src/modules/endocrine-metabolic/hyponatremia-correction.ts",
@@ -409,7 +409,7 @@
       },
       {
         "path": "src/platform/kernel/protocol.ts",
-        "sha256": "365aae32fb2d4d214a27dbd93cbd98afcc88227ed02b54006656b0447067f44d"
+        "sha256": "19e53e5ae3b960609b1b49b96a5bc527624938d2bb27ccffabc0261071887234"
       },
       {
         "path": "src/platform/log/event-log.ts",
@@ -490,7 +490,7 @@
       },
       {
         "path": "src/modules/anesthesia/catalog/scenario-completion.ts",
-        "sha256": "334a9780001f71fa7527dd5cda5522029fba9acb39f6b8c390c202f057432660"
+        "sha256": "4ed4e5cc7821ef2241c34a2b9eaf70831eb6a67796bbdf2b0b4532837bdde7ea"
       },
       {
         "path": "src/modules/anesthesia/demo/useDemonstration.ts",
@@ -514,7 +514,7 @@
       },
       {
         "path": "src/modules/anesthesia/ui/Cockpit.tsx",
-        "sha256": "5c63610894910f5208774e78311148859f5b8e8dd0ba5b9718b6973f21cbc774"
+        "sha256": "3264cf62e47c012817d197abe966718bab970535165514d3548049e6f68e3ec0"
       },
       {
         "path": "src/modules/anesthesia/ui/Debrief.tsx",
@@ -558,7 +558,7 @@
       },
       {
         "path": "src/modules/endocrine-metabolic/avp-deficiency-tutor.ts",
-        "sha256": "6c2ea2a4dcc7760c3704002906e4ab7b7810d18046a5b3636152ba84b8bd0ae1"
+        "sha256": "cd4fa35839ff521c5b638bf5b271bb58f2b138152e697e0875211488de280d73"
       },
       {
         "path": "src/modules/endocrine-metabolic/avp-deficiency.ts",
@@ -686,7 +686,7 @@
       },
       {
         "path": "src/platform/kernel/protocol.ts",
-        "sha256": "365aae32fb2d4d214a27dbd93cbd98afcc88227ed02b54006656b0447067f44d"
+        "sha256": "19e53e5ae3b960609b1b49b96a5bc527624938d2bb27ccffabc0261071887234"
       },
       {
         "path": "src/platform/reporting/ScenarioProblemReport.tsx",

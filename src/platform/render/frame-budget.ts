@@ -112,17 +112,3 @@ export const DEGRADATION_LADDER = [
       + 'Traces are never reduced below three.',
   },
 ] as const;
-
-/** A recorded measurement, committed so the result is auditable. */
-export interface DeviceMeasurement {
-  readonly device: string;
-  readonly viewportCssPx: string;
-  readonly devicePixelRatio: number;
-  readonly traceCount: number;
-  readonly solverRunning: boolean;
-  readonly durationSeconds: number;
-  readonly report: BudgetReport;
-  /** Which rung of the ladder the device settled on, or 0 for none needed. */
-  readonly ladderRung: number;
-  readonly notes: string;
-}

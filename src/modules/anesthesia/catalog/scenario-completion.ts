@@ -643,15 +643,6 @@ export function auditClinicalScenario(
   };
 }
 
-export function auditAnesthesiaScenario(
-  scenario: Scenario,
-  capabilityVersion: string,
-): ScenarioCompletionAudit {
-  return auditClinicalScenario(
-    scenario, capabilityVersion, 'anesthesia', 'operating-room', 'closed_loop_physiology',
-  );
-}
-
 export function buildModuleCompletionCatalog(
   scenarios: readonly Scenario[],
   capabilityVersion: string,

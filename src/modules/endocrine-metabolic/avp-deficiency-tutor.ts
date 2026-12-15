@@ -1,7 +1,6 @@
 import type { GuidanceLevel } from '@anesthesia/tutor/guidance';
 import type { AvpDeficiencySnapshot } from '@platform/kernel/protocol';
 
-export const AVP_DEFICIENCY_SOURCE_ID = 'sfe-inpatient-avp-deficiency-2018';
 export const AVP_DEFICIENCY_SOURCE_HREF = 'https://doi.org/10.1530/EC-18-0154';
 
 /** Only accepted requests, visible circulation, and requested findings inform this tutor. */
