@@ -2,8 +2,32 @@
 
 ## 1. Why panel across fidelity classes
 
-- [ ] Extend the Why panel data contract with a per-fidelity-class explanation source: ranked
+- [x] Extend the Why panel data contract with a per-fidelity-class explanation source: ranked
   contributors (closed loop), transition record (state transition), branch record (branching).
+  Before this the choice was implicit: the cockpit passed a transition record when a lesson had a
+  table, and the problem report decided the class with its own `moduleId === 'anesthesia'` test.
+  Now `WhySource` (`src/modules/anesthesia/ui/why-source.ts`) is a union keyed by fidelity class,
+  `whySource` is the one place that builds it, and the panel takes nothing else.
+  `fidelityClassOf` gives a module's class, and the problem report now uses it too.
+  `tests/unit/why-source.test.ts` resolves all 256 lessons: 39 closed loop, 217 state transition,
+  0 branching. Each lesson's class matches what the published completion audit says, and no
+  closed-loop lesson has a table the panel would ignore. Every state the panel can show has a
+  name, an authority, and a cause after the opening state. Every contributor the 39 closed-loop
+  lessons rank in their first 300 ticks has a label, a share and a vital tile.
+  No lesson in the catalogue is a branching encounter, so none exercises the branch record. The
+  record has what the spec names: the branch, the decision or omission that selected it and its
+  tick, and the consequence with its authority. The panel renders it, and
+  `tests/ui/why-panel.test.tsx` checks that on a record written for the test. An omission reads as
+  what was not recorded by the threshold, never as the learner failing. In a blind draw the
+  branch, the expected step and the consequence wait for the debrief. `whySource` refuses a
+  branching lesson for now: there is no branch table in the scenario schema to read from, and
+  adding one waits on the first branching lesson.
+  What learners see has not changed. One thing to know: 23 state-transition lessons run
+  physiology underneath. In the first 300 ticks with no learner action that is 17 of critical
+  care's 24, 3 in emergency medicine, 2 in surgery and trauma and 1 in respiratory medicine. The
+  panel still ranks those contributors below the transition record, as it did before, unless the
+  lesson has its own authored explanation. Whether they belong there is a content decision this
+  item leaves open.
 - [x] Require every `state_transition` scenario to declare a transition table with source
   locators and a teaching-convention flag; fail the catalog gate on a transition without a source
   or a flag.

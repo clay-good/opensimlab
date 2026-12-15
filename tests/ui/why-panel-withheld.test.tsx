@@ -14,15 +14,21 @@ import { FACILITATED_SCENARIOS } from '@platform/facilitation/scenario-catalog';
 import { EXPLAINERS } from '@anesthesia/content/explainers';
 import { HIDDEN_CAUSE_TERMS, TERM_EXPLAINER_IDS, WhyPanel } from '@anesthesia/ui/WhyPanel';
 import { transitionRecord, type TransitionRecord } from '@anesthesia/ui/transition-record';
+import type { WhySource } from '@anesthesia/ui/why-source';
 
 const OBSERVED = 'The log line the learner saw.';
 
 function render(props: { transition?: TransitionRecord; attribution?: readonly Attribution[]; authoredExplanation?: string; withheld: boolean }) {
   const container = document.createElement('div');
+  const contributors = props.attribution ?? [];
+  // A transition record or an authored explanation is a state-transition lesson's; ranked
+  // contributors alone are a closed-loop lesson's.
+  const source: WhySource = props.transition || props.authoredExplanation
+    ? { fidelityClass: 'state_transition', transition: props.transition ?? { state: 'Authored opening state', teachingConvention: true }, contributors,
+      ...(props.authoredExplanation ? { authoredExplanation: props.authoredExplanation } : {}) }
+    : { fidelityClass: 'closed_loop_physiology', contributors };
   container.innerHTML = renderToStaticMarkup(<WhyPanel open field="meanArterialMmHg" value={62}
-    attribution={props.attribution ?? []} withheld={props.withheld}
-    {...(props.transition ? { transition: props.transition } : {})}
-    {...(props.authoredExplanation ? { authoredExplanation: props.authoredExplanation } : {})}
+    source={source} withheld={props.withheld}
     onClose={() => {}} onOpenExplainer={() => {}} onOpenDrugCard={() => {}} />);
   const names = [...container.querySelectorAll('[aria-label]')].map((element) => element.getAttribute('aria-label'));
   return [container.textContent ?? '', ...names].join('\n');
