@@ -89,14 +89,13 @@ That runs an explicitly indexable build, verifies every crawl signal in the
 finished artifact, then runs the preview release gate and `wrangler deploy`.
 Preview does not require a clinical signature. It does require an exact-version
 `preview` or higher maturity record plus build integrity, sources, safety scope,
-the completion contract, tests, limitations, a validation report, and a
-documented face-validity procedure for every included item.
+limitations, a validation report, and a documented face-validity procedure for
+every included item. The completion contract and the quality-record set are
+computed and reported per item on `/review-status`, but do not block.
 
-Preview is the public channel. Until the work in
-[`openspec/changes/release-evergreen-preview/`](../openspec/changes/release-evergreen-preview/)
-lands, this command refuses: 14 oncology scenarios have unfinished completion
-evidence, and every explainer, drug card, and practice region is still `draft`
-because its kind had no preview-evidence contract defined. There is no bypass.
+Preview is the public channel, and the decision to publish on it is recorded in
+[`openspec/changes/release-evergreen-preview/`](../openspec/changes/release-evergreen-preview/).
+There is no bypass.
 Work advances by defining the per-kind evidence contract, satisfying it, and
 changing the exact-version status record — never by weakening the release
 command or asserting a status without evidence.

@@ -74,10 +74,10 @@ exactly what to send. A check is not a review and the page says so, which makes 
 
 ## Before you send it
 
-- Have the custom domain live. A `workers.dev` URL reads as a prototype, and the
-  site is currently `noindex` precisely because it is one.
-- Run the three scenarios yourself the week before, so nothing embarrassing is
-  waiting on the first click.
+- Link the custom domain, `opensimlab.com`. A `workers.dev` URL reads as a
+  prototype.
+- Run the scenario you are asking about yourself the week before, so nothing
+  embarrassing is waiting on the first click.
 - Read the limitations register end to end. Somebody will ask about one of them,
   and knowing which ones you already disclosed is the difference between
   credible and defensive.

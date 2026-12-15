@@ -112,10 +112,12 @@ and each input says whether it is held to a published result or is a teaching ca
 per-kilogram dose is converted once, by the chosen patient's weight, and held as that amount
 across compared weights. A circulation
 view takes a lesson's own patient, applies vasodilation, blood loss or a vasopressor, and draws
-the baroreflex's answer. Its labels are read from the engine's own teaching-term flags. Three
-explainers open their sandbox view from the cockpit, and each view links back to the case its
-explainer demonstrates. Not yet: fluid and electrolyte inputs, which have no shared model to
-expose.
+the baroreflex's answer. Its labels are read from the engine's own teaching-term flags. A fluid
+view takes a lesson's own patient, removes blood or gives crystalloid or packed red cells at time
+zero, and draws mean pressure and calculated oxygen delivery; it runs the engine's own patient in
+a worker of its own and links to the hemorrhage lesson. Three explainers open their sandbox view
+from the cockpit, and each of those views links back to the case its explainer demonstrates. Not
+yet: electrolyte inputs, which the engine has no model for.
 
 **The concepts behind a lesson are read beside it.** The cockpit's Learn tab lists the running
 module's own concept explainers — each under 250 words, with a figure caption, the guideline or
@@ -157,7 +159,7 @@ deliberately outside the offline precache.
 
 **Mappings name the document they read, and the lessons they cannot cover.** Each lesson's
 objectives are mapped to published framework domains — the NBCRNA certification content outline,
-the COA standards, seven ACGME milestone sets, the AAMC Core EPAs, and the NCSBN clinical
+the COA standards, eight ACGME milestone sets, the AAMC Core EPAs, and the NCSBN clinical
 judgment model — as this project's own reading, which no body has reviewed or endorsed, and each
 carrying whatever its own document says about the uses it was designed for. The ACGME's, for
 instance, say they are "designed only for use in evaluation of residents" in accredited

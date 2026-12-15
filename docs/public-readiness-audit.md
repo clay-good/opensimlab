@@ -1,7 +1,9 @@
 # Public-readiness audit
 
-Audited on August 24, 2026, at commit `64b9811`. The GitHub repository remains private; this audit
-does not change its visibility.
+Audited on August 24, 2026, at commit `64b9811`, while the GitHub repository was private; this audit
+did not change its visibility. The repository has since been made public, after the history and
+advisory checks were re-run (section 7 of
+[`openspec/changes/release-evergreen-preview/tasks.md`](../openspec/changes/release-evergreen-preview/tasks.md)).
 
 | Area | Result | Evidence |
 | --- | --- | --- |
