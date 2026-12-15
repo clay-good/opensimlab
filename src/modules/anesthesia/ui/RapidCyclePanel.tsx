@@ -20,26 +20,16 @@ export function RapidCyclePanel({ point, cycle, status, objectiveStatement, onRe
   return (
     <aside className="panel" aria-labelledby="rapid-cycle-heading" role="complementary">
       <h2 id="rapid-cycle-heading">{t('rapid-cycle.heading', { cycle, cap: point.cycleCap })}</h2>
-      {status === 'waiting' && <p>{objectiveStatement}</p>}
-      {status === 'landed' && (
-        <>
-          <p>{t('rapid-cycle.landed')}</p>
-          <Button variant="primary" onClick={onFinish}>{t('rapid-cycle.back')}</Button>
-        </>
-      )}
-      {status === 'missed' && (
-        <>
-          <p><strong>{point.directive}</strong></p>
-          {cycle < point.cycleCap ? (
-            <Button variant="primary" onClick={onRetry}>{t('rapid-cycle.retry')}</Button>
-          ) : (
-            <>
-              <p className="field__hint">{t('rapid-cycle.last', { source: point.sourceLocator })}</p>
-              <Button variant="primary" onClick={onFinish}>{t('rapid-cycle.back')}</Button>
-            </>
-          )}
-        </>
-      )}
+      {/* Kept mounted and holding only words, so the result is spoken when the cycle ends. */}
+      <div role="status">
+        {status === 'waiting' && <p>{objectiveStatement}</p>}
+        {status === 'landed' && <p>{t('rapid-cycle.landed')}</p>}
+        {status === 'missed' && <p><strong>{point.directive}</strong></p>}
+        {status === 'missed' && cycle >= point.cycleCap && <p className="field__hint">{t('rapid-cycle.last', { source: point.sourceLocator })}</p>}
+      </div>
+      {status === 'missed' && cycle < point.cycleCap
+        ? <Button variant="primary" onClick={onRetry}>{t('rapid-cycle.retry')}</Button>
+        : status !== 'waiting' && <Button variant="primary" onClick={onFinish}>{t('rapid-cycle.back')}</Button>}
     </aside>
   );
 }
