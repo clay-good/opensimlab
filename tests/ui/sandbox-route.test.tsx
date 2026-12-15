@@ -5,9 +5,11 @@
  * (learning/knowledge-layer → The Sandbox). Rendered from the address, because
  * the state lives in the URL and a shared link has to open exactly what it says.
  */
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createElement } from 'react';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { runFluidOnProfile } from '@anesthesia/sandbox/fluid-run';
 import { SandboxRoute } from '@routes/SandboxRoute';
 import { SCENARIOS } from '@anesthesia/scenarios';
 import { authoredValues, sandboxCatalogue, sandboxQuery } from '@anesthesia/sandbox/pharmacology-sandbox';
@@ -83,5 +85,64 @@ describe('the pharmacology sandbox page', () => {
     expect(markup).toContain('href="/anesthesia/scenario/hypotension-after-induction"');
     // The reverse link: the explainer that points here, and the case it demonstrates.
     expect(body).toContain('Vasodilation is not hypovolaemia');
+  });
+});
+
+/**
+ * The fluid view runs the virtual patient in a worker, so its results arrive
+ * after the first paint. jsdom has no Worker; this one answers on the next task
+ * with the same run the real worker computes, so the page is tested end to end.
+ */
+class SameThreadWorker extends EventTarget {
+  postMessage(data: { id: number; profile: Parameters<typeof runFluidOnProfile>[0]; state: Parameters<typeof runFluidOnProfile>[1] }) {
+    setTimeout(() => this.dispatchEvent(new MessageEvent('message', { data: { id: data.id, run: runFluidOnProfile(data.profile, data.state) } })), 0);
+  }
+}
+
+async function livePage(search: string): Promise<string> {
+  window.history.replaceState(null, '', `/anesthesia/sandbox${search}`);
+  const container = document.createElement('div');
+  const root = createRoot(container);
+  await act(async () => { root.render(createElement(SandboxRoute)); });
+  for (let attempt = 0; attempt < 50 && container.textContent.includes('Running the volume model'); attempt += 1) {
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 10)); });
+  }
+  const markup = container.innerHTML;
+  act(() => root.unmount());
+  return markup;
+}
+
+describe('the fluid view', () => {
+  beforeAll(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('Worker', SameThreadWorker);
+  });
+  afterAll(() => { vi.unstubAllGlobals(); });
+
+  it('says it is running before the worker answers, rather than drawing nothing silently', () => {
+    expect(text(page('?view=fluid&lesson=routine-induction&loss=30&crystalloid=1000&redcells=0&minutes=5'))).toContain('Running the volume model');
+  });
+
+  it('Scenario: the fluid view plots pressure and oxygen delivery with each input labelled, and stops above the patient\'s own volume', async () => {
+    const markup = await livePage('?view=fluid&lesson=routine-induction&loss=30&crystalloid=1000&redcells=0&minutes=5');
+    const body = text(markup);
+    expect(body).toContain('Fluid: volume and oxygen delivery');
+    expect((markup.match(/<svg[^>]*role="img"/g) ?? []).length).toBe(2);
+    expect(body).toContain('Not marked as a teaching term');
+    expect(body).toContain('Teaching calibration');
+    expect(body).toMatch(/haemoglobin [\d.]+ to [\d.]+ g\/dL/);
+    expect(markup).toContain('href="/anesthesia/scenario/unexpected-intraoperative-hemorrhage"');
+    // Every input is a choice from the lessons; nothing here is typed.
+    expect(markup).not.toMatch(/type="(number|text)"/);
+    // Fluid into a full circulation: the model has no overload term, so nothing past time zero is drawn.
+    const over = await livePage('?view=fluid&lesson=routine-induction&loss=0&crystalloid=500&redcells=0&minutes=5');
+    expect((over.match(/<svg[^>]*role="img"/g) ?? []).length).toBe(0);
+    expect(text(over)).toContain('Nothing past time zero is drawn');
+  });
+
+  it('offers a child\'s lesson no red cells, and refuses a link that asks for them', () => {
+    const child = SCENARIOS.find((scenario) => scenario.patient.ageYears < 18)!.metadata.id;
+    expect(text(page(`?view=fluid&lesson=${child}&loss=20&crystalloid=0&redcells=0&minutes=5`))).toContain('No lesson gives a child packed red cells');
+    expect(text(page(`?view=fluid&lesson=${child}&loss=20&crystalloid=0&redcells=1&minutes=5`))).toContain('That link could not be opened');
   });
 });
