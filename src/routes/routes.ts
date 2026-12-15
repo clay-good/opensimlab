@@ -506,8 +506,8 @@ export const ROUTES: readonly RouteMetadata[] = [
     path: '/anesthesia/sandbox',
     title: formatTitle('Sandbox: pharmacology and physiology'),
     description:
-      'Give a lesson\u2019s patient one bolus and watch the concentrations, or stop their breathing '
-      + 'and watch saturation fall. No case, no score, forward only.',
+      'Give a lesson\u2019s patient one bolus, stop their breathing, relax their vessels, or bleed them '
+      + 'and replace the loss, then watch what follows. No case, no score.',
     indexable: false,
     structuredData: [],
     heading: 'Sandbox',
