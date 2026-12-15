@@ -112,12 +112,26 @@ export const EARLY_MALIGNANT_HYPERTHERMIA_DURING_VOLATILE_ANESTHESIA: Scenario =
       message: 'Reassess end-tidal carbon dioxide, heart rate, observable rigidity, temperature, trigger delivery, ventilation, fresh-gas flow, and accepted dantrolene. Temperature is a late sign.',
     },
   ],
-  // The crisis is latent, so the decision point is anchored to this learner's own first
+  // The crisis is latent, so each decision point is anchored to this learner's own first
   // modeled rigidity rather than to a tick: it opens one tick after the first sample with
-  // rigidity, and its window closes 90 seconds after that sample, as the objective measures.
-  // The trigger-and-hyperventilate objective is not rehearsed: its measure includes minute
-  // ventilation at twice baseline, a product of two settings no matcher expresses.
+  // rigidity, and its window closes 60 or 90 seconds after that sample, as its objective measures.
+  // The trigger step reads the machine as its debrief does: the settings in effect when the
+  // window closes, built from the starting ventilator and every ventilator action since the run
+  // began, so a tidal volume set at induction still counts. Minute ventilation is tidal volume
+  // times rate against twice this lesson's starting 500 mL x 12 (6 L/min), so a deeper breath, a
+  // faster rate, or both land it. It comes first because the protocol stops the trigger first.
   rapidCycle: [
+    {
+      id: 'trigger-off-and-hyperventilate-within-sixty-seconds', objectiveId: 'stop-trigger-and-hyperventilate',
+      when: 'muscleRigidityFraction > 0.01', atTick: 1, windowTicks: 599, actionType: 'ventilator',
+      actionPayload: { sevofluranePercent: 0, delivering: true },
+      actionAtLeast: { fio2: 0.95, freshGasFlowLPerMin: 10 },
+      productAtLeast: { fields: ['tidalVolumeMl', 'respiratoryRateBpm'], minimum: 12000 },
+      cumulativeSettings: true, settingsFromStart: true,
+      directive: 'Rigidity with rising carbon dioxide under a volatile: vaporizer off, 100% oxygen at 10 L/min or more, and twice the minute ventilation. Within 60 seconds here.',
+      sourceLocator: 'Malignant Hyperthermia Association of the United States, Managing a Crisis, consulted 2026-08-23: stop the trigger, hyperventilate on 100% oxygen at high flow',
+      cycleCap: 4,
+    },
     {
       id: 'dantrolene-within-ninety-seconds', objectiveId: 'give-initial-dantrolene',
       when: 'muscleRigidityFraction > 0.01', atTick: 1, windowTicks: 899, actionType: 'dantrolene',

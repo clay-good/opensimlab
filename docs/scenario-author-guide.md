@@ -145,6 +145,17 @@ settings built up over the window's actions of that type, in order, so delivery 
 second lands the cycle, as it meets the objective. It cannot be combined with
 `windowSumAtLeast`: a setting is replaced, not added.
 
+Read the objective's debrief before choosing where those settings start. Some debriefs read only
+what was set inside the window; others read whatever the machine was set to when the window
+closed, so a tidal volume set at induction still counts. For the second kind, add
+`settingsFromStart: true`: the settings then start from the lesson's own starting ventilator and
+every earlier action of that type, and a cycle whose settings already meet the measure when the
+window opens is met with nothing more to do. A derived quantity is `productAtLeast`, the product
+of two or more fields with a minimum: malignant hyperthermia's "minute ventilation at least twice
+baseline" is `{ fields: ['tidalVolumeMl', 'respiratoryRateBpm'], minimum: 12000 }` against its
+500 mL × 12 starting ventilator, so a deeper breath, a faster rate, or both land it. It needs
+`cumulativeSettings`, because a learner sets each factor in its own action.
+
 A range is `actionAtLeast` and `actionAtMost` on the same field ("a 250–500 mL bolus"). A measure
 that names two actions ("a crystalloid bolus and a listed ephedrine bolus within 60 seconds")
 declares the first as the point's own action and the rest in `alsoRequires`, each with its own

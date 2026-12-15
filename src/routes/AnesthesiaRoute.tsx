@@ -13,7 +13,7 @@ import {
 } from '@platform/session/session-store';
 import { NotForClinicalUseGate, hasAcknowledged, recordAcknowledgement } from '@platform/safety/not-for-clinical-use';
 import { sessionWithNotes, useReasoningNotes } from '@platform/session/reasoning-notes';
-import { rapidCycleStatus } from '@anesthesia/catalog/rapid-cycle';
+import { rapidCycleStartingSettings, rapidCycleStatus } from '@anesthesia/catalog/rapid-cycle';
 import type { ScenarioRapidCycle } from '@anesthesia/scenarios/types';
 import { SonificationEngine } from '@platform/audio/sonification';
 import { guessRegion, getRegion, REGIONS } from '@anesthesia/region/profiles';
@@ -881,9 +881,11 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
   const session = useSession();
   const reasoningNotes = useReasoningNotes((state) => state.notes);
   // Rapid-cycle rehearsal runs on the rehearsal branch; this holds which point and which cycle.
-  const [rapidCycleRun, setRapidCycleRun] = useState<{ point: ScenarioRapidCycle; cycle: number } | null>(null);
+  const [rapidCycleRun, setRapidCycleRun] = useState<{
+    point: ScenarioRapidCycle; cycle: number; startingSettings: Readonly<Record<string, unknown>>;
+  } | null>(null);
   const rapidCycleState = rapidCycleRun === null ? null : rapidCycleStatus(rapidCycleRun.point,
-    sessionInternals().recorder?.build('pending').actions ?? [], session.tick);
+    sessionInternals().recorder?.build('pending').actions ?? [], session.tick, rapidCycleRun.startingSettings);
   useEffect(() => {
     // The cycle stops at the moment it is decided, so the result is read before anything else happens.
     if ((rapidCycleState === 'landed' || rapidCycleState === 'missed') && session.transport === 'running') session.pause();
@@ -1220,7 +1222,7 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
         onReplayDecisionPoint={(point) => session.rehearseFromDecisionPoint(point.id, point.atTick)}
         guidance={session.guidance}
         onRapidCycle={(point) => {
-          setRapidCycleRun({ point, cycle: 1 });
+          setRapidCycleRun({ point, cycle: 1, startingSettings: rapidCycleStartingSettings(scenario, point) });
           session.rehearseFromDecisionPoint(point.id, point.atTick);
         }}
         {...(nextRecommendation ? { nextRecommendation } : {})}
@@ -1302,7 +1304,7 @@ export function ClinicalModuleRoute({ path, config }: { path: string; config: Cl
       {...(rapidCycleRun && rapidCycleState ? { rapidCycle: {
         point: rapidCycleRun.point, cycle: rapidCycleRun.cycle, status: rapidCycleState,
         onRetry: () => {
-          setRapidCycleRun({ point: rapidCycleRun.point, cycle: rapidCycleRun.cycle + 1 });
+          setRapidCycleRun({ ...rapidCycleRun, cycle: rapidCycleRun.cycle + 1 });
           session.rehearseFromDecisionPoint(rapidCycleRun.point.id, rapidCycleRun.point.atTick);
         },
         onFinish: () => { setRapidCycleRun(null); session.end(); },

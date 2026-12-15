@@ -139,10 +139,10 @@ describe('exact-version maturity records', () => {
       + medicalSurgicalNursingCatalog.recordCount + oncologyCatalog.recordCount
       + surgeryTraumaCatalog.recordCount)
       .toBe(reviewableItems().length);
-    // 82 since ten more rapid-cycle directives were authored, eight of them in
+    // 87 since more rapid-cycle directives were authored, most of them in
     // this module: every directive line is a `tutor-rule` subject at its
     // lesson's own version, so authoring one adds a record here.
-    expect(catalog.recordCount).toBe(86);
+    expect(catalog.recordCount).toBe(87);
     expect(catalog.records.filter((record) => record.subjectKind === 'scenario')
       .every((record) => record.status === 'preview')).toBe(true);
     // One state for everything published. Non-scenario content used to sit in
