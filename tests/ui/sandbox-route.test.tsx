@@ -126,6 +126,13 @@ describe('the fluid view', () => {
     expect(text(page('?view=fluid&lesson=routine-induction&loss=30&crystalloid=1000&redcells=0&minutes=5'))).toContain('Running the volume model');
   });
 
+  it('counts one red-cell unit in the singular', () => {
+    const body = text(page('?view=fluid&lesson=routine-induction&loss=30&crystalloid=1000&redcells=0&minutes=5'));
+    expect(body).toContain('1 unit');
+    expect(body).not.toContain('1 units');
+    expect(body).toContain('2 units');
+  });
+
   it('Scenario: the fluid view plots pressure and oxygen delivery with each input labelled, and stops above the patient\'s own volume', async () => {
     const markup = await livePage('?view=fluid&lesson=routine-induction&loss=30&crystalloid=1000&redcells=0&minutes=5');
     const body = text(markup);

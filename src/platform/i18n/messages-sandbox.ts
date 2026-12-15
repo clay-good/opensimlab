@@ -53,7 +53,7 @@ export const SANDBOX_MESSAGES = {
   'sandbox.fluid-intro': { class: 'interface', text: 'Take one lesson\'s patient at rest, then at time zero remove blood, give crystalloid, give packed red cells, or a mix, and watch the pressure and the oxygen delivered. This is the volume model the lessons run, with no drug on board.' },
   'sandbox.crystalloid': { class: 'interface', text: 'Balanced crystalloid given at time zero' },
   'sandbox.red-cells': { class: 'interface', text: 'Packed red cells given at time zero' },
-  'sandbox.red-cells-option': { class: 'interface', text: '{units} units' },
+  'sandbox.red-cells-option': { class: 'interface', text: '{units, plural, one {# unit} other {# units}}' },
   'sandbox.red-cells-adult-only': { class: 'interface', text: 'No lesson gives a child packed red cells, so none are offered for this patient.' },
   'sandbox.do2': { class: 'interface', text: 'Calculated oxygen delivery (mL/min)' },
   'sandbox.fluid-values': { class: 'interface', text: 'From the start to {minutes} minutes: blood volume {vol0} to {vol1} mL, haemoglobin {hb0} to {hb1} g/dL, mean pressure {map0} to {map1} mmHg, heart rate {hr0} to {hr1}/min, oxygen delivery {do20} to {do21} mL/min.' },
