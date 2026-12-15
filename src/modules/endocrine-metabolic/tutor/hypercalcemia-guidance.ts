@@ -3,8 +3,6 @@ import type { HypercalcemiaSnapshot } from '@platform/kernel/protocol';
 
 export const HYPERCALCEMIA_SOURCE_HREF = 'https://doi.org/10.1530/EC-16-0055';
 export const HYPERCALCEMIA_ES_SOURCE_HREF = 'https://doi.org/10.1210/clinem/dgac621';
-export const HYPERCALCEMIA_SOURCE_ID = 'sfe-emergency-hypercalcemia-2016';
-export const HYPERCALCEMIA_ES_SOURCE_ID = 'endocrine-society-hcm-2023';
 
 /** Guidance reads accepted state; it never advances treatment or observation. */
 export function hypercalcemiaInlinePrompt(level: GuidanceLevel, input: {

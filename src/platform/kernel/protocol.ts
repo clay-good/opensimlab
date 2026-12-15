@@ -5717,8 +5717,3 @@ export function assertProtocolVersion(message: { v: number }): void {
     );
   }
 }
-
-/** The transferable buffers in a state message, so the structured clone is cheap. */
-export function transferablesOf<TState>(message: StateMessage<TState>): Transferable[] {
-  return message.waveforms.map((block) => block.samples.buffer as ArrayBuffer);
-}

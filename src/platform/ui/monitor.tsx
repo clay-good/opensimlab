@@ -9,7 +9,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { SweepRenderer, type QualityLevel, type TrackConfig } from '@platform/render/sweep-renderer';
 import { rendererColors } from '@platform/render/renderer-colors';
-import { FrameBudgetRecorder } from '@platform/render/frame-budget';
 import { formatElapsed } from '@platform/clock/simulation-clock';
 import { SEVERITY_GLYPH, SEVERITY_LABEL, type Severity } from '@platform/log/event-log';
 import type { EngineEvent } from '@platform/kernel/protocol';
@@ -248,19 +247,6 @@ export function WaveformCanvas({
       />
     </div>
   );
-}
-
-/** A frame-budget recorder hook, so a route can measure without wiring plumbing. */
-export function useFrameBudget(): { recorder: FrameBudgetRecorder; onFrame: (ms: number) => void } {
-  const recorderRef = useRef(new FrameBudgetRecorder());
-  useEffect(() => {
-    const stop = recorderRef.current.observeLongTasks();
-    return stop;
-  }, []);
-  return {
-    recorder: recorderRef.current,
-    onFrame: (ms: number) => recorderRef.current.recordFrame(ms),
-  };
 }
 
 // --- PlotCanvas -------------------------------------------------------------

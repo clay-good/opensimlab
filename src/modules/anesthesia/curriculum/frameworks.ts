@@ -16,10 +16,9 @@
  * than a verbatim transcription, the entry says so.
  */
 
-import type { FrameworkDomainRecord, FrameworkRecord } from '@platform/curriculum/framework-records';
+import type { FrameworkRecord } from '@platform/curriculum/framework-records';
 import { AAMC_CORE_EPAS } from '@platform/curriculum/aamc-core-epas';
 
-export type FrameworkDomain = FrameworkDomainRecord;
 export type Framework = FrameworkRecord;
 
 /**

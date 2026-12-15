@@ -12,10 +12,6 @@ import type { Scenario, ScenarioRapidCycle, ScenarioRapidCycleStep } from '../sc
 import type { MaturitySubjectInput } from '@platform/catalog/maturity';
 import { evaluatePredicate, parsePredicate } from '../scenarios/predicate';
 import { TICKS_PER_SECOND } from '@platform/clock/simulation-clock';
-import { SESSION_MESSAGES } from '@platform/i18n/messages-session';
-
-/** The one sentence of evidence the rehearsal carries, and no more than the review claims. */
-export const RAPID_CYCLE_EVIDENCE = SESSION_MESSAGES['rapid-cycle.evidence'].text;
 
 export type RapidCycleStatus = 'waiting' | 'landed' | 'missed';
 

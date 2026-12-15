@@ -207,8 +207,6 @@ export const SESSION_MESSAGES = {
   'analysis.filter-all': { class: 'interface', text: 'All' },
   'analysis.entries': { class: 'interface', text: '{count} entries' },
   'analysis.entries-filtered': { class: 'interface', text: 'Filtered to {severity}: {shown} of {count} entries' },
-  'analysis.empty-title': { class: 'interface', text: 'Nothing to analyse yet' },
-  'analysis.empty': { class: 'interface', text: 'Start the scenario to see concentrations and events.' },
   'patient.age': { class: 'interface', text: 'Age' },
   'patient.age-years': { class: 'interface', text: '{years} years' },
   'patient.sex': { class: 'interface', text: 'Sex' },

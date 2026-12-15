@@ -1,7 +1,6 @@
 import type { GuidanceLevel } from '@anesthesia/tutor/guidance';
 import type { HyponatremiaCorrectionSnapshot } from '@platform/kernel/protocol';
 
-export const HYPONATREMIA_CORRECTION_SOURCE_ID = 'sfe-emergency-hyponatremia-2022';
 export const HYPONATREMIA_CORRECTION_SOURCE_HREF = 'https://www.endocrinology.org/media/xhrhxhxm/emergency-management-of-severe-and-moderately-severely-symptomatic-hyponatraemia-in-adult-patients-2022.pdf';
 export const HYPONATREMIA_CORRECTION_LIMITS_SOURCE_HREF = 'https://doi.org/10.2215/CJN.0000000000000244';
 

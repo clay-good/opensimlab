@@ -124,7 +124,6 @@ export const EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 
 /** The five breakpoints, in CSS pixels. */
 export const BREAKPOINTS = { xs: 360, sm: 768, md: 1024, lg: 1440, xl: 1920 } as const;
-export type BreakpointName = keyof typeof BREAKPOINTS;
 
 /** Control heights at each density. Both use only spacing-scale-compatible values. */
 export const CONTROL_HEIGHT = { comfortable: 40, compact: 32 } as const;

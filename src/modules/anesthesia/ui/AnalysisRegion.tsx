@@ -7,7 +7,7 @@
  */
 
 import { useMemo, useState } from 'react';
-import { Badge, Button, CitationLink, EmptyState, Tabs, TabPanel } from '@platform/ui';
+import { Badge, Button, CitationLink, Tabs, TabPanel } from '@platform/ui';
 import { LogList } from '@platform/ui/monitor';
 import { SEVERITIES, type Severity } from '@platform/log/event-log';
 import type { Attribution, DrugConcentration, EngineEvent } from '@platform/kernel/protocol';
@@ -193,8 +193,4 @@ function LearnPanel({ explainers, onOpen }: { explainers: readonly Explainer[]; 
       </CitationLink>
     </div>
   );
-}
-
-export function EmptyAnalysis() {
-  return <EmptyState title={t('analysis.empty-title')}>{t('analysis.empty')}</EmptyState>;
 }

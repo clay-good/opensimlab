@@ -53,12 +53,3 @@ export function NotForClinicalUseGate({ open, onAcknowledge }: {
 
 /** The compact, always-visible marker that persists after acknowledgement. */
 export const PERSISTENT_MARKER_TEXT = 'Simulator · not for clinical use';
-
-/** The statement embedded in every export, in its content or its metadata. */
-export function exportHeader(versions: {
-  engineVersion: string; modelSetRevision: string; contentVersion: string;
-}): string {
-  return `Open Sim Lab. ${NOT_FOR_CLINICAL_USE} `
-    + `Engine ${versions.engineVersion}, model set ${versions.modelSetRevision}, `
-    + `content ${versions.contentVersion}.`;
-}
