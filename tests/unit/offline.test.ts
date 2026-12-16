@@ -2,6 +2,7 @@
  * Acceptance tests for platform/offline-pwa and platform/privacy's
  * no-outbound-traffic guarantee.
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { join } from 'node:path';
@@ -208,12 +209,31 @@ describe('Requirement: Local Storage Is Small, Inspectable, And Erasable', () =>
   it('stores only preferences, the acknowledgement, and transcripts', async () => {
     const { LOCAL_DATA_ITEMS } = await import('@platform/offline/local-data');
     for (const item of LOCAL_DATA_ITEMS) {
-      expect(['preference', 'acknowledgement', 'transcript', 'recommendation', 'history']).toContain(item.kind);
+      expect(['preference', 'acknowledgement', 'transcript', 'recommendation', 'history', 'notes', 'diagnostic'])
+        .toContain(item.kind);
       expect(item.purpose.length).toBeGreaterThan(15);
     }
     // Every key the application writes is declared here, so the data panel can
     // list them by name, purpose and size.
     expect(LOCAL_DATA_ITEMS.length).toBeGreaterThan(3);
+  });
+
+  it('declares every key the source can write, so nothing is stored that the panel cannot show', async () => {
+    const { LOCAL_DATA_ITEMS } = await import('@platform/offline/local-data');
+    const source = execFileSync('git', ['ls-files', 'src'], { encoding: 'utf8' }).split('\n')
+      .filter((path) => /\.tsx?$/.test(path) && path !== 'src/platform/offline/local-data.ts')
+      .map((path) => readFileSync(join(process.cwd(), path), 'utf8')).join('\n');
+    // These two name an exported file's format. They are never storage keys.
+    const formats = ['opensimlab.transcript', 'opensimlab.event-log'];
+    const literal = [...source.matchAll(/'(opensimlab\.[a-z-]+)'/g)].map((match) => match[1]!)
+      .filter((key) => !formats.includes(key));
+    const preferences = [...source.matchAll(/= useLocalPreference(?:<[^>]*>)?\(\s*(?:'([a-z-]+)'|([A-Z_]+))/g)]
+      .map(([, name, constant]) => name
+        ?? new RegExp(`const ${constant} = '([a-z-]+)'`).exec(source)?.[1] ?? `unresolved ${constant}`)
+      .map((name) => `opensimlab.${name}`);
+    expect(preferences.length).toBeGreaterThan(4);
+    const declared = LOCAL_DATA_ITEMS.map((item) => item.key);
+    expect([...new Set([...literal, ...preferences])].filter((key) => !declared.includes(key))).toEqual([]);
   });
 });
 
