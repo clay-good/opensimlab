@@ -10,7 +10,7 @@
 export interface LocalDataItem {
   readonly key: string;
   readonly name: string;
-  readonly kind: 'preference' | 'acknowledgement' | 'transcript' | 'recommendation' | 'history';
+  readonly kind: 'preference' | 'acknowledgement' | 'transcript' | 'recommendation' | 'history' | 'notes' | 'diagnostic';
   readonly purpose: string;
 }
 
@@ -64,6 +64,12 @@ export const LOCAL_DATA_ITEMS: readonly LocalDataItem[] = [
     purpose: 'The width you dragged the analysis panel to, so it is the same next time.',
   },
   {
+    key: 'opensimlab.tutor-introduction-dismissed',
+    name: 'Tutor introduction',
+    kind: 'preference',
+    purpose: 'Records that you closed the tutor introduction, so it is not shown again.',
+  },
+  {
     key: 'opensimlab.recommendation-dismissals',
     name: 'Hidden practice suggestions',
     kind: 'recommendation',
@@ -86,6 +92,18 @@ export const LOCAL_DATA_ITEMS: readonly LocalDataItem[] = [
     name: 'Saved session transcripts',
     kind: 'transcript',
     purpose: 'Sessions you chose to keep, so you can compare a later attempt against an earlier one.',
+  },
+  {
+    key: 'opensimlab.review-notes',
+    name: 'Content review notes',
+    kind: 'notes',
+    purpose: 'Problems you recorded in review mode, in your own words. They leave this device only if you export them.',
+  },
+  {
+    key: 'opensimlab.service-worker-failures',
+    name: 'Failed offline setups',
+    kind: 'diagnostic',
+    purpose: 'How many times in a row offline setup has failed here. After two it stops trying; deleting this lets it try again.',
   },
 ];
 
