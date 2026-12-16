@@ -44,6 +44,8 @@ for (const value of ['#000', '#fff', '#000000', '#ffffff']) allowedColors.add(va
 const spacingScale = new Set<number>(SPACE);
 const radiusScale = new Set<number>(Object.values(RADIUS));
 const longestMotion = Math.max(...Object.values(MOTION));
+/** Loops whose period is deliberately longer than a transition may be. */
+const PERMITTED_LOOPS = ['loading-breath'];
 
 export interface Violation {
   readonly file: string;
@@ -65,9 +67,9 @@ function nearest(value: number, scale: Iterable<number>): number {
   return best;
 }
 
-/** Saturation of a hex colour, 0 for a grey. */
+/** Saturation of a hex colour, 0 for a grey. Any alpha digits are ignored. */
 function saturation(hex: string): number {
-  const full = hex.length === 4
+  const full = hex.length <= 5
     ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`
     : hex;
   const r = Number.parseInt(full.slice(1, 3), 16) / 255;
@@ -89,8 +91,9 @@ export function lintSource(file: string, source: string): Violation[] {
     const line = index + 1;
     if (text.trimStart().startsWith('//') || text.trimStart().startsWith('*')) return;
 
-    // Saturated colour literals.
-    for (const match of text.matchAll(/#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b/g)) {
+    // Saturated colour literals, with or without alpha: #rgb, #rgba, #rrggbb, #rrggbbaa.
+    // `&#8249;` is a character reference, not a colour.
+    for (const match of text.matchAll(/(?<!&)#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g)) {
       const value = match[0].toLowerCase();
       if (allowedColors.has(value)) continue;
       if (saturation(value) < 0.12) continue; // A neutral grey is chrome, not decoration.
@@ -136,11 +139,12 @@ export function lintSource(file: string, source: string): Violation[] {
       }
 
       if (/transition|animation/i.test(property)) {
-        for (const ms of value.matchAll(/(\d+(?:\.\d+)?)ms/g)) {
-          const number = Number.parseFloat(ms[1] ?? '0');
+        if (PERMITTED_LOOPS.some((name) => value.includes(name))) continue;
+        for (const time of value.matchAll(/(\d*\.?\d+)(ms|s)\b/g)) {
+          const number = Number.parseFloat(time[1] ?? '0') * (time[2] === 's' ? 1000 : 1);
           if (number <= longestMotion) continue;
           violations.push({
-            file, line, property, value: `${number}ms`,
+            file, line, property, value: time[0],
             reason: `transition longer than --motion-deliberate (${longestMotion}ms)`,
             suggestion: 'use --motion-micro, --motion-standard or --motion-deliberate',
           });
