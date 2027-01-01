@@ -8,7 +8,7 @@
  * the viewport edge, and no raw `{placeholder}` may reach the screen. A real
  * browser is used because jsdom has no layout engine to measure any of this.
  */
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { chromium } from '@playwright/test';
 
 const PORT = 5299;
@@ -18,13 +18,26 @@ const PAGES = ['/governance', '/translation-status', '/verification-queue', '/pr
   '/facilitator/anesthesia/scenario/persistent-vf-cardiac-arrest'];
 const LOCALES = ['en-XA', 'en-XB'] as const;
 
-/** Poll every 250 ms, up to `attempts` times, until the server answers. */
-async function waitForServer(url: string, attempts: number): Promise<void> {
-  for (let attempt = 0; attempt < attempts; attempt += 1) {
-    try { if ((await fetch(url)).ok) return; } catch { /* not up yet */ }
+/**
+ * A cold start has to bundle every dependency first. On a busy machine that takes about
+ * 90 seconds, so a 60-second limit failed the last step of an otherwise passing suite.
+ */
+const START_LIMIT_MS = 180_000;
+
+/** Poll until the server answers, it exits, or the limit passes. */
+async function waitForServer(url: string, server: ChildProcess): Promise<void> {
+  const limit = AbortSignal.timeout(START_LIMIT_MS);
+  const exited = new AbortController();
+  server.once('exit', () => exited.abort());
+  // Either one also ends a request the server accepted and never answered.
+  const stop = AbortSignal.any([limit, exited.signal]);
+  while (!stop.aborted) {
+    try { if ((await fetch(url, { signal: stop })).ok) return; } catch { /* not up yet */ }
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
-  throw new Error(`development server did not start at ${url}`);
+  throw new Error(limit.aborted
+    ? `development server did not answer at ${url} within ${START_LIMIT_MS / 1000} seconds`
+    : `development server exited with code ${server.exitCode}; is port ${PORT} already in use?`);
 }
 
 async function main(): Promise<void> {
@@ -32,7 +45,7 @@ async function main(): Promise<void> {
   const server = spawn('npx', ['vite', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true });
   const failures: string[] = [];
   try {
-    await waitForServer(`http://localhost:${PORT}/`, 240);
+    await waitForServer(`http://localhost:${PORT}/`, server);
     const browser = await chromium.launch();
     const page = await browser.newPage({ viewport: { width: 320, height: 700 } });
     for (const locale of LOCALES) {

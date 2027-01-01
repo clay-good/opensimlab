@@ -226,7 +226,7 @@ function main(): void {
     // which is exactly the learner who did not need it.
     //
     // The whole bundle remains within the enforced 8 MB budget. The FIRST
-    // VISIT is the scarce one (2 MiB), and a very small number of assets are
+    // VISIT is the scarce one (2.125 MiB), and a very small number of assets are
     // not lesson content and cannot be wanted before a learner has practised;
     // those are named, with their reasons, in `offline/precache.ts`, and
     // `tests/unit/offline.test.ts` pins the list so it cannot quietly grow.

@@ -22,9 +22,20 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request makes the run for the previous push worthless, and each
+# one holds a runner for over an hour. Only pull requests cancel: a run on main is the
+# record that a merged commit passed, so every one of those finishes. The run id keeps
+# main's runs in separate groups, because a shared group also drops a queued run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A full run takes 60 to 85 minutes. Without a limit, a hung step holds the runner for
+    # GitHub's default of six hours before anyone is told.
+    timeout-minutes: 150
     steps:
       # Full history: tests/unit/public-readiness-history-audit.test.ts audits every
       # object ever committed, and the audit refuses a shallow clone rather than
