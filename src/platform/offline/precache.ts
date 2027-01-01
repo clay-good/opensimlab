@@ -9,7 +9,7 @@
  *
  * That promise is about lesson content. A few assets are not lesson content and
  * cannot be wanted on a first visit, and the first-visit budget is the scarcest
- * thing the build has: 2 MiB, enforced in `scripts/check-budgets.ts`, with the
+ * thing the build has: 2.125 MiB, enforced in `scripts/check-budgets.ts`, with the
  * catalogue at 256 lessons. So those assets ship, stay runtime-cacheable, and
  * are simply not in the manifest the first visit downloads.
  *

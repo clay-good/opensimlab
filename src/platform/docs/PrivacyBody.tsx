@@ -13,6 +13,7 @@ import {
 } from '@anesthesia/catalog/practice-history';
 import { dismissedUntilDay, restoreDismissalDay } from '@anesthesia/catalog/spaced-return';
 import { eraseOne } from '@platform/offline/local-data';
+import { StoredDataPanel } from './StoredDataPanel';
 
 /**
  * The privacy statement, and the controls over the one thing it says is kept.
@@ -24,6 +25,7 @@ export function PrivacyBody() {
   const [attemptCount, setAttemptCount] = useState(() => loadPracticeHistory().length);
   const [historyMessage, setHistoryMessage] = useState('');
   const [historyImport, setHistoryImport] = useState('');
+  const [historyRevision, setHistoryRevision] = useState(0);
   const downloadHistory = () => {
     const blob = new Blob(
       [practiceHistoryExport(loadPracticeHistory(), dismissedUntilDay())],
@@ -43,6 +45,7 @@ export function PrivacyBody() {
       const hiddenUntil = progressFileHiddenUntil(historyImport);
       if (hiddenUntil !== null) restoreDismissalDay(hiddenUntil);
       setAttemptCount(result.history.length);
+      setHistoryRevision((revision) => revision + 1);
       setHistoryImport('');
       const moved = result.changes.map((change) =>
         `${change.scenarioId} ${change.objectiveId}: ${change.previous ?? t('history.none')} → ${change.current ?? t('history.none')}`);
@@ -72,6 +75,7 @@ export function PrivacyBody() {
         <li>{t('priv.stored-hidden')}</li>
         <li>{t('priv.stored-attempts')}</li>
         <li>{t('priv.stored-transcripts')}</li>
+        <li>{t('priv.stored-other')}</li>
         <li>{t('priv.stored-offline')}</li>
       </ul>
       <p>{t('priv.offline-prepare')}</p>
@@ -112,12 +116,15 @@ export function PrivacyBody() {
           if (!confirm(t('history.erase-confirm'))) return;
           try { eraseOne(localStorage, PRACTICE_HISTORY_KEY); } catch { /* Storage may be blocked. */ }
           setAttemptCount(0);
+          setHistoryRevision((revision) => revision + 1);
           setHistoryMessage(t('history.erased'));
         }}>
           {t('history.erase')}
         </Button>
       </div>
       {historyMessage && <p role="status" className="field__hint">{historyMessage}</p>}
+
+      <StoredDataPanel revision={historyRevision} onErased={() => setAttemptCount(loadPracticeHistory().length)} />
 
       <h2>{t('priv.host-heading')}</h2>
       <p>{t('priv.host')}</p>
