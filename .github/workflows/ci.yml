@@ -53,6 +53,9 @@ jobs:
       - name: Install with the committed lockfile
         run: npm ci
 
+      - name: Dependencies have no known vulnerabilities
+        run: npm audit --audit-level=low
+
       - name: Specification validates strictly
         run: npm run validate:specs
 
