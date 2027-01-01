@@ -12,7 +12,7 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "82a053e0c5daa60a9ccc036330f49e0cb8ede6c9a225c4b73e24cbff2e37cee1"
+        "sha256": "6ac124567b7085b13bfca40092f1880aca6f428be2f40f059439ff320b9385a7"
       },
       {
         "path": "src/modules/anesthesia/catalog/scenario-completion.ts",
@@ -221,7 +221,7 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "82a053e0c5daa60a9ccc036330f49e0cb8ede6c9a225c4b73e24cbff2e37cee1"
+        "sha256": "6ac124567b7085b13bfca40092f1880aca6f428be2f40f059439ff320b9385a7"
       },
       {
         "path": "src/modules/anesthesia/catalog/scenario-completion.ts",
@@ -486,7 +486,7 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "82a053e0c5daa60a9ccc036330f49e0cb8ede6c9a225c4b73e24cbff2e37cee1"
+        "sha256": "6ac124567b7085b13bfca40092f1880aca6f428be2f40f059439ff320b9385a7"
       },
       {
         "path": "src/modules/anesthesia/catalog/scenario-completion.ts",
